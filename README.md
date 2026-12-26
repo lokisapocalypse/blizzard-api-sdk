@@ -32,7 +32,7 @@ use Fusani\Blizzard\ServiceFactory;
 
 $factory = new ServiceFactory($clientId, $clientSecret);
 
-$realms = $factory->createRealmService()->getAllRealmsByRegion(Region::Eu);
+$realms = $factory->createRealmService()->index(Region::Eu);
 ```
 
 The services share one HTTP client and one token, so build the factory once and reuse it.
@@ -97,61 +97,66 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 
 ### Services
 
-Character names and realm slugs can be passed in any case.
+Most services name their methods the same way: `index()` lists everything, `get()` fetches one entry by its ID,
+`media()` fetches an entry's images, and `forCharacter()` fetches a character's data. Character names and realm slugs
+can be passed in any case.
+
+The names from before 2.4.0, such as `getById()` and `allFactions()`, still work but are deprecated, and will be removed
+in 3.0. [CHANGELOG.md](CHANGELOG.md) lists the new name for each.
 
 **Character media**: avatar, inset and render images.
 
 ```php
-$media = $factory->createCharacterMediaService()->getMedia('thrall', 'area-52');
+$media = $factory->createCharacterMediaService()->forCharacter('thrall', 'area-52');
 ```
 
 **Factions**
 
 ```php
 $factions = $factory->createFactionService();
-$all = $factions->allFactions();
-$horde = $factions->getFaction(67);
+$all = $factions->index();
+$horde = $factions->get(67);
 ```
 
 **Items**
 
 ```php
 $items = $factory->createItemService();
-$thunderfury = $items->getById(19019);
-$icon = $items->getIcon(19019);
+$thunderfury = $items->get(19019);
+$media = $items->media(19019); // the icon
 ```
 
 **Mounts**: a character's mount collection.
 
 ```php
-$mounts = $factory->createMountService()->getMountsForCharacter('thrall', 'area-52');
+$mounts = $factory->createMountService()->forCharacter('thrall', 'area-52');
 ```
 
 **Mythic+**: a character's Mythic+ profile and rating.
 
 ```php
-$profile = $factory->createMythicPlusService()->getProfileForCharacter('thrall', 'area-52');
+$profile = $factory->createMythicPlusService()->forCharacter('thrall', 'area-52');
 ```
 
 **Pets**: a character's battle pet collection.
 
 ```php
-$pets = $factory->createPetService()->getForCharacter('thrall', 'area-52');
+$pets = $factory->createPetService()->forCharacter('thrall', 'area-52');
 ```
 
 **Realms**
 
 ```php
-$realms = $factory->createRealmService()->getAllRealmsByRegion();
+$realms = $factory->createRealmService()->index();
 ```
 
 **Reputation**: a character's standings, and the tiers that standings are measured in.
 
 ```php
 $reputation = $factory->createReputationService();
-$standings = $reputation->getForCharacter('thrall', 'area-52');
-$tiers = $reputation->allReputationTiers();
-$tier = $reputation->getReputationTier(2);
+$standings = $reputation->forCharacter('thrall', 'area-52');
+$tiers = $reputation->tierIndex();
+$tier = $reputation->tier(2);
 ```
 
 **Account**: the characters on a player's account. This needs the player to sign in with Battle.net, so it takes
@@ -185,7 +190,7 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Exception\RateLimitException;
 
 try {
-    $pets = $factory->createPetService()->getForCharacter($name, $realm);
+    $pets = $factory->createPetService()->forCharacter($name, $realm);
 } catch (NotFoundException) {
     $pets = null;
 } catch (RateLimitException $e) {

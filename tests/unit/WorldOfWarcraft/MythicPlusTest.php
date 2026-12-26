@@ -15,7 +15,7 @@ class MythicPlusTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetProfileForCharacter(): void
+    public function testForCharacter(): void
     {
         $mythicPlus = $this->serviceExpecting(
             MythicPlus::class,
@@ -27,7 +27,7 @@ class MythicPlusTest extends ServiceTestCase
 
         $this->assertSame(
             ['current_period' => []],
-            $mythicPlus->getProfileForCharacter('character', 'realm', Region::Eu)
+            $mythicPlus->forCharacter('character', 'realm', Region::Eu)
         );
     }
 
@@ -36,7 +36,7 @@ class MythicPlusTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetProfileForCharacterDefaultsToUs(): void
+    public function testForCharacterDefaultsToUs(): void
     {
         $mythicPlus = $this->serviceExpecting(
             MythicPlus::class,
@@ -47,6 +47,6 @@ class MythicPlusTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['current_period' => []], $mythicPlus->getProfileForCharacter('character', 'realm'));
+        $this->assertSame(['current_period' => []], $mythicPlus->forCharacter('character', 'realm'));
     }
 }

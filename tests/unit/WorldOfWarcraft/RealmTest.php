@@ -15,7 +15,7 @@ class RealmTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetAllRealmsByRegion(): void
+    public function testIndex(): void
     {
         $realm = $this->serviceExpecting(
             Realm::class,
@@ -25,7 +25,7 @@ class RealmTest extends ServiceTestCase
             ['realms' => []]
         );
 
-        $this->assertSame(['realms' => []], $realm->getAllRealmsByRegion(Region::Cn));
+        $this->assertSame(['realms' => []], $realm->index(Region::Cn));
     }
 
     /**
@@ -33,7 +33,7 @@ class RealmTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetAllRealmsByRegionSendsLocale(): void
+    public function testIndexSendsLocale(): void
     {
         $realm = $this->serviceExpecting(
             Realm::class,
@@ -44,7 +44,7 @@ class RealmTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['realms' => []], $realm->getAllRealmsByRegion(Region::Us));
+        $this->assertSame(['realms' => []], $realm->index(Region::Us));
     }
 
     /**
@@ -52,7 +52,7 @@ class RealmTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetAllRealmsByRegionDefaultsToUs(): void
+    public function testIndexDefaultsToUs(): void
     {
         $realm = $this->serviceExpecting(
             Realm::class,
@@ -62,6 +62,6 @@ class RealmTest extends ServiceTestCase
             ['realms' => []]
         );
 
-        $this->assertSame(['realms' => []], $realm->getAllRealmsByRegion());
+        $this->assertSame(['realms' => []], $realm->index());
     }
 }

@@ -15,7 +15,7 @@ class CharacterMediaTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMedia(): void
+    public function testForCharacter(): void
     {
         $media = $this->serviceExpecting(
             CharacterMedia::class,
@@ -25,7 +25,7 @@ class CharacterMediaTest extends ServiceTestCase
             ['assets' => []]
         );
 
-        $this->assertSame(['assets' => []], $media->getMedia('character', 'realm', Region::Tw));
+        $this->assertSame(['assets' => []], $media->forCharacter('character', 'realm', Region::Tw));
     }
 
     /**
@@ -33,7 +33,7 @@ class CharacterMediaTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMediaSendsLocale(): void
+    public function testForCharacterSendsLocale(): void
     {
         $media = $this->serviceExpecting(
             CharacterMedia::class,
@@ -44,7 +44,7 @@ class CharacterMediaTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['assets' => []], $media->getMedia('character', 'realm', Region::Us));
+        $this->assertSame(['assets' => []], $media->forCharacter('character', 'realm', Region::Us));
     }
 
     /**
@@ -52,7 +52,7 @@ class CharacterMediaTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMediaDefaultsToUs(): void
+    public function testForCharacterDefaultsToUs(): void
     {
         $media = $this->serviceExpecting(
             CharacterMedia::class,
@@ -62,6 +62,6 @@ class CharacterMediaTest extends ServiceTestCase
             ['assets' => []]
         );
 
-        $this->assertSame(['assets' => []], $media->getMedia('character', 'realm'));
+        $this->assertSame(['assets' => []], $media->forCharacter('character', 'realm'));
     }
 }
