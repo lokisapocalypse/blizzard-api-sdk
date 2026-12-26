@@ -145,13 +145,19 @@ $realms = $classic->createRealmService()->index();
 
 Blizzard doesn't have every endpoint for every version. One that's missing answers with a 404, which throws a
 `NotFoundException`, the same as a character that doesn't exist. This is what answered when we checked in October and
-November 2026 (a `?` hasn't been checked):
+November 2026 (a `?` hasn't been checked, and "Reported" comes from
+[a post on Blizzard's forum](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334),
+not our own check):
 
 | Endpoint | `Classic` | `ClassicAnniversary` | `ClassicEra` | `Forever` |
 |---|---|---|---|---|
 | Account | ? | ? | ? | ? |
+| Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
+| Character equipment | ? | Yes | ? | Reported |
 | Character media | ? | Yes | ? | Yes |
+| Character profile summary | ? | Yes | ? | Reported |
 | Character reputations | ? | Yes | ? | Yes |
+| Character status | ? | ? | ? | ? |
 | Factions and reputation tiers | ? | No | ? | Yes |
 | Items | ? | Yes | ? | Yes |
 | Mounts and pets | ? | No | ? | Yes |
@@ -210,16 +216,47 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 ### Services
 
 Most services name their methods the same way: `index()` lists everything, `get()` fetches one entry by its ID,
-`media()` fetches an entry's images, and `forCharacter()` fetches a character's data. Character names and realm slugs
+`media()` fetches an entry's images, and `forCharacter()` fetches a character's data. If a service has more than one
+kind of character data, the others are named after it, such as `raidsForCharacter()`. Character names and realm slugs
 can be passed in any case. Pass them unencoded (`Éowyn`, not `%C3%89owyn`): the SDK encodes them for the URL.
 
 Older names, such as `getById()`, `allFactions()` and `getCharacters()`, still work but are deprecated, and will be
 removed in 3.0. [CHANGELOG.md](CHANGELOG.md) lists what replaces each.
 
+**Achievements**: the ones a character has earned, and their statistics, such as boss kills.
+
+```php
+$achievements = $factory->createAchievementService();
+$earned = $achievements->forCharacter('thrall', 'area-52');
+$statistics = $achievements->statisticsForCharacter('thrall', 'area-52');
+```
+
+**Characters**: a character's profile summary (level, class, guild, item level), and whether they're still valid.
+
+```php
+$characters = $factory->createCharacterService();
+$summary = $characters->forCharacter('thrall', 'area-52');
+$status = $characters->statusForCharacter('thrall', 'area-52'); // throws a NotFoundException if they're gone
+```
+
 **Character media**: avatar, inset and render images.
 
 ```php
 $media = $factory->createCharacterMediaService()->forCharacter('thrall', 'area-52');
+```
+
+**Encounters**: the dungeon and raid bosses a character has killed.
+
+```php
+$encounters = $factory->createEncounterService();
+$dungeons = $encounters->dungeonsForCharacter('thrall', 'area-52');
+$raids = $encounters->raidsForCharacter('thrall', 'area-52');
+```
+
+**Equipment**: the items a character has equipped.
+
+```php
+$equipment = $factory->createEquipmentService()->forCharacter('thrall', 'area-52');
 ```
 
 **Factions**
@@ -269,6 +306,18 @@ $reputation = $factory->createReputationService();
 $standings = $reputation->forCharacter('thrall', 'area-52');
 $tiers = $reputation->tierIndex();
 $tier = $reputation->tier(2);
+```
+
+**Specializations**: a character's specializations and talents.
+
+```php
+$specializations = $factory->createSpecializationService()->forCharacter('thrall', 'area-52');
+```
+
+**Statistics**: a character's combat statistics, such as health and critical strike.
+
+```php
+$statistics = $factory->createStatisticsService()->forCharacter('thrall', 'area-52');
 ```
 
 **Account**: a player's characters and account-wide collections. These need the player to

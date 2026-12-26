@@ -30,7 +30,11 @@ class ServiceFactoryTest extends TestCase
     {
         return [
             'account' => ['createAccountService', WorldOfWarcraft\Account::class],
+            'achievement' => ['createAchievementService', WorldOfWarcraft\Achievement::class],
+            'character' => ['createCharacterService', WorldOfWarcraft\Character::class],
             'character media' => ['createCharacterMediaService', WorldOfWarcraft\CharacterMedia::class],
+            'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
+            'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
             'faction' => ['createFactionService', WorldOfWarcraft\Faction::class],
             'item' => ['createItemService', WorldOfWarcraft\Item::class],
             'mount' => ['createMountService', WorldOfWarcraft\Mount::class],
@@ -38,6 +42,8 @@ class ServiceFactoryTest extends TestCase
             'pet' => ['createPetService', WorldOfWarcraft\Pet::class],
             'realm' => ['createRealmService', WorldOfWarcraft\Realm::class],
             'reputation' => ['createReputationService', WorldOfWarcraft\Reputation::class],
+            'specialization' => ['createSpecializationService', WorldOfWarcraft\Specialization::class],
+            'statistics' => ['createStatisticsService', WorldOfWarcraft\Statistics::class],
         ];
     }
 
@@ -246,8 +252,40 @@ class ServiceFactoryTest extends TestCase
                 },
                 'profile',
             ],
+            'achievements' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'achievement statistics' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->statisticsForCharacter('a', 'b'),
+                'profile',
+            ],
+            'character' => [
+                static fn (ServiceFactory $f): array => $f->createCharacterService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'character status' => [
+                static fn (ServiceFactory $f): array => $f->createCharacterService()->statusForCharacter('a', 'b'),
+                'profile',
+            ],
             'character media' => [
                 static fn (ServiceFactory $f): array => $f->createCharacterMediaService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'encounters' => [
+                static fn (ServiceFactory $f): array => $f->createEncounterService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'dungeons' => [
+                static fn (ServiceFactory $f): array => $f->createEncounterService()->dungeonsForCharacter('a', 'b'),
+                'profile',
+            ],
+            'raids' => [
+                static fn (ServiceFactory $f): array => $f->createEncounterService()->raidsForCharacter('a', 'b'),
+                'profile',
+            ],
+            'equipment' => [
+                static fn (ServiceFactory $f): array => $f->createEquipmentService()->forCharacter('a', 'b'),
                 'profile',
             ],
             'faction index' => [
@@ -280,6 +318,14 @@ class ServiceFactoryTest extends TestCase
             ],
             'reputations' => [
                 static fn (ServiceFactory $f): array => $f->createReputationService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'specializations' => [
+                static fn (ServiceFactory $f): array => $f->createSpecializationService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'statistics' => [
+                static fn (ServiceFactory $f): array => $f->createStatisticsService()->forCharacter('a', 'b'),
                 'profile',
             ],
         ];
