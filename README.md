@@ -153,9 +153,13 @@ not our own check):
 |---|---|---|---|---|
 | Account | ? | ? | ? | ? |
 | Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
+| Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
+| Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
 | Character equipment | ? | Yes | ? | Reported |
+| Character hunter pets | ? | ? | ? | Reported missing |
 | Character media | ? | Yes | ? | Yes |
 | Character profile summary | ? | Yes | ? | Reported |
+| Character PvP brackets and soulbinds | ? | ? | ? | ? |
 | Character reputations | ? | Yes | ? | Yes |
 | Character status | ? | ? | ? | ? |
 | Factions and reputation tiers | ? | No | ? | Yes |
@@ -231,6 +235,12 @@ $earned = $achievements->forCharacter('thrall', 'area-52');
 $statistics = $achievements->statisticsForCharacter('thrall', 'area-52');
 ```
 
+**Appearance**: a character's customizations, and the look of their equipped items.
+
+```php
+$appearance = $factory->createAppearanceService()->forCharacter('thrall', 'area-52');
+```
+
 **Characters**: a character's profile summary (level, class, guild, item level), and whether they're still valid.
 
 ```php
@@ -243,6 +253,16 @@ $status = $characters->statusForCharacter('thrall', 'area-52'); // throws a NotF
 
 ```php
 $media = $factory->createCharacterMediaService()->forCharacter('thrall', 'area-52');
+```
+
+**Collections**: an index of a character's collections, and the ones without a section of their own below.
+
+```php
+$index = $factory->createCollectionService()->forCharacter('thrall', 'area-52');
+$decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // for housing
+$heirlooms = $factory->createHeirloomService()->forCharacter('thrall', 'area-52');
+$toys = $factory->createToyService()->forCharacter('thrall', 'area-52');
+$transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
 
 **Encounters**: the dungeon and raid bosses a character has killed.
@@ -267,6 +287,12 @@ $all = $factions->index();
 $horde = $factions->get(67);
 ```
 
+**Hunter pets**: the pets a hunter has tamed.
+
+```php
+$hunterPets = $factory->createHunterPetService()->forCharacter('thrall', 'area-52');
+```
+
 **Items**
 
 ```php
@@ -281,16 +307,43 @@ $media = $items->media(19019); // the icon
 $mounts = $factory->createMountService()->forCharacter('thrall', 'area-52');
 ```
 
-**Mythic+**: a character's Mythic+ profile and rating.
+**Mythic+**: a character's Mythic+ profile and rating, and their best runs in a season.
 
 ```php
-$profile = $factory->createMythicPlusService()->forCharacter('thrall', 'area-52');
+$mythicPlus = $factory->createMythicPlusService();
+$profile = $mythicPlus->forCharacter('thrall', 'area-52');
+$season = $mythicPlus->seasonForCharacter('thrall', 'area-52', 13); // the IDs are in forCharacter()
 ```
 
 **Pets**: a character's battle pet collection.
 
 ```php
 $pets = $factory->createPetService()->forCharacter('thrall', 'area-52');
+```
+
+**Professions**: a character's professions, with their skill and known recipes.
+
+```php
+$professions = $factory->createProfessionService()->forCharacter('thrall', 'area-52');
+```
+
+**PvP**: a character's honor and battleground statistics, and their rating in a bracket.
+
+```php
+$pvp = $factory->createPvpService();
+$summary = $pvp->forCharacter('thrall', 'area-52');
+$arena = $pvp->bracketForCharacter('thrall', 'area-52', '3v3');
+```
+
+A bracket is `2v2`, `3v3`, `rbg`, or one for a specialization, such as `shuffle-mage-frost`. The summary links to the ones
+the character has played.
+
+**Quests**: the quests a character has in progress, and the ones they've completed.
+
+```php
+$quests = $factory->createQuestService();
+$inProgress = $quests->forCharacter('thrall', 'area-52');
+$completed = $quests->completedForCharacter('thrall', 'area-52');
 ```
 
 **Realms**
@@ -308,6 +361,12 @@ $tiers = $reputation->tierIndex();
 $tier = $reputation->tier(2);
 ```
 
+**Soulbinds**: a character's covenant, renown and soulbinds from Shadowlands.
+
+```php
+$soulbinds = $factory->createSoulbindService()->forCharacter('thrall', 'area-52');
+```
+
 **Specializations**: a character's specializations and talents.
 
 ```php
@@ -318,6 +377,12 @@ $specializations = $factory->createSpecializationService()->forCharacter('thrall
 
 ```php
 $statistics = $factory->createStatisticsService()->forCharacter('thrall', 'area-52');
+```
+
+**Titles**: the titles a character has earned, and the one they use.
+
+```php
+$titles = $factory->createTitleService()->forCharacter('thrall', 'area-52');
 ```
 
 **Account**: a player's characters and account-wide collections. These need the player to

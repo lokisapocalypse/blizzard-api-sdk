@@ -50,4 +50,41 @@ class MythicPlusTest extends ServiceTestCase
 
         $this->assertSame(['current_period' => []], $mythicPlus->forCharacter('character', 'realm'));
     }
+
+    /**
+     * Checks that a character's Mythic+ season request goes to the profile namespace of their region.
+     *
+     * @return void
+     */
+    public function testSeasonForCharacter(): void
+    {
+        $mythicPlus = $this->serviceExpecting(
+            MythicPlus::class,
+            '/profile/wow/character/realm/character/mythic-keystone-profile/season/13',
+            ['namespace' => 'profile-eu'],
+            Region::Eu,
+            ['best_runs' => []]
+        );
+
+        $this->assertSame(['best_runs' => []], $mythicPlus->seasonForCharacter('character', 'realm', 13, Region::Eu));
+    }
+
+    /**
+     * Checks that a character's Mythic+ season request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testSeasonForCharacterDefaultsToUs(): void
+    {
+        $mythicPlus = $this->serviceExpecting(
+            MythicPlus::class,
+            '/profile/wow/character/realm/character/mythic-keystone-profile/season/13',
+            ['namespace' => 'profile-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['best_runs' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['best_runs' => []], $mythicPlus->seasonForCharacter('character', 'realm', 13));
+    }
 }

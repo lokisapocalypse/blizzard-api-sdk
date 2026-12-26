@@ -26,6 +26,9 @@ class LiveApiTest extends TestCase
     /** Thunderfury, an item that has existed since launch. */
     public const ITEM_ID = 19019;
 
+    /** The hunter class, the only one with hunter pets. */
+    public const HUNTER_CLASS_ID = 3;
+
     /** @var ServiceFactory builds the services with the live credentials */
     protected ServiceFactory $factory;
 
@@ -220,6 +223,139 @@ class LiveApiTest extends TestCase
         $this->assertArrayHasKey('character', $index);
         $this->assertArrayHasKey('_links', $dungeons);
         $this->assertArrayHasKey('_links', $raids);
+    }
+
+    /**
+     * Checks that a character's appearance, professions, PvP summary, quests and titles can be fetched.
+     *
+     * @return void
+     */
+    public function testCharacterDetails(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $quests = $this->factory->createQuestService();
+
+        $appearance = $this->factory->createAppearanceService()->forCharacter($character, $realm, $this->region);
+        $professions = $this->factory->createProfessionService()->forCharacter($character, $realm, $this->region);
+        $pvp = $this->factory->createPvpService()->forCharacter($character, $realm, $this->region);
+        $inProgress = $quests->forCharacter($character, $realm, $this->region);
+        $completed = $quests->completedForCharacter($character, $realm, $this->region);
+        $titles = $this->factory->createTitleService()->forCharacter($character, $realm, $this->region);
+
+        $this->assertArrayHasKey('appearance', $appearance);
+        $this->assertArrayHasKey('character', $professions);
+        $this->assertArrayHasKey('honor_level', $pvp);
+        $this->assertArrayHasKey('character', $inProgress);
+        $this->assertArrayHasKey('character', $completed);
+        $this->assertArrayHasKey('character', $titles);
+    }
+
+    /**
+     * Checks that a character's collection index, decor, heirlooms, toys and transmogs can be fetched.
+     *
+     * @return void
+     */
+    public function testCharacterCollections(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $index = $this->factory->createCollectionService()->forCharacter($character, $realm, $this->region);
+        $decor = $this->factory->createDecorService()->forCharacter($character, $realm, $this->region);
+        $heirlooms = $this->factory->createHeirloomService()->forCharacter($character, $realm, $this->region);
+        $toys = $this->factory->createToyService()->forCharacter($character, $realm, $this->region);
+        $transmogs = $this->factory->createTransmogService()->forCharacter($character, $realm, $this->region);
+
+        $this->assertArrayHasKey('pets', $index);
+        $this->assertArrayHasKey('_links', $decor);
+        $this->assertArrayHasKey('_links', $heirlooms);
+        $this->assertArrayHasKey('_links', $toys);
+        $this->assertArrayHasKey('_links', $transmogs);
+    }
+
+    /**
+     * Checks that a character's best runs can be fetched for a Mythic+ season they played.
+     *
+     * @return void
+     */
+    public function testCharacterMythicPlusSeason(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $service = $this->factory->createMythicPlusService();
+        $profile = $service->forCharacter($character, $realm, $this->region);
+
+        if (($profile['seasons'] ?? []) === []) {
+            $this->markTestSkipped('The test character has not played a Mythic+ season.');
+        }
+
+        $id = $this->firstId($profile, 'seasons');
+        $season = $service->seasonForCharacter($character, $realm, $id, $this->region);
+
+        $this->assertArrayHasKey('best_runs', $season);
+    }
+
+    /**
+     * Checks that a character's rating can be fetched for a PvP bracket their summary links to.
+     *
+     * @return void
+     */
+    public function testCharacterPvpBracket(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $service = $this->factory->createPvpService();
+        $summary = $service->forCharacter($character, $realm, $this->region);
+        $links = json_encode($summary['brackets'] ?? [], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        if (preg_match('~/pvp-bracket/([^?"]+)~', $links, $matches) !== 1) {
+            $this->markTestSkipped('The test character has not played a rated PvP bracket.');
+        }
+
+        $bracket = $service->bracketForCharacter($character, $realm, rawurldecode($matches[1]), $this->region);
+
+        $this->assertArrayHasKey('rating', $bracket);
+    }
+
+    /**
+     * Checks that a hunter's pets can be fetched.
+     *
+     * @return void
+     */
+    public function testHunterPets(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $summary = $this->factory->createCharacterService()->forCharacter($character, $realm, $this->region);
+        $class = $summary['character_class'] ?? null;
+
+        if (!is_array($class) || ($class['id'] ?? null) !== self::HUNTER_CLASS_ID) {
+            $this->markTestSkipped('The test character is not a hunter.');
+        }
+
+        $pets = $this->factory->createHunterPetService()->forCharacter($character, $realm, $this->region);
+
+        $this->assertArrayHasKey('character', $pets);
+    }
+
+    /**
+     * Checks that a character's soulbinds can be fetched, if they joined a covenant.
+     *
+     * @return void
+     */
+    public function testSoulbinds(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $summary = $this->factory->createCharacterService()->forCharacter($character, $realm, $this->region);
+
+        if (!isset($summary['covenant_progress'])) {
+            $this->markTestSkipped('The test character has not joined a covenant.');
+        }
+
+        $soulbinds = $this->factory->createSoulbindService()->forCharacter($character, $realm, $this->region);
+
+        $this->assertArrayHasKey('character', $soulbinds);
     }
 
     /**
