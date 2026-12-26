@@ -164,9 +164,11 @@ not our own check):
 | Character PvP brackets and soulbinds | ? | ? | ? | ? |
 | Character reputations | ? | Yes | ? | Yes |
 | Character status | ? | ? | ? | ? |
+| Creatures and spells | ? | ? | ? | ? |
 | Factions and reputation tiers | ? | No | ? | Yes |
 | Guild crests | ? | ? | ? | ? |
 | Guilds | ? | ? | ? | Reported |
+| Item classes and sets | ? | ? | ? | ? |
 | Items | ? | Yes | ? | Yes |
 | Mythic+ | ? | ? | ? | Yes, but with no keystone data |
 | Playable classes and races, and power types | ? | ? | ? | ? |
@@ -281,6 +283,19 @@ $decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // f
 $transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
 
+**Creatures**: creatures and their images, and every creature family and type. There's no list of creatures.
+
+```php
+$creatures = $factory->createCreatureService();
+$creature = $creatures->get($creatureId);
+$image = $creatures->displayMedia($displayId); // the IDs are in the creature's creature_displays
+$families = $creatures->familyIndex();
+$wolf = $creatures->family(1);
+$familyMedia = $creatures->familyMedia(1); // the icon
+$types = $creatures->typeIndex();
+$beast = $creatures->type(1);
+```
+
 **Encounters**: the dungeon and raid bosses a character has killed.
 
 ```php
@@ -338,12 +353,17 @@ $collected = $heirlooms->forCharacter('thrall', 'area-52');
 $hunterPets = $factory->createHunterPetService()->forCharacter('thrall', 'area-52');
 ```
 
-**Items**
+**Items**: items and their icons, and every item class and set. There's no list of items.
 
 ```php
 $items = $factory->createItemService();
 $thunderfury = $items->get(19019);
 $media = $items->media(19019); // the icon
+$classes = $items->classIndex();
+$weapons = $items->class(2); // and its subclasses
+$swords = $items->subclass(2, 7); // one-handed swords: a subclass ID is only unique within its class
+$sets = $items->setIndex();
+$set = $items->set($setId); // its items and bonuses
 ```
 
 **Mounts**: every mount and where it comes from, and the ones a character has.
@@ -354,6 +374,8 @@ $all = $mounts->index();
 $mount = $mounts->get($mountId);
 $collected = $mounts->forCharacter('thrall', 'area-52');
 ```
+
+For a mount's image, pass an ID from its `creature_displays` to the creature service's `displayMedia()`.
 
 **Mythic+**: a character's Mythic+ profile and rating, and their best runs in a season.
 
@@ -456,6 +478,14 @@ $all = $specializations->index();
 $frostMage = $specializations->get(64);
 $media = $specializations->media(64); // the icon
 $character = $specializations->forCharacter('thrall', 'area-52');
+```
+
+**Spells**: a spell's description and icon. There's no list of spells.
+
+```php
+$spells = $factory->createSpellService();
+$spell = $spells->get($spellId);
+$media = $spells->media($spellId); // the icon
 ```
 
 **Statistics**: a character's combat statistics, such as health and critical strike.

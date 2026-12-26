@@ -135,6 +135,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the creature service.
+     *
+     * @return WorldOfWarcraft\Creature
+     */
+    public function createCreatureService(): WorldOfWarcraft\Creature
+    {
+        return $this->create(WorldOfWarcraft\Creature::class);
+    }
+
+    /**
      * Build the housing decor service.
      *
      * @return WorldOfWarcraft\Decor
@@ -352,6 +362,16 @@ class ServiceFactory
     public function createSpecializationService(): WorldOfWarcraft\Specialization
     {
         return $this->create(WorldOfWarcraft\Specialization::class);
+    }
+
+    /**
+     * Build the spell service.
+     *
+     * @return WorldOfWarcraft\Spell
+     */
+    public function createSpellService(): WorldOfWarcraft\Spell
+    {
+        return $this->create(WorldOfWarcraft\Spell::class);
     }
 
     /**
