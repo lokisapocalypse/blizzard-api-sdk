@@ -92,8 +92,8 @@ that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) wou
 
 ### Regions
 
-Every method takes a `Region`: `Region::Us`, `Region::Eu`, `Region::Kr`, `Region::Tw` or `Region::Cn`. Most default to
-`Region::Us`. To convert a stored string, use `Region::from(strtolower($region))`.
+Every method takes a `Region`: `Region::Us`, `Region::Eu`, `Region::Kr`, `Region::Tw` or `Region::Cn`. They all
+default to `Region::Us`. To convert a stored string, use `Region::from(strtolower($region))`.
 
 ### Services
 
@@ -102,7 +102,7 @@ Character names and realm slugs can be passed in any case.
 **Character media**: avatar, inset and render images.
 
 ```php
-$media = $factory->createCharacterMediaService()->getMedia('thrall', 'area-52', Region::Us);
+$media = $factory->createCharacterMediaService()->getMedia('thrall', 'area-52');
 ```
 
 **Factions**
@@ -124,7 +124,7 @@ $icon = $items->getIcon(19019);
 **Mounts**: a character's mount collection.
 
 ```php
-$mounts = $factory->createMountService()->getMountsForCharacter('thrall', 'area-52', Region::Us);
+$mounts = $factory->createMountService()->getMountsForCharacter('thrall', 'area-52');
 ```
 
 **Mythic+**: a character's Mythic+ profile and rating.
@@ -142,7 +142,7 @@ $pets = $factory->createPetService()->getForCharacter('thrall', 'area-52');
 **Realms**
 
 ```php
-$realms = $factory->createRealmService()->getAllRealmsByRegion(Region::Us);
+$realms = $factory->createRealmService()->getAllRealmsByRegion();
 ```
 
 **Reputation**: a character's standings, and the tiers that standings are measured in.

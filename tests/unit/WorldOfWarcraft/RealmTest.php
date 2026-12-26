@@ -46,4 +46,22 @@ class RealmTest extends ServiceTestCase
 
         $this->assertSame(['realms' => []], $realm->getAllRealmsByRegion(Region::Us));
     }
+
+    /**
+     * Checks that the realm index comes from the US when no region is given.
+     *
+     * @return void
+     */
+    public function testGetAllRealmsByRegionDefaultsToUs(): void
+    {
+        $realm = $this->serviceExpecting(
+            Realm::class,
+            '/data/wow/realm/index',
+            ['namespace' => 'dynamic-us'],
+            Region::Us,
+            ['realms' => []]
+        );
+
+        $this->assertSame(['realms' => []], $realm->getAllRealmsByRegion());
+    }
 }

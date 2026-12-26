@@ -46,4 +46,22 @@ class CharacterMediaTest extends ServiceTestCase
 
         $this->assertSame(['assets' => []], $media->getMedia('character', 'realm', Region::Us));
     }
+
+    /**
+     * Checks that a character's media comes from the US when no region is given.
+     *
+     * @return void
+     */
+    public function testGetMediaDefaultsToUs(): void
+    {
+        $media = $this->serviceExpecting(
+            CharacterMedia::class,
+            '/profile/wow/character/realm/character/character-media',
+            ['namespace' => 'profile-us'],
+            Region::Us,
+            ['assets' => []]
+        );
+
+        $this->assertSame(['assets' => []], $media->getMedia('character', 'realm'));
+    }
 }

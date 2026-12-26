@@ -46,4 +46,22 @@ class MountTest extends ServiceTestCase
 
         $this->assertSame(['mounts' => []], $mount->getMountsForCharacter('character', 'realm', Region::Eu));
     }
+
+    /**
+     * Checks that a character's mounts come from the US when no region is given.
+     *
+     * @return void
+     */
+    public function testGetMountsForCharacterDefaultsToUs(): void
+    {
+        $mount = $this->serviceExpecting(
+            Mount::class,
+            '/profile/wow/character/realm/character/collections/mounts',
+            ['namespace' => 'profile-us'],
+            Region::Us,
+            ['mounts' => []]
+        );
+
+        $this->assertSame(['mounts' => []], $mount->getMountsForCharacter('character', 'realm'));
+    }
 }
