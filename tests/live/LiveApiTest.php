@@ -318,6 +318,52 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that the crest index lists borders and emblems, and that their images can be fetched.
+     *
+     * @return void
+     */
+    public function testGuildCrests(): void
+    {
+        $service = $this->factory->createGuildCrestService();
+
+        $index = $service->index($this->region);
+        $border = $service->borderMedia($this->firstId($index, 'borders'), $this->region);
+        $emblem = $service->emblemMedia($this->firstId($index, 'emblems'), $this->region);
+
+        $this->assertArrayHasKey('assets', $border);
+        $this->assertArrayHasKey('assets', $emblem);
+    }
+
+    /**
+     * Checks that the test character's guild can be fetched by name, with its achievements, activity and roster.
+     *
+     * @return void
+     */
+    public function testGuild(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $summary = $this->factory->createCharacterService()->forCharacter($character, $realm, $this->region);
+        $guild = $summary['guild'] ?? null;
+
+        if (!is_array($guild)) {
+            $this->markTestSkipped('The test character is not in a guild.');
+        }
+
+        $name = $guild['name'] ?? null;
+        $guildRealm = is_array($guild['realm'] ?? null) ? $guild['realm']['slug'] ?? null : null;
+        $this->assertIsString($name);
+        $this->assertIsString($guildRealm);
+
+        $service = $this->factory->createGuildService();
+
+        $this->assertSame($name, $service->get($name, $guildRealm, $this->region)['name'] ?? null);
+        $this->assertArrayHasKey('guild', $service->achievements($name, $guildRealm, $this->region));
+        $this->assertArrayHasKey('guild', $service->activity($name, $guildRealm, $this->region));
+        $this->assertArrayHasKey('members', $service->roster($name, $guildRealm, $this->region));
+    }
+
+    /**
      * Checks that a hunter's pets can be fetched.
      *
      * @return void

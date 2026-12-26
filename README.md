@@ -99,7 +99,7 @@ that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) wou
 
 ### Caching game data
 
-Items, factions and reputation tiers change only with patches. To keep them in a PSR-16 cache instead of requesting
+Items, factions, reputation tiers and guild crest parts change only with patches. To keep them in a PSR-16 cache instead of requesting
 them every time, pass a `ResponseCache`. It can use the same cache as the tokens:
 
 ```php
@@ -110,7 +110,7 @@ $factory = new ServiceFactory($clientId, $clientSecret, $cache, responseCache: n
 
 | Data | Argument | Kept for |
 |---|---|---|
-| Static: items, factions and reputation tiers | `$staticTtl` | 1 day (86,400 seconds) |
+| Static: items, factions, reputation tiers and guild crest parts | `$staticTtl` | 1 day (86,400 seconds) |
 | Dynamic: realms | `$dynamicTtl` | 1 hour (3,600 seconds) |
 
 Set your own times in seconds, or 0 to not cache that kind of data:
@@ -119,7 +119,7 @@ Set your own times in seconds, or 0 to not cache that kind of data:
 $responseCache = new ResponseCache($cache, staticTtl: 604800, dynamicTtl: 0);
 ```
 
-Character and account data is never cached, and neither are errors. Each region, game version and locale is cached
+Character, guild and account data is never cached, and neither are errors. Each region, game version and locale is cached
 separately. If the cache fails, the SDK requests the data from the API instead. After a patch, cached data can be out of
 date until it expires, or until you clear the cache.
 
@@ -163,6 +163,8 @@ not our own check):
 | Character reputations | ? | Yes | ? | Yes |
 | Character status | ? | ? | ? | ? |
 | Factions and reputation tiers | ? | No | ? | Yes |
+| Guild crests | ? | ? | ? | ? |
+| Guilds | ? | ? | ? | Reported |
 | Items | ? | Yes | ? | Yes |
 | Mounts and pets | ? | No | ? | Yes |
 | Mythic+ | ? | ? | ? | Yes, but with no keystone data |
@@ -171,6 +173,11 @@ not our own check):
 The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
 realm index also lists internal realms, whose names start with `PROGWOW`.
 
+In late 2024 and early 2025,
+[players reported](https://us.forums.blizzard.com/en/wow/t/era-guild-and-guild-roster-api-no-longer-works/1969144?page=2)
+that guilds on all three kinds of Classic realm answered with a 403, which throws a `BlizzardException`. We haven't
+checked whether they still do.
+
 A WoW Forever character has a surname instead of a realm. Pass `{name}-{surname}` as the name. The realm is ignored:
 
 ```php
@@ -178,6 +185,8 @@ $forever = new ServiceFactory($clientId, $clientSecret, gameVersion: GameVersion
 
 $standings = $forever->createReputationService()->forCharacter('judgement-judy', '', Region::Eu);
 ```
+
+Guilds there have no realm either, so it's ignored for them too.
 
 ### Locales
 
@@ -285,6 +294,26 @@ $equipment = $factory->createEquipmentService()->forCharacter('thrall', 'area-52
 $factions = $factory->createFactionService();
 $all = $factions->index();
 $horde = $factions->get(67);
+```
+
+**Guild crests**: the borders, emblems and colors a guild's crest can have, and their images.
+
+```php
+$crests = $factory->createGuildCrestService();
+$parts = $crests->index();
+$border = $crests->borderMedia(0); // the IDs are in index()
+$emblem = $crests->emblemMedia(0);
+```
+
+**Guilds**: a guild's summary, achievements, recent activity and members. Pass the guild's name (`Example Guild`) or its
+slug (`example-guild`).
+
+```php
+$guilds = $factory->createGuildService();
+$guild = $guilds->get('Example Guild', 'area-52');
+$achievements = $guilds->achievements('Example Guild', 'area-52');
+$activity = $guilds->activity('Example Guild', 'area-52');
+$roster = $guilds->roster('Example Guild', 'area-52');
 ```
 
 **Hunter pets**: the pets a hunter has tamed.
