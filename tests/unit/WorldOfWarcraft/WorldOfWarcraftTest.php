@@ -12,6 +12,7 @@ use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(WorldOfWarcraft::class)]
@@ -155,7 +156,7 @@ class WorldOfWarcraftTest extends TestCase
     }
 
     /**
-     * Checks that character paths lowercase the realm slug and name, including accented letters.
+     * Checks that character paths lowercase the realm slug and name, including accented letters, and encode them.
      *
      * @return void
      */
@@ -164,7 +165,7 @@ class WorldOfWarcraftTest extends TestCase
         $service = $this->service($this->createStub(Adapter::class), $this->createStub(TokenProvider::class));
 
         $this->assertSame(
-            '/profile/wow/character/aerie-peak/éowyn/collections/pets',
+            '/profile/wow/character/aerie-peak/%C3%A9owyn/collections/pets',
             $service->path('Aerie-Peak', 'Éowyn', '/collections/pets')
         );
     }
@@ -187,5 +188,76 @@ class WorldOfWarcraftTest extends TestCase
 
         $this->assertSame($expected, $service->path('', 'Judgement-Judy', '/reputations'));
         $this->assertSame($expected, $service->path('area-52', 'Judgement-Judy', '/reputations'));
+    }
+
+    /**
+     * Lists characters that mean something in a url, with how each is encoded.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function reservedCharacterProvider(): array
+    {
+        return [
+            'question mark' => ['a?b', 'a%3Fb'],
+            'hash' => ['a#b', 'a%23b'],
+            'slash' => ['a/b', 'a%2Fb'],
+            'percent' => ['a%2fb', 'a%252fb'],
+            'parent folder' => ['../b', '..%2Fb'],
+        ];
+    }
+
+    /**
+     * Checks that a name or realm with url characters in it stays inside its own part of the path.
+     *
+     * @param string $value the name or realm
+     * @param string $encoded the value as it should appear in the path
+     * @return void
+     */
+    #[DataProvider('reservedCharacterProvider')]
+    public function testCharacterPathEncodesRealmAndName(string $value, string $encoded): void
+    {
+        $service = $this->service($this->createStub(Adapter::class), $this->createStub(TokenProvider::class));
+
+        $this->assertSame(
+            "/profile/wow/character/area-52/$encoded/reputations",
+            $service->path('area-52', $value, '/reputations')
+        );
+        $this->assertSame(
+            "/profile/wow/character/$encoded/thrall/reputations",
+            $service->path($value, 'thrall', '/reputations')
+        );
+    }
+
+    /**
+     * Lists realms and names where one of the two is a dot segment.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function dotSegmentProvider(): array
+    {
+        return [
+            'name is .' => ['area-52', '.'],
+            'name is ..' => ['area-52', '..'],
+            'realm is .' => ['.', 'thrall'],
+            'realm is ..' => ['..', 'thrall'],
+        ];
+    }
+
+    /**
+     * Checks that a name or realm of `.` or `..`, which would change the path, is reported as not found.
+     *
+     * @param string $realm the realm
+     * @param string $character the name
+     * @return void
+     */
+    #[DataProvider('dotSegmentProvider')]
+    public function testCharacterPathRejectsDotSegments(string $realm, string $character): void
+    {
+        $service = $this->service($this->createStub(Adapter::class), $this->createStub(TokenProvider::class));
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionCode(404);
+
+        $service->path($realm, $character, '/reputations');
     }
 }

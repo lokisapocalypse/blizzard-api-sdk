@@ -37,6 +37,7 @@ class TestService extends WorldOfWarcraft
      * @param string $character the character's name
      * @param string $endpoint what comes after the character
      * @return string
+     * @throws NotFoundException if the realm or name is `.` or `..`
      */
     public function path(string $realm, string $character, string $endpoint): string
     {

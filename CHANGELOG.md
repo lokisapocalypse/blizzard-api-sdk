@@ -9,6 +9,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Support for WoW Classic, the Classic Anniversary realms, Classic Era and World of Warcraft: Forever. `ServiceFactory` takes an optional `$gameVersion` argument, a `GameVersion` that defaults to `GameVersion::Retail`, and its services get that version's data. Blizzard doesn't have every endpoint for every version: the README lists what's known.
 - `Region::profileNamespace()`, `staticNamespace()` and `dynamicNamespace()` take an optional `GameVersion`.
 
+### Fixed
+
+- Character names and realm slugs are encoded in request URLs, so one containing `?`, `#`, `/` or `%` can no longer change which endpoint is requested. Pass them unencoded: if you encode names yourself (`%C3%89owyn`), stop, or they'll be encoded twice and the character won't be found.
+- A character name or realm of `.` or `..` throws a `NotFoundException`, without sending a request, instead of changing the request's path.
+
 ## [2.4.0] - 2026-12-26
 
 ### Added

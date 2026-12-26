@@ -148,7 +148,7 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 
 Most services name their methods the same way: `index()` lists everything, `get()` fetches one entry by its ID,
 `media()` fetches an entry's images, and `forCharacter()` fetches a character's data. Character names and realm slugs
-can be passed in any case.
+can be passed in any case. Pass them unencoded (`Éowyn`, not `%C3%89owyn`): the SDK encodes them for the URL.
 
 The names from before 2.4.0, such as `getById()` and `allFactions()`, still work but are deprecated, and will be removed
 in 3.0. [CHANGELOG.md](CHANGELOG.md) lists the new name for each.
@@ -248,6 +248,9 @@ try {
     error_log($e->getMessage());
 }
 ```
+
+A character name or realm slug of `.` or `..` can't be put in a URL safely, so it throws a `NotFoundException` with
+code 404 without sending a request.
 
 ## Development
 
