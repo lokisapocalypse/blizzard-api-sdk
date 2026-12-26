@@ -8,6 +8,7 @@ use Fusani\Blizzard\Adapter\Adapter;
 use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
+use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -166,5 +167,25 @@ class WorldOfWarcraftTest extends TestCase
             '/profile/wow/character/aerie-peak/éowyn/collections/pets',
             $service->path('Aerie-Peak', 'Éowyn', '/collections/pets')
         );
+    }
+
+    /**
+     * Checks that a WoW Forever character's path has no realm, even if one is given.
+     *
+     * @return void
+     */
+    public function testCharacterPathLeavesOutRealmForForever(): void
+    {
+        $service = new TestService(
+            $this->createStub(Adapter::class),
+            $this->createStub(TokenProvider::class),
+            null,
+            GameVersion::Forever
+        );
+
+        $expected = '/profile/wow/character/judgement-judy/reputations';
+
+        $this->assertSame($expected, $service->path('', 'Judgement-Judy', '/reputations'));
+        $this->assertSame($expected, $service->path('area-52', 'Judgement-Judy', '/reputations'));
     }
 }

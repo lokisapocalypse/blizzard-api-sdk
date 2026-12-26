@@ -26,7 +26,7 @@ class Faction extends WorldOfWarcraft
     public function index(Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, '/data/wow/reputation-faction/index', $params);
@@ -45,7 +45,7 @@ class Faction extends WorldOfWarcraft
     public function get(int $id, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, "/data/wow/reputation-faction/$id", $params);

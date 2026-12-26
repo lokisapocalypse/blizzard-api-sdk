@@ -26,7 +26,7 @@ class Reputation extends WorldOfWarcraft
     public function tierIndex(Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, '/data/wow/reputation-tiers/index', $params);
@@ -35,8 +35,8 @@ class Reputation extends WorldOfWarcraft
     /**
      * Get the reputation for a given character.
      *
-     * @param string $character the character's name, in any case
-     * @param string $realm the realm's slug
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
+     * @param string $realm the realm's slug, ignored for WoW Forever, which has no realms
      * @param Region $region the region
      * @return array<mixed> the character's reputations
      * @throws AuthenticationException if the request is still unauthorized with a new token
@@ -46,7 +46,7 @@ class Reputation extends WorldOfWarcraft
     public function forCharacter(string $character, string $realm, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->profileNamespace(),
+            'namespace' => $region->profileNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, $this->characterPath($realm, $character, '/reputations'), $params);
@@ -65,7 +65,7 @@ class Reputation extends WorldOfWarcraft
     public function tier(int $id, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, "/data/wow/reputation-tiers/$id", $params);
@@ -92,8 +92,8 @@ class Reputation extends WorldOfWarcraft
      *
      * @deprecated since 2.4.0, removed in 3.0: use forCharacter() instead
      *
-     * @param string $character the character's name, in any case
-     * @param string $realm the realm's slug
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
+     * @param string $realm the realm's slug, ignored for WoW Forever, which has no realms
      * @param Region $region the region
      * @return array<mixed> the character's reputations
      * @throws AuthenticationException if the request is still unauthorized with a new token

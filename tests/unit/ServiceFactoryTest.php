@@ -179,6 +179,90 @@ class ServiceFactoryTest extends TestCase
     }
 
     /**
+     * Lists a call to every service method with the kind of namespace it should use.
+     *
+     * @return array<string, array{Closure(ServiceFactory): array<mixed>, string}>
+     */
+    public static function requestProvider(): array
+    {
+        return [
+            'account' => [
+                static fn (ServiceFactory $f): array => $f->createAccountService()->getCharacters('code', 'uri'),
+                'profile',
+            ],
+            'character media' => [
+                static fn (ServiceFactory $f): array => $f->createCharacterMediaService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'faction index' => [
+                static fn (ServiceFactory $f): array => $f->createFactionService()->index(),
+                'static',
+            ],
+            'faction' => [static fn (ServiceFactory $f): array => $f->createFactionService()->get(1), 'static'],
+            'item' => [static fn (ServiceFactory $f): array => $f->createItemService()->get(1), 'static'],
+            'item media' => [static fn (ServiceFactory $f): array => $f->createItemService()->media(1), 'static'],
+            'mounts' => [
+                static fn (ServiceFactory $f): array => $f->createMountService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'mythic plus' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'pets' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'realm index' => [static fn (ServiceFactory $f): array => $f->createRealmService()->index(), 'dynamic'],
+            'reputation tier index' => [
+                static fn (ServiceFactory $f): array => $f->createReputationService()->tierIndex(),
+                'static',
+            ],
+            'reputation tier' => [
+                static fn (ServiceFactory $f): array => $f->createReputationService()->tier(1),
+                'static',
+            ],
+            'reputations' => [
+                static fn (ServiceFactory $f): array => $f->createReputationService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+        ];
+    }
+
+    /**
+     * Checks that every service sends the factory's game version, and retail's namespace when none is given.
+     *
+     * @param Closure(ServiceFactory): array<mixed> $call makes one request with a service from the factory
+     * @param string $kind the kind of namespace the request should use, e.g. `profile`
+     * @return void
+     */
+    #[DataProvider('requestProvider')]
+    public function testServicesUseGameVersion(Closure $call, string $kind): void
+    {
+        $handler = new MockHandler();
+        $client = new Client(['handler' => HandlerStack::create($handler)]);
+        $factories = [
+            "$kind-us" => new ServiceFactory('id', 'secret', httpClient: $client),
+            "$kind-classicann-us" => new ServiceFactory(
+                'id',
+                'secret',
+                httpClient: $client,
+                gameVersion: GameVersion::ClassicAnniversary
+            ),
+        ];
+
+        foreach ($factories as $namespace => $factory) {
+            $handler->append(
+                new Response(200, [], '{"access_token": "abc", "expires_in": 86399}'),
+                new Response(200, [], '{}')
+            );
+            $call($factory);
+
+            $this->assertSame("namespace=$namespace", $handler->getLastRequest()?->getUri()->getQuery());
+        }
+    }
+
+    /**
      * Gets the Guzzle client the factory's api adapter sends requests with.
      *
      * @param ServiceFactory $factory the factory to look inside

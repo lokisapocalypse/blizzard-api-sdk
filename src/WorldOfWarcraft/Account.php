@@ -30,7 +30,7 @@ class Account extends WorldOfWarcraft
         $accessToken = $this->tokens->exchangeAuthorizationCode($region, $token, $redirectUri, 'wow.profile');
 
         $params = $this->withLocale([
-            'namespace' => $region->profileNamespace(),
+            'namespace' => $region->profileNamespace($this->gameVersion),
         ]);
 
         return $this->apiAdapter->get('/profile/user/wow', $params, $accessToken, $region);
