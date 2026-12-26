@@ -156,12 +156,7 @@ class LiveApiTest extends TestCase
      */
     public function testCharacterProfile(): void
     {
-        $realm = $this->env('BLIZZARD_TEST_REALM');
-        $character = $this->env('BLIZZARD_TEST_CHARACTER');
-
-        if ($realm === null || $character === null) {
-            $this->markTestSkipped('Set BLIZZARD_TEST_REALM and BLIZZARD_TEST_CHARACTER to check the character endpoints.');
-        }
+        [$character, $realm] = $this->characterToTest();
 
         $media = $this->factory->createCharacterMediaService()->forCharacter($character, $realm, $this->region);
         $mounts = $this->factory->createMountService()->forCharacter($character, $realm, $this->region);
@@ -175,6 +170,73 @@ class LiveApiTest extends TestCase
         $this->assertArrayHasKey('character', $mythicPlus);
         $this->assertArrayHasKey('pets', $pets);
         $this->assertArrayHasKey('reputations', $reputations);
+    }
+
+    /**
+     * Checks that a character's summary, status, equipment, specializations and statistics can be fetched.
+     *
+     * @return void
+     */
+    public function testCharacterSummary(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $characters = $this->factory->createCharacterService();
+        $summary = $characters->forCharacter($character, $realm, $this->region);
+        $status = $characters->statusForCharacter($character, $realm, $this->region);
+        $equipment = $this->factory->createEquipmentService()->forCharacter($character, $realm, $this->region);
+        $specializations = $this->factory->createSpecializationService()
+            ->forCharacter($character, $realm, $this->region);
+        $statistics = $this->factory->createStatisticsService()->forCharacter($character, $realm, $this->region);
+
+        $this->assertIsInt($summary['id'] ?? null);
+        $this->assertSame($summary['id'], $status['id'] ?? null);
+        $this->assertTrue($status['is_valid'] ?? null);
+        $this->assertArrayHasKey('equipped_items', $equipment);
+        $this->assertArrayHasKey('character', $specializations);
+        $this->assertArrayHasKey('health', $statistics);
+    }
+
+    /**
+     * Checks that a character's achievements, achievement statistics, dungeons and raids can be fetched.
+     *
+     * @return void
+     */
+    public function testCharacterProgress(): void
+    {
+        [$character, $realm] = $this->characterToTest();
+
+        $achievements = $this->factory->createAchievementService();
+        $encounters = $this->factory->createEncounterService();
+
+        $earned = $achievements->forCharacter($character, $realm, $this->region);
+        $statistics = $achievements->statisticsForCharacter($character, $realm, $this->region);
+        $index = $encounters->forCharacter($character, $realm, $this->region);
+        $dungeons = $encounters->dungeonsForCharacter($character, $realm, $this->region);
+        $raids = $encounters->raidsForCharacter($character, $realm, $this->region);
+
+        $this->assertArrayHasKey('total_points', $earned);
+        $this->assertArrayHasKey('character', $statistics);
+        $this->assertArrayHasKey('character', $index);
+        $this->assertArrayHasKey('_links', $dungeons);
+        $this->assertArrayHasKey('_links', $raids);
+    }
+
+    /**
+     * Get the character to call the character endpoints with, or skip the test if none is set.
+     *
+     * @return array{string, string} the character's name and the realm's slug
+     */
+    protected function characterToTest(): array
+    {
+        $realm = $this->env('BLIZZARD_TEST_REALM');
+        $character = $this->env('BLIZZARD_TEST_CHARACTER');
+
+        if ($realm === null || $character === null) {
+            $this->markTestSkipped('Set BLIZZARD_TEST_REALM and BLIZZARD_TEST_CHARACTER to check the character endpoints.');
+        }
+
+        return [$character, $realm];
     }
 
     /**

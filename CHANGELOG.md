@@ -13,6 +13,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - `TokenProvider::authorizeUrl()` and `TokenProvider::userToken()`, which the `Account` methods use.
 - A `Locale` enum of the locales Blizzard supports, which `ServiceFactory` and the services' constructors accept.
 - `inLocale()` on every service, which returns a copy that uses another locale, or every locale with `null`. If you extend a service and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
+- Services for more of a character's profile, each built by a new `ServiceFactory` method. If you extend `ServiceFactory` and your class already has a method with one of these names, its signature must match, or PHP stops with a fatal error.
+  - `createCharacterService()`: the profile summary with `forCharacter()`, and whether the character is still valid with `statusForCharacter()`.
+  - `createAchievementService()`: achievements with `forCharacter()`, and achievement statistics with `statisticsForCharacter()`.
+  - `createEncounterService()`: the encounter index with `forCharacter()`, and bosses killed with `dungeonsForCharacter()` and `raidsForCharacter()`.
+  - `createEquipmentService()`, `createSpecializationService()` and `createStatisticsService()`, each with `forCharacter()`.
 - Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
 
 ### Deprecated

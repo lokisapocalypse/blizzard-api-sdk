@@ -85,6 +85,26 @@ class ServiceFactory
     }
 
     /**
+     * Build the achievement service.
+     *
+     * @return WorldOfWarcraft\Achievement
+     */
+    public function createAchievementService(): WorldOfWarcraft\Achievement
+    {
+        return $this->create(WorldOfWarcraft\Achievement::class);
+    }
+
+    /**
+     * Build the character profile service.
+     *
+     * @return WorldOfWarcraft\Character
+     */
+    public function createCharacterService(): WorldOfWarcraft\Character
+    {
+        return $this->create(WorldOfWarcraft\Character::class);
+    }
+
+    /**
      * Build the character media service.
      *
      * @return WorldOfWarcraft\CharacterMedia
@@ -92,6 +112,26 @@ class ServiceFactory
     public function createCharacterMediaService(): WorldOfWarcraft\CharacterMedia
     {
         return $this->create(WorldOfWarcraft\CharacterMedia::class);
+    }
+
+    /**
+     * Build the dungeon and raid encounter service.
+     *
+     * @return WorldOfWarcraft\Encounter
+     */
+    public function createEncounterService(): WorldOfWarcraft\Encounter
+    {
+        return $this->create(WorldOfWarcraft\Encounter::class);
+    }
+
+    /**
+     * Build the equipment service.
+     *
+     * @return WorldOfWarcraft\Equipment
+     */
+    public function createEquipmentService(): WorldOfWarcraft\Equipment
+    {
+        return $this->create(WorldOfWarcraft\Equipment::class);
     }
 
     /**
@@ -162,6 +202,26 @@ class ServiceFactory
     public function createReputationService(): WorldOfWarcraft\Reputation
     {
         return $this->create(WorldOfWarcraft\Reputation::class);
+    }
+
+    /**
+     * Build the specialization service.
+     *
+     * @return WorldOfWarcraft\Specialization
+     */
+    public function createSpecializationService(): WorldOfWarcraft\Specialization
+    {
+        return $this->create(WorldOfWarcraft\Specialization::class);
+    }
+
+    /**
+     * Build the combat statistics service.
+     *
+     * @return WorldOfWarcraft\Statistics
+     */
+    public function createStatisticsService(): WorldOfWarcraft\Statistics
+    {
+        return $this->create(WorldOfWarcraft\Statistics::class);
     }
 
     /**

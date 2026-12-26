@@ -79,7 +79,8 @@ abstract class WorldOfWarcraft
      *
      * @param string $realm the realm's slug, e.g. `aerie-peak`, ignored for WoW Forever, which has no realms
      * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
-     * @param string $endpoint what comes after the character, e.g. `/collections/pets`
+     * @param string $endpoint what comes after the character, e.g. `/collections/pets`, or `''` for the profile
+     *     summary
      * @return string
      * @throws NotFoundException if the realm or name is `.` or `..`
      */
