@@ -4,6 +4,10 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- `CharacterMedia::getMedia()`, `Mount::getMountsForCharacter()` and `Realm::getAllRealmsByRegion()` default to `Region::Us`, like every other service method, instead of requiring a region. If you extend one of these classes and override its method, add `= Region::Us` to your override's `$region` parameter, or PHP stops with a fatal error.
+
 ## [2.3.0] - 2026-10-15
 
 ### Added

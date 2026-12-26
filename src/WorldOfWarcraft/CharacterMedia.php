@@ -25,7 +25,7 @@ class CharacterMedia extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getMedia(string $character, string $realm, Region $region): array
+    public function getMedia(string $character, string $realm, Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->profileNamespace(),

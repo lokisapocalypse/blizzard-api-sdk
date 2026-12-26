@@ -23,7 +23,7 @@ class Realm extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getAllRealmsByRegion(Region $region): array
+    public function getAllRealmsByRegion(Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->dynamicNamespace(),
