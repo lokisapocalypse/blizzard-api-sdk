@@ -54,6 +54,36 @@ class WorldOfWarcraftTest extends TestCase
     }
 
     /**
+     * Checks that a subclass that sets its own properties, without the parent's constructor, can still send requests.
+     *
+     * @return void
+     */
+    public function testFetchWorksWithoutParentConstructor(): void
+    {
+        $api = $this->createStub(Adapter::class);
+        $api->method('get')->willReturn(['id' => 1]);
+        $tokens = $this->createStub(TokenProvider::class);
+        $tokens->method('token')->willReturn('token');
+
+        $service = new class ($api, $tokens) extends TestService {
+            /**
+             * Set the properties without calling the parent.
+             *
+             * @param Adapter $api the api adapter
+             * @param TokenProvider $tokens the token provider
+             */
+            public function __construct(Adapter $api, TokenProvider $tokens)
+            {
+                $this->apiAdapter = $api;
+                $this->tokens = $tokens;
+                $this->locale = null;
+            }
+        };
+
+        $this->assertSame(['id' => 1], $service->request(Region::Us, '/path', ['namespace' => 'static-us']));
+    }
+
+    /**
      * Lists ways to set a locale on a service, with the query parameters it should send.
      *
      * @return array<string, array{Locale|string|null, array<string, string>}>

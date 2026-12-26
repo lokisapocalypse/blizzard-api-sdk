@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fusani\Blizzard\OAuth;
 
 use Closure;
+use Exception;
 use Fusani\Blizzard\Adapter\Adapter;
 use Fusani\Blizzard\Adapter\GuzzleAdapter;
 use Fusani\Blizzard\Exception\AuthenticationException;
@@ -12,7 +13,6 @@ use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 use Psr\SimpleCache\CacheInterface;
-use Psr\SimpleCache\InvalidArgumentException as CacheException;
 
 /**
  * Gets OAuth tokens from each region's OAuth server, and reuses client-credentials tokens until they expire.
@@ -190,18 +190,19 @@ class TokenProvider
     }
 
     /**
-     * Get the cache key for an OAuth server's token, made of characters every PSR-16 cache accepts.
+     * Get the cache key for an OAuth server's token, with only the characters and length (64) every PSR-16 cache
+     * accepts.
      *
      * @param string $host the OAuth server's url
      * @return string
      */
     protected function cacheKey(string $host): string
     {
-        return 'fusani_blizzard.token.' . hash('sha256', $host . "\n" . $this->clientId);
+        return 'fusani_blizzard.token.' . substr(hash('sha256', $host . "\n" . $this->clientId), 0, 32);
     }
 
     /**
-     * Get the token for an OAuth server from the cache.
+     * Get the token for an OAuth server from the cache. A cache that fails, e.g. its server is down, counts as empty.
      *
      * @param string $host the OAuth server's url
      * @return AccessToken|null the token, or null if there's no cache or no token in it
@@ -214,7 +215,7 @@ class TokenProvider
 
         try {
             return AccessToken::fromArray($this->cache->get($this->cacheKey($host)));
-        } catch (CacheException) {
+        } catch (Exception) {
             return null;
         }
     }
@@ -257,7 +258,7 @@ class TokenProvider
 
         try {
             $this->cache->set($this->cacheKey($host), $token->toArray(), $ttl);
-        } catch (CacheException) {
+        } catch (Exception) {
             // A cache that can't store the token only costs a token request on the next page load.
         }
     }

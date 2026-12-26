@@ -13,6 +13,7 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - `TokenProvider::authorizeUrl()` and `TokenProvider::userToken()`, which the `Account` methods use.
 - A `Locale` enum of the locales Blizzard supports, which `ServiceFactory` and the services' constructors accept.
 - `inLocale()` on every service, which returns a copy that uses another locale, or every locale with `null`. If you extend a service and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
+- Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
 
 ### Deprecated
 
@@ -26,6 +27,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - An authorization code the OAuth server rejects with `invalid_grant`, such as one that was already used, throws an `AuthenticationException`, as documented, instead of a plain `BlizzardException`. Its code is still the HTTP status, 400.
 - Character names and realm slugs are encoded in request URLs, so one containing `?`, `#`, `/` or `%` can no longer change which endpoint is requested. Pass them unencoded: if you encode names yourself (`%C3%89owyn`), stop, or they'll be encoded twice and the character won't be found.
 - A character name or realm of `.` or `..` throws a `NotFoundException`, without sending a request, instead of changing the request's path.
+- A token cache that fails with its own exception, such as a `RedisException` when Redis is down, no longer breaks the request. The SDK gets a new token instead.
+- Tokens are cached under a shorter key, so they're also kept by PSR-16 caches that reject keys over 64 characters. A token cached by an older version isn't reused, so the first request after upgrading gets a new one.
 
 ## [2.4.0] - 2026-12-26
 

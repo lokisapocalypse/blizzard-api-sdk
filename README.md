@@ -94,6 +94,34 @@ that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) wou
 
 - **`$gameVersion`** (optional): the version of the game to get data for. It defaults to `GameVersion::Retail`. See
   [Game versions](#game-versions).
+- **`$responseCache`** (optional): a `ResponseCache` that keeps game data, so the same item isn't requested twice.
+  Without one, every call goes to the API. See [Caching game data](#caching-game-data).
+
+### Caching game data
+
+Items, factions and reputation tiers change only with patches. To keep them in a PSR-16 cache instead of requesting
+them every time, pass a `ResponseCache`. It can use the same cache as the tokens:
+
+```php
+use Fusani\Blizzard\ResponseCache;
+
+$factory = new ServiceFactory($clientId, $clientSecret, $cache, responseCache: new ResponseCache($cache));
+```
+
+| Data | Argument | Kept for |
+|---|---|---|
+| Static: items, factions and reputation tiers | `$staticTtl` | 1 day (86,400 seconds) |
+| Dynamic: realms | `$dynamicTtl` | 1 hour (3,600 seconds) |
+
+Set your own times in seconds, or 0 to not cache that kind of data:
+
+```php
+$responseCache = new ResponseCache($cache, staticTtl: 604800, dynamicTtl: 0);
+```
+
+Character and account data is never cached, and neither are errors. Each region, game version and locale is cached
+separately. If the cache fails, the SDK requests the data from the API instead. After a patch, cached data can be out of
+date until it expires, or until you clear the cache.
 
 ### Game versions
 

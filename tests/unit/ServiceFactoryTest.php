@@ -57,6 +57,58 @@ class ServiceFactoryTest extends TestCase
     }
 
     /**
+     * Checks that a second factory gets game data from the response cache, without asking for a token or the data.
+     *
+     * @return void
+     */
+    public function testReusesCachedGameData(): void
+    {
+        $responseCache = new ResponseCache(new ArrayCache());
+        $first = $this->factoryReturning(['{"access_token": "abc", "expires_in": 86399}', '{"id": 1}'], $responseCache);
+        $second = $this->factoryReturning([], $responseCache);
+
+        $this->assertSame(['id' => 1], $first->createItemService()->get(1));
+        $this->assertSame(['id' => 1], $first->createItemService()->get(1));
+        $this->assertSame(['id' => 1], $second->createItemService()->get(1));
+    }
+
+    /**
+     * Checks that a character's data is requested every time, even with a response cache.
+     *
+     * @return void
+     */
+    public function testDoesNotCacheCharacters(): void
+    {
+        $factory = $this->factoryReturning(
+            ['{"access_token": "abc", "expires_in": 86399}', '{"pets": 1}', '{"pets": 2}'],
+            new ResponseCache(new ArrayCache())
+        );
+        $pets = $factory->createPetService();
+
+        $this->assertSame(['pets' => 1], $pets->forCharacter('thrall', 'area-52'));
+        $this->assertSame(['pets' => 2], $pets->forCharacter('thrall', 'area-52'));
+    }
+
+    /**
+     * Checks that game data is requested every time without a response cache, even when tokens are cached.
+     *
+     * @return void
+     */
+    public function testDoesNotCacheGameDataByDefault(): void
+    {
+        $stack = HandlerStack::create(new MockHandler([
+            new Response(200, [], '{"access_token": "abc", "expires_in": 86399}'),
+            new Response(200, [], '{"id": 1}'),
+            new Response(200, [], '{"id": 2}'),
+        ]));
+        $client = new Client(['handler' => $stack]);
+        $items = (new ServiceFactory('id', 'secret', new ArrayCache(), httpClient: $client))->createItemService();
+
+        $this->assertSame(['id' => 1], $items->get(1));
+        $this->assertSame(['id' => 2], $items->get(1));
+    }
+
+    /**
      * Checks that api and OAuth requests use the default timeouts when none are given.
      *
      * @return void
@@ -386,5 +438,20 @@ class ServiceFactoryTest extends TestCase
         $this->assertInstanceOf(Client::class, $client);
 
         return [$client->getConfig('timeout'), $client->getConfig('connect_timeout')];
+    }
+
+    /**
+     * Builds a factory whose OAuth and api requests get the given responses in order, and fail once they run out.
+     *
+     * @param list<string> $bodies the response bodies, as JSON
+     * @param ResponseCache $responseCache the response cache to give the factory
+     * @return ServiceFactory
+     */
+    protected function factoryReturning(array $bodies, ResponseCache $responseCache): ServiceFactory
+    {
+        $responses = array_map(static fn (string $body): Response => new Response(200, [], $body), $bodies);
+        $client = new Client(['handler' => HandlerStack::create(new MockHandler($responses))]);
+
+        return new ServiceFactory('client-id', 'client-secret', httpClient: $client, responseCache: $responseCache);
     }
 }

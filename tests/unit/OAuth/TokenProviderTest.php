@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\OAuth;
 
-use Exception;
 use Fusani\Blizzard\Adapter\Adapter;
 use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
@@ -12,7 +11,7 @@ use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
-use Psr\SimpleCache\InvalidArgumentException as CacheException;
+use RuntimeException;
 
 #[CoversClass(TokenProvider::class)]
 #[CoversClass(AccessToken::class)]
@@ -160,7 +159,7 @@ class TokenProviderTest extends TestCase
         $cache = $this->createMock(CacheInterface::class);
         $cache->expects($this->once())
             ->method('get')
-            ->with($this->matchesRegularExpression('/^fusani_blizzard\.token\.[0-9a-f]{64}$/'))
+            ->with($this->matchesRegularExpression('/^fusani_blizzard\.token\.[0-9a-f]{32}$/'))
             ->willReturn((new AccessToken('cached', time() + 3600))->toArray());
 
         $provider = $this->providerReturning([], $cache);
@@ -324,15 +323,30 @@ class TokenProviderTest extends TestCase
     }
 
     /**
-     * Checks that a cache that can't be read is skipped and a new token requested.
+     * Checks that the token's key has only the characters and length PSR-16 says every cache must accept.
+     *
+     * @return void
+     */
+    public function testCacheKeyIsValid(): void
+    {
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->expects($this->once())
+            ->method('set')
+            ->with($this->matchesRegularExpression('/^[A-Za-z0-9_.]{1,64}$/'))
+            ->willReturn(true);
+
+        $this->providerReturning([['access_token' => 'abc', 'expires_in' => 3600]], $cache)->token(Region::Us);
+    }
+
+    /**
+     * Checks that a cache that can't be read, such as one whose server is down, is skipped and a new token requested.
      *
      * @return void
      */
     public function testIgnoresCacheReadErrors(): void
     {
         $cache = $this->createStub(CacheInterface::class);
-        $cache->method('get')->willThrowException(new class ('bad key') extends Exception implements CacheException {
-        });
+        $cache->method('get')->willThrowException(new RuntimeException('Connection refused'));
 
         $provider = $this->providerReturning([['access_token' => 'abc', 'expires_in' => 3600]], $cache);
 
@@ -350,8 +364,7 @@ class TokenProviderTest extends TestCase
         $cache->method('get')->willReturn(null);
         $cache->expects($this->once())
             ->method('set')
-            ->willThrowException(new class ('bad key') extends Exception implements CacheException {
-            });
+            ->willThrowException(new RuntimeException('Connection refused'));
 
         $provider = $this->providerReturning([['access_token' => 'abc', 'expires_in' => 3600]], $cache);
 
