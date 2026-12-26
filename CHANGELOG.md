@@ -8,9 +8,19 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 - Support for WoW Classic, the Classic Anniversary realms, Classic Era and World of Warcraft: Forever. `ServiceFactory` takes an optional `$gameVersion` argument, a `GameVersion` that defaults to `GameVersion::Retail`, and its services get that version's data. Blizzard doesn't have every endpoint for every version: the README lists what's known.
 - `Region::profileNamespace()`, `staticNamespace()` and `dynamicNamespace()` take an optional `GameVersion`.
+- Battle.net sign-in that keeps the player's token. `Account::authorizeUrl()` builds the sign-in URL, and `Account::token()` exchanges the authorization code for an `AccessToken` with its expiry, which your app can store and use for several requests.
+- `Account` methods that take that token: `characters()`, `protectedCharacter()`, `heirlooms()`, `mounts()`, `pets()`, `toys()` and `transmogs()`. If you extend `Account` and your class already has a method with one of the new names, its signature must match the new method's, or PHP stops with a fatal error.
+- `TokenProvider::authorizeUrl()` and `TokenProvider::userToken()`, which the `Account` methods use.
+
+### Deprecated
+
+- These still work, but will be removed in 3.0:
+  - `Account::getCharacters()`: call `token()` with the authorization code, then `characters()` with the token it returns.
+  - `TokenProvider::exchangeAuthorizationCode()`: call `userToken()`, which returns an `AccessToken` instead of a string.
 
 ### Fixed
 
+- An authorization code the OAuth server rejects with `invalid_grant`, such as one that was already used, throws an `AuthenticationException`, as documented, instead of a plain `BlizzardException`. Its code is still the HTTP status, 400.
 - Character names and realm slugs are encoded in request URLs, so one containing `?`, `#`, `/` or `%` can no longer change which endpoint is requested. Pass them unencoded: if you encode names yourself (`%C3%89owyn`), stop, or they'll be encoded twice and the character won't be found.
 - A character name or realm of `.` or `..` throws a `NotFoundException`, without sending a request, instead of changing the request's path.
 

@@ -22,16 +22,13 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Game data: an entry's images | `media(int $id)` |
 | Game data: another resource in the same service | `<resource>Index()` and `<resource>(int $id)`, e.g. `tierIndex()` and `tier()` |
 | Profile: a character's data | `forCharacter(string $character, string $realm)` |
+| Profile: a signed-in player's data | Named after the data, with `AccessToken $token` first, e.g. `Account::mounts()` |
 
 - `Region $region = Region::Us` is always the last parameter.
 - Don't repeat the service's name in the method: `Faction::get()`, not `Faction::getFaction()`.
 - To rename a public method, keep the old name until the next major version. It should only call the new one, with a
   `@deprecated` PHPDoc tag. Call it with `self::`, not `$this->`, so a subclass that already has a method with the new
   name can't cause an endless loop. Don't use PHP's `#[\Deprecated]` attribute, which writes notices to users' logs.
-
-`Account::getCharacters()` is the one exception. It gets its new name in
-[#66](https://github.com/lokisapocalypse/blizzard-api-sdk/issues/66), which also changes its parameters, so that users
-only have to update the call once.
 
 ## Releasing
 

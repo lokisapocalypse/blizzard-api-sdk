@@ -106,7 +106,64 @@ class TokenProvider
     }
 
     /**
-     * Exchange a user's authorization code for a user token, which is used once and not stored.
+     * Get the url where a user signs in and allows the app the given scopes.
+     *
+     * @param Region $region the region the user signs in to
+     * @param string $redirectUri where to send the user afterwards, with the authorization code
+     * @param string $scope the scopes to ask for, separated by spaces, e.g. `wow.profile`
+     * @param string $state a random value that comes back with the code, to check the sign-in was started by the app
+     * @return string
+     */
+    public function authorizeUrl(Region $region, string $redirectUri, string $scope, string $state): string
+    {
+        $query = http_build_query([
+            'response_type' => 'code',
+            'client_id' => $this->clientId,
+            'redirect_uri' => $redirectUri,
+            'scope' => $scope,
+            'state' => $state,
+        ], '', '&', PHP_QUERY_RFC3986);
+
+        return $region->oauthHost() . '/authorize?' . $query;
+    }
+
+    /**
+     * Exchange a user's authorization code for a user token, which is returned with its expiry and not stored.
+     *
+     * @param Region $region the region the user signed in to
+     * @param string $code the authorization code from the OAuth redirect, which can be used only once
+     * @param string $redirectUri the redirect uri used to get the authorization code
+     * @param string $scope the scopes that were asked for, separated by spaces, e.g. `wow.profile`
+     * @return AccessToken
+     * @throws AuthenticationException if the OAuth server rejects the code or credentials
+     * @throws NotFoundException if the OAuth server responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function userToken(Region $region, string $code, string $redirectUri, string $scope): AccessToken
+    {
+        try {
+            $response = $this->request($region, [
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'redirect_uri' => $redirectUri,
+                'scope' => $scope,
+            ]);
+        } catch (BlizzardException $e) {
+            // OAuth servers answer a used, expired or unknown code with a 400, not a 401 (RFC 6749, section 5.2).
+            if (($e->getResponseBody()['error'] ?? null) === 'invalid_grant') {
+                throw new AuthenticationException($e->getMessage(), $e->getCode(), $e, $e->getResponseBody());
+            }
+
+            throw $e;
+        }
+
+        return AccessToken::fromResponse($response, time());
+    }
+
+    /**
+     * Exchange a user's authorization code for a user token, without its expiry.
+     *
+     * @deprecated since 2.5.0, removed in 3.0: use userToken() instead
      *
      * @param Region $region the region the user signed in to
      * @param string $code the authorization code from the OAuth redirect
@@ -118,14 +175,7 @@ class TokenProvider
      */
     public function exchangeAuthorizationCode(Region $region, string $code, string $redirectUri, string $scope): string
     {
-        $response = $this->request($region, [
-            'grant_type' => 'authorization_code',
-            'code' => $code,
-            'redirect_uri' => $redirectUri,
-            'scope' => $scope,
-        ]);
-
-        return AccessToken::fromResponse($response, time())->value();
+        return self::userToken($region, $code, $redirectUri, $scope)->value();
     }
 
     /**

@@ -150,8 +150,8 @@ Most services name their methods the same way: `index()` lists everything, `get(
 `media()` fetches an entry's images, and `forCharacter()` fetches a character's data. Character names and realm slugs
 can be passed in any case. Pass them unencoded (`Éowyn`, not `%C3%89owyn`): the SDK encodes them for the URL.
 
-The names from before 2.4.0, such as `getById()` and `allFactions()`, still work but are deprecated, and will be removed
-in 3.0. [CHANGELOG.md](CHANGELOG.md) lists the new name for each.
+Older names, such as `getById()`, `allFactions()` and `getCharacters()`, still work but are deprecated, and will be
+removed in 3.0. [CHANGELOG.md](CHANGELOG.md) lists what replaces each.
 
 **Character media**: avatar, inset and render images.
 
@@ -208,12 +208,79 @@ $tiers = $reputation->tierIndex();
 $tier = $reputation->tier(2);
 ```
 
-**Account**: the characters on a player's account. This needs the player to sign in with Battle.net, so it takes
-the authorization code from your OAuth redirect (requested with the `wow.profile` scope) instead of using your
-client credentials:
+**Account**: a player's characters and account-wide collections. These need the player to
+[sign in with Battle.net](#signing-in-with-battlenet), and take the token from that instead of using your client
+credentials.
 
 ```php
-$account = $factory->createAccountService()->getCharacters($_GET['code'], 'https://example.com/callback');
+$account = $factory->createAccountService();
+$profile = $account->characters($token);
+$character = $account->protectedCharacter($token, $realmId, $characterId); // the IDs are in characters()
+$heirlooms = $account->heirlooms($token);
+$mounts = $account->mounts($token);
+$pets = $account->pets($token);
+$toys = $account->toys($token);
+$transmogs = $account->transmogs($token);
+```
+
+### Signing in with Battle.net
+
+First, add your redirect URL to your client in the Blizzard developer portal. It must match the one in your code
+exactly.
+
+1. Send the player to Battle.net, with a random `state` that you keep in their session:
+
+   ```php
+   $account = $factory->createAccountService();
+
+   $_SESSION['oauth_state'] = bin2hex(random_bytes(16));
+   header('Location: ' . $account->authorizeUrl('https://example.com/callback', $_SESSION['oauth_state']));
+   exit;
+   ```
+
+2. When they come back, check the `state`, which proves the sign-in started on your site. Then exchange the code for
+   their token. If they declined, there's an `error` in the URL instead of a `code`.
+
+   ```php
+   $state = $_SESSION['oauth_state'] ?? '';
+   unset($_SESSION['oauth_state']);
+
+   if ($state === '' || !hash_equals($state, $_GET['state'] ?? '') || !isset($_GET['code'])) {
+       exit('Sign-in failed. Please try again.');
+   }
+
+   $token = $account->token($_GET['code'], 'https://example.com/callback');
+   $_SESSION['blizzard_token'] = $token->toArray();
+   ```
+
+3. Use the token for as many requests as you like until it expires. A code works only once, so store the token, not
+   the code:
+
+   ```php
+   use Fusani\Blizzard\OAuth\AccessToken;
+
+   $token = AccessToken::fromArray($_SESSION['blizzard_token'] ?? null);
+
+   if ($token === null || $token->isExpired(time())) {
+       header('Location: /sign-in'); // your page that does step 1
+       exit;
+   }
+
+   $mounts = $account->mounts($token);
+   ```
+
+The SDK doesn't store players' tokens. A token gives access to the player's account data, so keep it on the server and
+out of logs. A token that Blizzard rejects throws an `AuthenticationException` without a retry, since only the player
+can get a new one.
+
+Both `authorizeUrl()` and `token()` ask for the `wow.profile` scope unless you say otherwise, so pass the same scope to
+both. For a player outside the US, pass their region to **every** call, including the ones that use the token. The token
+doesn't remember its region, and without one, `mounts($token)` asks the US API:
+
+```php
+$url = $account->authorizeUrl($redirectUri, $state, 'openid wow.profile', Region::Eu);
+$token = $account->token($code, $redirectUri, 'openid wow.profile', Region::Eu);
+$mounts = $account->mounts($token, Region::Eu);
 ```
 
 ### Error handling
@@ -222,7 +289,7 @@ Every failed request throws a `Fusani\Blizzard\Exception\BlizzardException`. Thr
 
 - `NotFoundException` for a 404, such as a character that doesn't exist;
 - `AuthenticationException` for a 401 that's still a 401 after the SDK gets a new token, which usually means the
-  credentials are wrong;
+  credentials are wrong, or for a player's token or authorization code that was rejected;
 - `RateLimitException` for a 429, when the client has gone over Blizzard's limit of 100 requests a second or 36,000
   an hour (and is still over it after any retries). `getRetryAfter()` returns how many seconds the server asked you
   to wait, or `null` if it didn't say.
