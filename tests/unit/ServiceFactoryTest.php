@@ -39,6 +39,8 @@ class ServiceFactoryTest extends TestCase
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
             'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
             'faction' => ['createFactionService', WorldOfWarcraft\Faction::class],
+            'guild' => ['createGuildService', WorldOfWarcraft\Guild::class],
+            'guild crest' => ['createGuildCrestService', WorldOfWarcraft\GuildCrest::class],
             'heirloom' => ['createHeirloomService', WorldOfWarcraft\Heirloom::class],
             'hunter pet' => ['createHunterPetService', WorldOfWarcraft\HunterPet::class],
             'item' => ['createItemService', WorldOfWarcraft\Item::class],
@@ -355,6 +357,34 @@ class ServiceFactoryTest extends TestCase
             'heirloom collection' => [
                 static fn (ServiceFactory $f): array => $f->createHeirloomService()->forCharacter('a', 'b'),
                 'profile',
+            ],
+            'guild' => [
+                static fn (ServiceFactory $f): array => $f->createGuildService()->get('a', 'b'),
+                'profile',
+            ],
+            'guild achievements' => [
+                static fn (ServiceFactory $f): array => $f->createGuildService()->achievements('a', 'b'),
+                'profile',
+            ],
+            'guild activity' => [
+                static fn (ServiceFactory $f): array => $f->createGuildService()->activity('a', 'b'),
+                'profile',
+            ],
+            'guild roster' => [
+                static fn (ServiceFactory $f): array => $f->createGuildService()->roster('a', 'b'),
+                'profile',
+            ],
+            'guild crest index' => [
+                static fn (ServiceFactory $f): array => $f->createGuildCrestService()->index(),
+                'static',
+            ],
+            'guild crest border' => [
+                static fn (ServiceFactory $f): array => $f->createGuildCrestService()->borderMedia(1),
+                'static',
+            ],
+            'guild crest emblem' => [
+                static fn (ServiceFactory $f): array => $f->createGuildCrestService()->emblemMedia(1),
+                'static',
             ],
             'hunter pets' => [
                 static fn (ServiceFactory $f): array => $f->createHunterPetService()->forCharacter('a', 'b'),

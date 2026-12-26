@@ -23,9 +23,11 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Game data: list | `index()` |
 | Game data: one entry | `get(int $id)` |
 | Game data: an entry's images | `media(int $id)` |
+| Game data: images of several kinds of entry in the same service | `<resource>Media(int $id)`, e.g. `GuildCrest::borderMedia()` |
 | Game data: another resource in the same service | `<resource>Index()` and `<resource>(int $id)`, e.g. `tierIndex()` and `tier()` |
 | Profile: a character's data | `forCharacter(string $character, string $realm)` |
 | Profile: more of a character's data in the same service | `<resource>ForCharacter()`, with the same parameters, e.g. `Encounter::raidsForCharacter()`. Anything else it needs comes before the region, e.g. `Pvp::bracketForCharacter()` |
+| Profile: a guild | `Guild::get(string $guild, string $realm)`. More of its data is named after the data, with the same parameters, e.g. `Guild::roster()` |
 | Profile: a signed-in player's data | Named after the data, with `AccessToken $token` first, e.g. `Account::mounts()` |
 
 - `Region $region = Region::Us` is always the last parameter.

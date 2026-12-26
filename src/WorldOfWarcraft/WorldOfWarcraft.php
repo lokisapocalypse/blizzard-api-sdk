@@ -94,7 +94,7 @@ abstract class WorldOfWarcraft
     /**
      * Lowercase and encode one part of a path, such as a character name, so it can't reach outside that part.
      *
-     * @param string $value the realm slug, character name or PvP bracket, not encoded
+     * @param string $value the realm slug, character name, guild slug or PvP bracket, not encoded
      * @return string
      * @throws NotFoundException if the value is `.` or `..`: encoding can't make them safe, and nothing has them as a name
      */

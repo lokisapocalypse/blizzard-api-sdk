@@ -175,6 +175,26 @@ class ServiceFactory
     }
 
     /**
+     * Build the guild service.
+     *
+     * @return WorldOfWarcraft\Guild
+     */
+    public function createGuildService(): WorldOfWarcraft\Guild
+    {
+        return $this->create(WorldOfWarcraft\Guild::class);
+    }
+
+    /**
+     * Build the guild crest service.
+     *
+     * @return WorldOfWarcraft\GuildCrest
+     */
+    public function createGuildCrestService(): WorldOfWarcraft\GuildCrest
+    {
+        return $this->create(WorldOfWarcraft\GuildCrest::class);
+    }
+
+    /**
      * Build the heirloom service.
      *
      * @return WorldOfWarcraft\Heirloom

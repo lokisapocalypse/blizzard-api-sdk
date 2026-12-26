@@ -21,6 +21,9 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `createPvpService()`: the PvP summary with `forCharacter()`, and the rating in one bracket with `bracketForCharacter()`.
   - `createCollectionService()`: an index of the character's collections with `forCharacter()`.
   - `createAppearanceService()`, `createDecorService()`, `createEquipmentService()`, `createHeirloomService()`, `createHunterPetService()`, `createProfessionService()`, `createSoulbindService()`, `createSpecializationService()`, `createStatisticsService()`, `createTitleService()`, `createToyService()` and `createTransmogService()`, each with `forCharacter()`.
+- Services for guilds, each built by a new `ServiceFactory` method. The same warning about extending `ServiceFactory` applies.
+  - `createGuildService()`: a guild's summary with `get()`, and its `achievements()`, `activity()` and `roster()`. They take the guild's name or its slug.
+  - `createGuildCrestService()`: the parts a crest can have with `index()`, and their images with `borderMedia()` and `emblemMedia()`.
 - `MythicPlus::seasonForCharacter()`: a character's best Mythic+ runs in one season. If you extend `MythicPlus` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 - Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
 
