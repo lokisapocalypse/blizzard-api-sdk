@@ -47,6 +47,9 @@ class ServiceFactoryTest extends TestCase
             'mount' => ['createMountService', WorldOfWarcraft\Mount::class],
             'mythic plus' => ['createMythicPlusService', WorldOfWarcraft\MythicPlus::class],
             'pet' => ['createPetService', WorldOfWarcraft\Pet::class],
+            'playable class' => ['createPlayableClassService', WorldOfWarcraft\PlayableClass::class],
+            'playable race' => ['createPlayableRaceService', WorldOfWarcraft\PlayableRace::class],
+            'power type' => ['createPowerTypeService', WorldOfWarcraft\PowerType::class],
             'profession' => ['createProfessionService', WorldOfWarcraft\Profession::class],
             'pvp' => ['createPvpService', WorldOfWarcraft\Pvp::class],
             'quest' => ['createQuestService', WorldOfWarcraft\Quest::class],
@@ -55,6 +58,7 @@ class ServiceFactoryTest extends TestCase
             'soulbind' => ['createSoulbindService', WorldOfWarcraft\Soulbind::class],
             'specialization' => ['createSpecializationService', WorldOfWarcraft\Specialization::class],
             'statistics' => ['createStatisticsService', WorldOfWarcraft\Statistics::class],
+            'talent' => ['createTalentService', WorldOfWarcraft\Talent::class],
             'title' => ['createTitleService', WorldOfWarcraft\Title::class],
             'toy' => ['createToyService', WorldOfWarcraft\Toy::class],
             'transmog' => ['createTransmogService', WorldOfWarcraft\Transmog::class],
@@ -425,6 +429,86 @@ class ServiceFactoryTest extends TestCase
             'transmog collection' => [
                 static fn (ServiceFactory $f): array => $f->createTransmogService()->forCharacter('a', 'b'),
                 'profile',
+            ],
+            'playable class index' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableClassService()->index(),
+                'static',
+            ],
+            'playable class get' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableClassService()->get(1),
+                'static',
+            ],
+            'playable class media' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableClassService()->media(1),
+                'static',
+            ],
+            'playable class pvp talent slots' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableClassService()->pvpTalentSlots(1),
+                'static',
+            ],
+            'playable race index' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableRaceService()->index(),
+                'static',
+            ],
+            'playable race get' => [
+                static fn (ServiceFactory $f): array => $f->createPlayableRaceService()->get(1),
+                'static',
+            ],
+            'power type index' => [
+                static fn (ServiceFactory $f): array => $f->createPowerTypeService()->index(),
+                'static',
+            ],
+            'power type get' => [
+                static fn (ServiceFactory $f): array => $f->createPowerTypeService()->get(1),
+                'static',
+            ],
+            'talent index' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->index(),
+                'static',
+            ],
+            'talent get' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->get(1),
+                'static',
+            ],
+            'talent pvp index' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->pvpIndex(),
+                'static',
+            ],
+            'talent pvp' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->pvp(1),
+                'static',
+            ],
+            'talent tree index' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->treeIndex(),
+                'static',
+            ],
+            'talent tree' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->tree(1),
+                'static',
+            ],
+            'talent tree for specialization' => [
+                static fn (ServiceFactory $f): array => $f->createTalentService()->treeForSpecialization(1, 2),
+                'static',
+            ],
+            'specialization index' => [
+                static fn (ServiceFactory $f): array => $f->createSpecializationService()->index(),
+                'static',
+            ],
+            'specialization get' => [
+                static fn (ServiceFactory $f): array => $f->createSpecializationService()->get(1),
+                'static',
+            ],
+            'specialization media' => [
+                static fn (ServiceFactory $f): array => $f->createSpecializationService()->media(1),
+                'static',
+            ],
+            'title index' => [
+                static fn (ServiceFactory $f): array => $f->createTitleService()->index(),
+                'static',
+            ],
+            'title get' => [
+                static fn (ServiceFactory $f): array => $f->createTitleService()->get(1),
+                'static',
             ],
             'mythic plus season' => [
                 static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonForCharacter('a', 'b', 1),

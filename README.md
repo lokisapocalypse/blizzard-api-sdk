@@ -168,7 +168,9 @@ not our own check):
 | Items | ? | Yes | ? | Yes |
 | Mounts and pets | ? | No | ? | Yes |
 | Mythic+ | ? | ? | ? | Yes, but with no keystone data |
+| Playable classes and races, and power types | ? | ? | ? | ? |
 | Realms | ? | Yes | Yes | No |
+| Specializations, talents and titles (game data) | ? | ? | ? | ? |
 
 The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
 realm index also lists internal realms, whose names start with `PROGWOW`.
@@ -350,6 +352,32 @@ $season = $mythicPlus->seasonForCharacter('thrall', 'area-52', 13); // the IDs a
 $pets = $factory->createPetService()->forCharacter('thrall', 'area-52');
 ```
 
+**Playable classes**: every class, with its icon, specializations and PvP talent slots.
+
+```php
+$classes = $factory->createPlayableClassService();
+$all = $classes->index();
+$mage = $classes->get(8);
+$media = $classes->media(8); // the icon
+$slots = $classes->pvpTalentSlots(8);
+```
+
+**Playable races**: every race, with its faction and the classes it can be.
+
+```php
+$races = $factory->createPlayableRaceService();
+$all = $races->index();
+$orc = $races->get(2);
+```
+
+**Power types**: what abilities cost, such as mana, rage and energy.
+
+```php
+$powerTypes = $factory->createPowerTypeService();
+$all = $powerTypes->index();
+$mana = $powerTypes->get(0);
+```
+
 **Professions**: a character's professions, with their skill and known recipes.
 
 ```php
@@ -396,10 +424,14 @@ $tier = $reputation->tier(2);
 $soulbinds = $factory->createSoulbindService()->forCharacter('thrall', 'area-52');
 ```
 
-**Specializations**: a character's specializations and talents.
+**Specializations**: every specialization, with its icon, and the specializations and talents a character has.
 
 ```php
-$specializations = $factory->createSpecializationService()->forCharacter('thrall', 'area-52');
+$specializations = $factory->createSpecializationService();
+$all = $specializations->index();
+$frostMage = $specializations->get(64);
+$media = $specializations->media(64); // the icon
+$character = $specializations->forCharacter('thrall', 'area-52');
 ```
 
 **Statistics**: a character's combat statistics, such as health and critical strike.
@@ -408,10 +440,30 @@ $specializations = $factory->createSpecializationService()->forCharacter('thrall
 $statistics = $factory->createStatisticsService()->forCharacter('thrall', 'area-52');
 ```
 
-**Titles**: the titles a character has earned, and the one they use.
+**Talents**: every talent, PvP talent and talent tree. For the ones a character has chosen, use the specialization
+service.
 
 ```php
-$titles = $factory->createTitleService()->forCharacter('thrall', 'area-52');
+$talents = $factory->createTalentService();
+$all = $talents->index();
+$talent = $talents->get($talentId);
+$pvpTalents = $talents->pvpIndex();
+$pvpTalent = $talents->pvp($pvpTalentId);
+$trees = $talents->treeIndex();
+$tree = $talents->tree($treeId); // every node, for all of the class's specializations
+$frostMage = $talents->treeForSpecialization($treeId, 64);
+```
+
+The class and specialization trees in `treeIndex()` have no `id`. The IDs are in each one's link (`key.href`), such as
+`.../talent-tree/{treeId}/playable-specialization/{specializationId}`.
+
+**Titles**: every title and how it's earned, and the ones a character has.
+
+```php
+$titles = $factory->createTitleService();
+$all = $titles->index();
+$title = $titles->get($titleId);
+$earned = $titles->forCharacter('thrall', 'area-52'); // and the one they use
 ```
 
 **Account**: a player's characters and account-wide collections. These need the player to

@@ -255,6 +255,36 @@ class ServiceFactory
     }
 
     /**
+     * Build the playable class service.
+     *
+     * @return WorldOfWarcraft\PlayableClass
+     */
+    public function createPlayableClassService(): WorldOfWarcraft\PlayableClass
+    {
+        return $this->create(WorldOfWarcraft\PlayableClass::class);
+    }
+
+    /**
+     * Build the playable race service.
+     *
+     * @return WorldOfWarcraft\PlayableRace
+     */
+    public function createPlayableRaceService(): WorldOfWarcraft\PlayableRace
+    {
+        return $this->create(WorldOfWarcraft\PlayableRace::class);
+    }
+
+    /**
+     * Build the power type service.
+     *
+     * @return WorldOfWarcraft\PowerType
+     */
+    public function createPowerTypeService(): WorldOfWarcraft\PowerType
+    {
+        return $this->create(WorldOfWarcraft\PowerType::class);
+    }
+
+    /**
      * Build the profession service.
      *
      * @return WorldOfWarcraft\Profession
@@ -332,6 +362,16 @@ class ServiceFactory
     public function createStatisticsService(): WorldOfWarcraft\Statistics
     {
         return $this->create(WorldOfWarcraft\Statistics::class);
+    }
+
+    /**
+     * Build the talent service.
+     *
+     * @return WorldOfWarcraft\Talent
+     */
+    public function createTalentService(): WorldOfWarcraft\Talent
+    {
+        return $this->create(WorldOfWarcraft\Talent::class);
     }
 
     /**
