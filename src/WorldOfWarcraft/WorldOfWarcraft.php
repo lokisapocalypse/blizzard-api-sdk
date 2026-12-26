@@ -58,12 +58,29 @@ abstract class WorldOfWarcraft
      * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
      * @param string $endpoint what comes after the character, e.g. `/collections/pets`
      * @return string
+     * @throws NotFoundException if the realm or name is `.` or `..`
      */
     protected function characterPath(string $realm, string $character, string $endpoint): string
     {
-        $realmPath = $this->gameVersion->hasRealms() ? mb_strtolower($realm) . '/' : '';
+        $realmPath = $this->gameVersion->hasRealms() ? $this->pathSegment($realm) . '/' : '';
 
-        return '/profile/wow/character/' . $realmPath . mb_strtolower($character) . $endpoint;
+        return '/profile/wow/character/' . $realmPath . $this->pathSegment($character) . $endpoint;
+    }
+
+    /**
+     * Lowercase and encode a realm slug or character name, so it can't reach outside its own part of the path.
+     *
+     * @param string $value the realm slug or character name, not encoded
+     * @return string
+     * @throws NotFoundException if the value is `.` or `..`: encoding can't make them safe, and no character has them
+     */
+    private function pathSegment(string $value): string
+    {
+        if ($value === '.' || $value === '..') {
+            throw new NotFoundException(sprintf('"%s" is not a character name or realm slug.', $value), 404);
+        }
+
+        return rawurlencode(mb_strtolower($value));
     }
 
     /**
