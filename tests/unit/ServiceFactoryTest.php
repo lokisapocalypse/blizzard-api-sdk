@@ -31,19 +31,31 @@ class ServiceFactoryTest extends TestCase
         return [
             'account' => ['createAccountService', WorldOfWarcraft\Account::class],
             'achievement' => ['createAchievementService', WorldOfWarcraft\Achievement::class],
+            'appearance' => ['createAppearanceService', WorldOfWarcraft\Appearance::class],
             'character' => ['createCharacterService', WorldOfWarcraft\Character::class],
             'character media' => ['createCharacterMediaService', WorldOfWarcraft\CharacterMedia::class],
+            'collection' => ['createCollectionService', WorldOfWarcraft\Collection::class],
+            'decor' => ['createDecorService', WorldOfWarcraft\Decor::class],
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
             'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
             'faction' => ['createFactionService', WorldOfWarcraft\Faction::class],
+            'heirloom' => ['createHeirloomService', WorldOfWarcraft\Heirloom::class],
+            'hunter pet' => ['createHunterPetService', WorldOfWarcraft\HunterPet::class],
             'item' => ['createItemService', WorldOfWarcraft\Item::class],
             'mount' => ['createMountService', WorldOfWarcraft\Mount::class],
             'mythic plus' => ['createMythicPlusService', WorldOfWarcraft\MythicPlus::class],
             'pet' => ['createPetService', WorldOfWarcraft\Pet::class],
+            'profession' => ['createProfessionService', WorldOfWarcraft\Profession::class],
+            'pvp' => ['createPvpService', WorldOfWarcraft\Pvp::class],
+            'quest' => ['createQuestService', WorldOfWarcraft\Quest::class],
             'realm' => ['createRealmService', WorldOfWarcraft\Realm::class],
             'reputation' => ['createReputationService', WorldOfWarcraft\Reputation::class],
+            'soulbind' => ['createSoulbindService', WorldOfWarcraft\Soulbind::class],
             'specialization' => ['createSpecializationService', WorldOfWarcraft\Specialization::class],
             'statistics' => ['createStatisticsService', WorldOfWarcraft\Statistics::class],
+            'title' => ['createTitleService', WorldOfWarcraft\Title::class],
+            'toy' => ['createToyService', WorldOfWarcraft\Toy::class],
+            'transmog' => ['createTransmogService', WorldOfWarcraft\Transmog::class],
         ];
     }
 
@@ -326,6 +338,66 @@ class ServiceFactoryTest extends TestCase
             ],
             'statistics' => [
                 static fn (ServiceFactory $f): array => $f->createStatisticsService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'appearance' => [
+                static fn (ServiceFactory $f): array => $f->createAppearanceService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'collection index' => [
+                static fn (ServiceFactory $f): array => $f->createCollectionService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'decor collection' => [
+                static fn (ServiceFactory $f): array => $f->createDecorService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'heirloom collection' => [
+                static fn (ServiceFactory $f): array => $f->createHeirloomService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'hunter pets' => [
+                static fn (ServiceFactory $f): array => $f->createHunterPetService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'professions' => [
+                static fn (ServiceFactory $f): array => $f->createProfessionService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'pvp summary' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'pvp bracket' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->bracketForCharacter('a', 'b', '3v3'),
+                'profile',
+            ],
+            'quests' => [
+                static fn (ServiceFactory $f): array => $f->createQuestService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'completed quests' => [
+                static fn (ServiceFactory $f): array => $f->createQuestService()->completedForCharacter('a', 'b'),
+                'profile',
+            ],
+            'soulbinds' => [
+                static fn (ServiceFactory $f): array => $f->createSoulbindService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'titles' => [
+                static fn (ServiceFactory $f): array => $f->createTitleService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'toy collection' => [
+                static fn (ServiceFactory $f): array => $f->createToyService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'transmog collection' => [
+                static fn (ServiceFactory $f): array => $f->createTransmogService()->forCharacter('a', 'b'),
+                'profile',
+            ],
+            'mythic plus season' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonForCharacter('a', 'b', 1),
                 'profile',
             ],
         ];

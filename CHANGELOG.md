@@ -17,7 +17,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `createCharacterService()`: the profile summary with `forCharacter()`, and whether the character is still valid with `statusForCharacter()`.
   - `createAchievementService()`: achievements with `forCharacter()`, and achievement statistics with `statisticsForCharacter()`.
   - `createEncounterService()`: the encounter index with `forCharacter()`, and bosses killed with `dungeonsForCharacter()` and `raidsForCharacter()`.
-  - `createEquipmentService()`, `createSpecializationService()` and `createStatisticsService()`, each with `forCharacter()`.
+  - `createQuestService()`: quests in progress with `forCharacter()`, and completed ones with `completedForCharacter()`.
+  - `createPvpService()`: the PvP summary with `forCharacter()`, and the rating in one bracket with `bracketForCharacter()`.
+  - `createCollectionService()`: an index of the character's collections with `forCharacter()`.
+  - `createAppearanceService()`, `createDecorService()`, `createEquipmentService()`, `createHeirloomService()`, `createHunterPetService()`, `createProfessionService()`, `createSoulbindService()`, `createSpecializationService()`, `createStatisticsService()`, `createTitleService()`, `createToyService()` and `createTransmogService()`, each with `forCharacter()`.
+- `MythicPlus::seasonForCharacter()`: a character's best Mythic+ runs in one season. If you extend `MythicPlus` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 - Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
 
 ### Deprecated
@@ -30,7 +34,7 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ### Fixed
 
 - An authorization code the OAuth server rejects with `invalid_grant`, such as one that was already used, throws an `AuthenticationException`, as documented, instead of a plain `BlizzardException`. Its code is still the HTTP status, 400.
-- Character names and realm slugs are encoded in request URLs, so one containing `?`, `#`, `/` or `%` can no longer change which endpoint is requested. Pass them unencoded: if you encode names yourself (`%C3%89owyn`), stop, or they'll be encoded twice and the character won't be found.
+- Character names and realm slugs are encoded in request URLs, so one containing `?`, `#`, `/` or `%` can no longer change which endpoint is requested. Pass them unencoded: if you encode names yourself (`%C3%89owyn`), stop, or they'll be encoded twice and the character won't be found. If you extend a service and your class already has a `pathSegment()` method, it must be compatible with the new protected one, or PHP stops with a fatal error.
 - A character name or realm of `.` or `..` throws a `NotFoundException`, without sending a request, instead of changing the request's path.
 - A token cache that fails with its own exception, such as a `RedisException` when Redis is down, no longer breaks the request. The SDK gets a new token instead.
 - Tokens are cached under a shorter key, so they're also kept by PSR-16 caches that reject keys over 64 characters. A token cached by an older version isn't reused, so the first request after upgrading gets a new one.

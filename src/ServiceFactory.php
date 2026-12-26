@@ -95,6 +95,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the character appearance service.
+     *
+     * @return WorldOfWarcraft\Appearance
+     */
+    public function createAppearanceService(): WorldOfWarcraft\Appearance
+    {
+        return $this->create(WorldOfWarcraft\Appearance::class);
+    }
+
+    /**
      * Build the character profile service.
      *
      * @return WorldOfWarcraft\Character
@@ -112,6 +122,26 @@ class ServiceFactory
     public function createCharacterMediaService(): WorldOfWarcraft\CharacterMedia
     {
         return $this->create(WorldOfWarcraft\CharacterMedia::class);
+    }
+
+    /**
+     * Build the collection index service.
+     *
+     * @return WorldOfWarcraft\Collection
+     */
+    public function createCollectionService(): WorldOfWarcraft\Collection
+    {
+        return $this->create(WorldOfWarcraft\Collection::class);
+    }
+
+    /**
+     * Build the housing decor service.
+     *
+     * @return WorldOfWarcraft\Decor
+     */
+    public function createDecorService(): WorldOfWarcraft\Decor
+    {
+        return $this->create(WorldOfWarcraft\Decor::class);
     }
 
     /**
@@ -142,6 +172,26 @@ class ServiceFactory
     public function createFactionService(): WorldOfWarcraft\Faction
     {
         return $this->create(WorldOfWarcraft\Faction::class);
+    }
+
+    /**
+     * Build the heirloom service.
+     *
+     * @return WorldOfWarcraft\Heirloom
+     */
+    public function createHeirloomService(): WorldOfWarcraft\Heirloom
+    {
+        return $this->create(WorldOfWarcraft\Heirloom::class);
+    }
+
+    /**
+     * Build the hunter pet service.
+     *
+     * @return WorldOfWarcraft\HunterPet
+     */
+    public function createHunterPetService(): WorldOfWarcraft\HunterPet
+    {
+        return $this->create(WorldOfWarcraft\HunterPet::class);
     }
 
     /**
@@ -185,6 +235,36 @@ class ServiceFactory
     }
 
     /**
+     * Build the profession service.
+     *
+     * @return WorldOfWarcraft\Profession
+     */
+    public function createProfessionService(): WorldOfWarcraft\Profession
+    {
+        return $this->create(WorldOfWarcraft\Profession::class);
+    }
+
+    /**
+     * Build the PvP service.
+     *
+     * @return WorldOfWarcraft\Pvp
+     */
+    public function createPvpService(): WorldOfWarcraft\Pvp
+    {
+        return $this->create(WorldOfWarcraft\Pvp::class);
+    }
+
+    /**
+     * Build the quest service.
+     *
+     * @return WorldOfWarcraft\Quest
+     */
+    public function createQuestService(): WorldOfWarcraft\Quest
+    {
+        return $this->create(WorldOfWarcraft\Quest::class);
+    }
+
+    /**
      * Build the realm service.
      *
      * @return WorldOfWarcraft\Realm
@@ -205,6 +285,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the soulbind service.
+     *
+     * @return WorldOfWarcraft\Soulbind
+     */
+    public function createSoulbindService(): WorldOfWarcraft\Soulbind
+    {
+        return $this->create(WorldOfWarcraft\Soulbind::class);
+    }
+
+    /**
      * Build the specialization service.
      *
      * @return WorldOfWarcraft\Specialization
@@ -222,6 +312,36 @@ class ServiceFactory
     public function createStatisticsService(): WorldOfWarcraft\Statistics
     {
         return $this->create(WorldOfWarcraft\Statistics::class);
+    }
+
+    /**
+     * Build the title service.
+     *
+     * @return WorldOfWarcraft\Title
+     */
+    public function createTitleService(): WorldOfWarcraft\Title
+    {
+        return $this->create(WorldOfWarcraft\Title::class);
+    }
+
+    /**
+     * Build the toy service.
+     *
+     * @return WorldOfWarcraft\Toy
+     */
+    public function createToyService(): WorldOfWarcraft\Toy
+    {
+        return $this->create(WorldOfWarcraft\Toy::class);
+    }
+
+    /**
+     * Build the transmog service.
+     *
+     * @return WorldOfWarcraft\Transmog
+     */
+    public function createTransmogService(): WorldOfWarcraft\Transmog
+    {
+        return $this->create(WorldOfWarcraft\Transmog::class);
     }
 
     /**

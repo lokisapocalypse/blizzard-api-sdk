@@ -92,16 +92,16 @@ abstract class WorldOfWarcraft
     }
 
     /**
-     * Lowercase and encode a realm slug or character name, so it can't reach outside its own part of the path.
+     * Lowercase and encode one part of a path, such as a character name, so it can't reach outside that part.
      *
-     * @param string $value the realm slug or character name, not encoded
+     * @param string $value the realm slug, character name or PvP bracket, not encoded
      * @return string
-     * @throws NotFoundException if the value is `.` or `..`: encoding can't make them safe, and no character has them
+     * @throws NotFoundException if the value is `.` or `..`: encoding can't make them safe, and nothing has them as a name
      */
-    private function pathSegment(string $value): string
+    protected function pathSegment(string $value): string
     {
         if ($value === '.' || $value === '..') {
-            throw new NotFoundException(sprintf('"%s" is not a character name or realm slug.', $value), 404);
+            throw new NotFoundException(sprintf('"%s" is not a valid name or slug.', $value), 404);
         }
 
         return rawurlencode(mb_strtolower($value));
