@@ -4,6 +4,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Support for WoW Classic, the Classic Anniversary realms, Classic Era and World of Warcraft: Forever. `ServiceFactory` takes an optional `$gameVersion` argument, a `GameVersion` that defaults to `GameVersion::Retail`, and its services get that version's data. Blizzard doesn't have every endpoint for every version: the README lists what's known.
+- `Region::profileNamespace()`, `staticNamespace()` and `dynamicNamespace()` take an optional `GameVersion`.
+
 ## [2.4.0] - 2026-12-26
 
 ### Added

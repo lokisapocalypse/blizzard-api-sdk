@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\Live;
 
+use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\Region;
 use Fusani\Blizzard\ServiceFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +45,7 @@ class LiveApiTest extends TestCase
             $this->markTestSkipped('Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET to run the live api tests.');
         }
 
-        $this->factory = new ServiceFactory($clientId, $clientSecret, null, 'en_US');
+        $this->factory = $this->factoryFor(GameVersion::Retail);
         $this->region = Region::from($this->env('BLIZZARD_TEST_REGION') ?? 'us');
     }
 
@@ -88,6 +90,50 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Lists the Classic versions, which have realms of their own.
+     *
+     * @return array<string, array{GameVersion}>
+     */
+    public static function classicProvider(): array
+    {
+        return [
+            'classic' => [GameVersion::Classic],
+            'classic anniversary' => [GameVersion::ClassicAnniversary],
+            'classic era' => [GameVersion::ClassicEra],
+        ];
+    }
+
+    /**
+     * Checks that a Classic version's realm index lists realms and its game data has items.
+     *
+     * @param GameVersion $version the version to call
+     * @return void
+     */
+    #[DataProvider('classicProvider')]
+    public function testClassic(GameVersion $version): void
+    {
+        $factory = $this->factoryFor($version);
+
+        $this->firstId($factory->createRealmService()->index($this->region), 'realms');
+        $this->assertSame(
+            self::ITEM_ID,
+            $factory->createItemService()->get(self::ITEM_ID, $this->region)['id'] ?? null
+        );
+    }
+
+    /**
+     * Checks that WoW Forever's faction index lists factions.
+     *
+     * @return void
+     */
+    public function testForever(): void
+    {
+        $index = $this->factoryFor(GameVersion::Forever)->createFactionService()->index($this->region);
+
+        $this->firstId($index, 'factions');
+    }
+
+    /**
      * Checks that the reputation tier index lists tiers, and the first one can be fetched by id.
      *
      * @return void
@@ -128,6 +174,22 @@ class LiveApiTest extends TestCase
         $this->assertArrayHasKey('character', $mythicPlus);
         $this->assertArrayHasKey('pets', $pets);
         $this->assertArrayHasKey('reputations', $reputations);
+    }
+
+    /**
+     * Build a factory for a version of the game from the live credentials.
+     *
+     * @param GameVersion $version the version to call
+     * @return ServiceFactory
+     */
+    protected function factoryFor(GameVersion $version): ServiceFactory
+    {
+        return new ServiceFactory(
+            $this->env('BLIZZARD_CLIENT_ID') ?? '',
+            $this->env('BLIZZARD_CLIENT_SECRET') ?? '',
+            locale: 'en_US',
+            gameVersion: $version
+        );
     }
 
     /**

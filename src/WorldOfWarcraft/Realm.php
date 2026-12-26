@@ -26,7 +26,7 @@ class Realm extends WorldOfWarcraft
     public function index(Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->dynamicNamespace(),
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, '/data/wow/realm/index', $params);

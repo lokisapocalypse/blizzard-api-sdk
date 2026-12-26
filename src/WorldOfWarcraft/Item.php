@@ -27,7 +27,7 @@ class Item extends WorldOfWarcraft
     public function get(int $id, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, "/data/wow/item/$id", $params);
@@ -46,7 +46,7 @@ class Item extends WorldOfWarcraft
     public function media(int $id, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->staticNamespace(),
+            'namespace' => $region->staticNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, "/data/wow/media/item/$id", $params);

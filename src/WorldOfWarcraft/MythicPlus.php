@@ -17,8 +17,8 @@ class MythicPlus extends WorldOfWarcraft
     /**
      * Get the Mythic+ keystone profile for a character.
      *
-     * @param string $character the character's name, in any case
-     * @param string $realm the realm's slug
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
+     * @param string $realm the realm's slug, ignored for WoW Forever, which has no realms
      * @param Region $region the region
      * @return array<mixed> the keystone profile
      * @throws AuthenticationException if the request is still unauthorized with a new token
@@ -28,7 +28,7 @@ class MythicPlus extends WorldOfWarcraft
     public function forCharacter(string $character, string $realm, Region $region = Region::Us): array
     {
         $params = [
-            'namespace' => $region->profileNamespace(),
+            'namespace' => $region->profileNamespace($this->gameVersion),
         ];
 
         return $this->fetch($region, $this->characterPath($realm, $character, '/mythic-keystone-profile'), $params);
@@ -39,8 +39,8 @@ class MythicPlus extends WorldOfWarcraft
      *
      * @deprecated since 2.4.0, removed in 3.0: use forCharacter() instead
      *
-     * @param string $character the character's name, in any case
-     * @param string $realm the realm's slug
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
+     * @param string $realm the realm's slug, ignored for WoW Forever, which has no realms
      * @param Region $region the region
      * @return array<mixed> the keystone profile
      * @throws AuthenticationException if the request is still unauthorized with a new token

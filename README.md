@@ -90,6 +90,55 @@ $factory = new ServiceFactory($clientId, $clientSecret, httpClient: new Client([
 The log lines include the URL, but not the client secret, which is sent in the body of OAuth requests. A formatter
 that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) would write the secret to your logs.
 
+- **`$gameVersion`** (optional): the version of the game to get data for. It defaults to `GameVersion::Retail`. See
+  [Game versions](#game-versions).
+
+### Game versions
+
+Every service from a factory gets data for that factory's `GameVersion`, so build one factory for each version you need:
+
+```php
+use Fusani\Blizzard\GameVersion;
+
+$classic = new ServiceFactory($clientId, $clientSecret, gameVersion: GameVersion::ClassicAnniversary);
+
+$realms = $classic->createRealmService()->index();
+```
+
+| `GameVersion` | Realms | Namespaces |
+|---|---|---|
+| `Retail` | The current expansion | `static-us` |
+| `Classic` | Classic realms that move on through the expansions | `static-classic-us` |
+| `ClassicAnniversary` | The 20th anniversary realms (The Burning Crusade in 2026) | `static-classicann-us` |
+| `ClassicEra` | Realms that stay on the original game, such as Season of Discovery | `static-classic1x-us` |
+| `Forever` | None: World of Warcraft: Forever has no realms | `static-forever-us` |
+
+Blizzard doesn't have every endpoint for every version. One that's missing answers with a 404, which throws a
+`NotFoundException`, the same as a character that doesn't exist. This is what answered when we checked in October and
+November 2026 (a `?` hasn't been checked):
+
+| Endpoint | `Classic` | `ClassicAnniversary` | `ClassicEra` | `Forever` |
+|---|---|---|---|---|
+| Account | ? | ? | ? | ? |
+| Character media | ? | Yes | ? | Yes |
+| Character reputations | ? | Yes | ? | Yes |
+| Factions and reputation tiers | ? | No | ? | Yes |
+| Items | ? | Yes | ? | Yes |
+| Mounts and pets | ? | No | ? | Yes |
+| Mythic+ | ? | ? | ? | Yes, but with no keystone data |
+| Realms | ? | Yes | Yes | No |
+
+The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
+realm index also lists internal realms, whose names start with `PROGWOW`.
+
+A WoW Forever character has a surname instead of a realm. Pass `{name}-{surname}` as the name. The realm is ignored:
+
+```php
+$forever = new ServiceFactory($clientId, $clientSecret, gameVersion: GameVersion::Forever);
+
+$standings = $forever->createReputationService()->forCharacter('judgement-judy', '', Region::Eu);
+```
+
 ### Regions
 
 Every method takes a `Region`: `Region::Us`, `Region::Eu`, `Region::Kr`, `Region::Tw` or `Region::Cn`. They all

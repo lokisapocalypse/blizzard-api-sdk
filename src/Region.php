@@ -44,30 +44,33 @@ enum Region: string
     /**
      * Get the namespace for character and account profiles.
      *
+     * @param GameVersion $version the version of the game the data is for
      * @return string
      */
-    public function profileNamespace(): string
+    public function profileNamespace(GameVersion $version = GameVersion::Retail): string
     {
-        return "profile-{$this->value}";
+        return "profile-{$version->namespacePrefix()}{$this->value}";
     }
 
     /**
      * Get the namespace for game data that changes only with patches, e.g. factions, tiers and items.
      *
+     * @param GameVersion $version the version of the game the data is for
      * @return string
      */
-    public function staticNamespace(): string
+    public function staticNamespace(GameVersion $version = GameVersion::Retail): string
     {
-        return "static-{$this->value}";
+        return "static-{$version->namespacePrefix()}{$this->value}";
     }
 
     /**
      * Get the namespace for game data that changes between patches, e.g. realms.
      *
+     * @param GameVersion $version the version of the game the data is for
      * @return string
      */
-    public function dynamicNamespace(): string
+    public function dynamicNamespace(GameVersion $version = GameVersion::Retail): string
     {
-        return "dynamic-{$this->value}";
+        return "dynamic-{$version->namespacePrefix()}{$this->value}";
     }
 }

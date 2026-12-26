@@ -8,6 +8,7 @@ use Fusani\Blizzard\Adapter;
 use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
+use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 
@@ -25,31 +26,44 @@ abstract class WorldOfWarcraft
     /** @var string|null locale names come back in, e.g. `en_US`, or null for every locale */
     protected ?string $locale;
 
+    /** @var GameVersion version of the game the data is for */
+    protected GameVersion $gameVersion;
+
     /**
      * Build the service from its api adapter and token provider.
      *
      * @param Adapter\Adapter $apiAdapter connection to the api
      * @param TokenProvider $tokens gets and reuses access tokens
      * @param string|null $locale locale names come back in, e.g. `en_US`, or null for an object of every locale
+     * @param GameVersion $gameVersion version of the game the data is for
      */
-    public function __construct(Adapter\Adapter $apiAdapter, TokenProvider $tokens, ?string $locale = null)
-    {
+    public function __construct(
+        Adapter\Adapter $apiAdapter,
+        TokenProvider $tokens,
+        ?string $locale = null,
+        GameVersion $gameVersion = GameVersion::Retail
+    ) {
         $this->apiAdapter = $apiAdapter;
         $this->tokens = $tokens;
         $this->locale = $locale;
+        $this->gameVersion = $gameVersion;
     }
 
     /**
      * Build the path of a character profile endpoint, lowercasing the realm slug and name as the api requires.
      *
-     * @param string $realm the realm's slug, e.g. `aerie-peak`
-     * @param string $character the character's name, in any case
+     * The realm is left out for a version of the game that has none.
+     *
+     * @param string $realm the realm's slug, e.g. `aerie-peak`, ignored for WoW Forever, which has no realms
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
      * @param string $endpoint what comes after the character, e.g. `/collections/pets`
      * @return string
      */
     protected function characterPath(string $realm, string $character, string $endpoint): string
     {
-        return sprintf('/profile/wow/character/%s/%s%s', mb_strtolower($realm), mb_strtolower($character), $endpoint);
+        $realmPath = $this->gameVersion->hasRealms() ? mb_strtolower($realm) . '/' : '';
+
+        return '/profile/wow/character/' . $realmPath . mb_strtolower($character) . $endpoint;
     }
 
     /**
