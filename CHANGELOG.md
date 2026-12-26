@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-26
+
 ### Added
 
 - Service methods follow one naming convention: `index()`, `get()` and `media()` for game data, and `forCharacter()` for a character's data. The old names are deprecated (see below). If you extend a service class and your class already has a method with one of the new names, its signature must match the new method's, or PHP stops with a fatal error. If you override an old name, override the new one instead: calls to the new name don't go through the old one.
@@ -118,7 +120,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.3.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...development
+[2.4.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.0.0...2.1.0
