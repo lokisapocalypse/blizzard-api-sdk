@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -59,7 +60,7 @@ class FactionTest extends ServiceTestCase
             ['namespace' => 'static-us', 'locale' => 'en_GB'],
             Region::Us,
             ['id' => 2510],
-            'en_GB'
+            Locale::EnGb
         );
 
         $this->assertSame(['id' => 2510], $faction->get(2510));

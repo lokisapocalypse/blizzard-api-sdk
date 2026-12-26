@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -41,7 +42,7 @@ class MountTest extends ServiceTestCase
             ['namespace' => 'profile-eu', 'locale' => 'de_DE'],
             Region::Eu,
             ['mounts' => []],
-            'de_DE'
+            Locale::DeDe
         );
 
         $this->assertSame(['mounts' => []], $mount->forCharacter('character', 'realm', Region::Eu));

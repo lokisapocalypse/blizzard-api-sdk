@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
 use Fusani\Blizzard\Adapter\Adapter;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ abstract class ServiceTestCase extends TestCase
      * @param array<string, string> $params the query parameters the request should send
      * @param Region $region the region the request and token should be for
      * @param array<mixed> $response what the api returns
-     * @param string|null $locale the locale to give the service
+     * @param Locale|null $locale the locale to give the service
      * @return T
      */
     protected function serviceExpecting(
@@ -32,7 +33,7 @@ abstract class ServiceTestCase extends TestCase
         array $params,
         Region $region,
         array $response,
-        ?string $locale = null
+        ?Locale $locale = null
     ): WorldOfWarcraft {
         $api = $this->createMock(Adapter::class);
         $api->expects($this->once())

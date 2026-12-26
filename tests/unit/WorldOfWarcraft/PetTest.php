@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -41,7 +42,7 @@ class PetTest extends ServiceTestCase
             ['namespace' => 'profile-us', 'locale' => 'en_US'],
             Region::Us,
             ['pets' => []],
-            'en_US'
+            Locale::EnUs
         );
 
         $this->assertSame(['pets' => []], $pet->forCharacter('character', 'realm'));

@@ -8,6 +8,7 @@ use Closure;
 use Fusani\Blizzard\Adapter\Adapter;
 use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\GameVersion;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\AccessToken;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
@@ -77,7 +78,7 @@ class AccountTest extends TestCase
             ->with($path, $params, 'user-token', Region::Eu)
             ->willReturn(['a' => 1]);
 
-        $account = new Account($api, $this->unusedTokens(), 'en_US', GameVersion::ClassicAnniversary);
+        $account = new Account($api, $this->unusedTokens(), Locale::EnUs, GameVersion::ClassicAnniversary);
 
         $this->assertSame(['a' => 1], $call($account, $this->userToken(), Region::Eu));
     }

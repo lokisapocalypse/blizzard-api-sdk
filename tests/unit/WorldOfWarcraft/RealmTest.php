@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -41,7 +42,7 @@ class RealmTest extends ServiceTestCase
             ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
             Region::Us,
             ['realms' => []],
-            'en_US'
+            Locale::EnUs
         );
 
         $this->assertSame(['realms' => []], $realm->index(Region::Us));

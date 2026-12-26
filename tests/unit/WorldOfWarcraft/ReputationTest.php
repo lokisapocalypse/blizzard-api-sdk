@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -59,7 +60,7 @@ class ReputationTest extends ServiceTestCase
             ['namespace' => 'static-us', 'locale' => 'en_US'],
             Region::Us,
             ['id' => 5],
-            'en_US'
+            Locale::EnUs
         );
 
         $this->assertSame(['id' => 5], $reputation->tier(5));
