@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -44,7 +45,7 @@ class MythicPlusTest extends ServiceTestCase
             ['namespace' => 'profile-us', 'locale' => 'en_US'],
             Region::Us,
             ['current_period' => []],
-            'en_US'
+            Locale::EnUs
         );
 
         $this->assertSame(['current_period' => []], $mythicPlus->forCharacter('character', 'realm'));

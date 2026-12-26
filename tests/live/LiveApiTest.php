@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fusani\Blizzard\Live;
 
 use Fusani\Blizzard\GameVersion;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use Fusani\Blizzard\ServiceFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -187,7 +188,7 @@ class LiveApiTest extends TestCase
         return new ServiceFactory(
             $this->env('BLIZZARD_CLIENT_ID') ?? '',
             $this->env('BLIZZARD_CLIENT_SECRET') ?? '',
-            locale: 'en_US',
+            locale: Locale::EnUs,
             gameVersion: $version
         );
     }

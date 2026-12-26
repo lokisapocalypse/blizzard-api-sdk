@@ -40,14 +40,16 @@ The services share one HTTP client and one token, so build the factory once and 
 ### Options
 
 ```php
-$factory = new ServiceFactory($clientId, $clientSecret, $cache, 'en_US');
+use Fusani\Blizzard\Locale;
+
+$factory = new ServiceFactory($clientId, $clientSecret, $cache, Locale::EnUs);
 ```
 
 - **`$cache`** (optional): a [PSR-16](https://www.php-fig.org/psr/psr-16/) cache, such as Laravel's or Symfony's.
   Without one, a token lasts only as long as the PHP process. With one, it's shared between requests until it
   expires.
-- **`$locale`** (optional): the locale names come back in, such as `en_US` or `de_DE`. Without one, each name is
-  an object holding every translation.
+- **`$locale`** (optional): the `Locale` names come back in, such as `Locale::EnUs`. Without one, each name is an
+  object holding every translation. See [Locales](#locales).
 - **`$timeout`** and **`$connectTimeout`** (optional): how many seconds a request may take in total, and how long to
   wait for a connection, before it fails. They default to 10 and 5 seconds, apply to both API and OAuth requests, and
   must be more than 0. A request that times out throws a `BlizzardException` with code 0.
@@ -138,6 +140,39 @@ $forever = new ServiceFactory($clientId, $clientSecret, gameVersion: GameVersion
 
 $standings = $forever->createReputationService()->forCharacter('judgement-judy', '', Region::Eu);
 ```
+
+### Locales
+
+Every service from a factory uses that factory's `Locale`. To use another one, `inLocale()` returns a copy of the
+service and leaves the original as it was. Pass `null` to get every translation:
+
+```php
+use Fusani\Blizzard\Locale;
+
+$items = $factory->createItemService();
+
+$german = $items->inLocale(Locale::DeDe)->get(19019);
+$everyLanguage = $items->inLocale(null)->get(19019);
+```
+
+| `Locale` | Code | Language |
+|---|---|---|
+| `EnUs` | `en_US` | English (United States) |
+| `EsMx` | `es_MX` | Spanish (Mexico) |
+| `PtBr` | `pt_BR` | Portuguese (Brazil) |
+| `DeDe` | `de_DE` | German |
+| `EnGb` | `en_GB` | English (United Kingdom) |
+| `EsEs` | `es_ES` | Spanish (Spain) |
+| `FrFr` | `fr_FR` | French |
+| `ItIt` | `it_IT` | Italian |
+| `RuRu` | `ru_RU` | Russian |
+| `KoKr` | `ko_KR` | Korean |
+| `ZhTw` | `zh_TW` | Chinese (Traditional) |
+| `ZhCn` | `zh_CN` | Chinese (Simplified) |
+
+To convert a stored code, use `Locale::fromString('en_US')`. A code that isn't in the table throws an
+`InvalidArgumentException`. The factory still accepts a code as a string, but that's deprecated and will be removed in
+3.0. It doesn't check the string, and the API ignores a code it doesn't know and returns every translation.
 
 ### Regions
 

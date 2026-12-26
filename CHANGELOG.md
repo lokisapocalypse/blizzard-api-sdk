@@ -11,12 +11,15 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Battle.net sign-in that keeps the player's token. `Account::authorizeUrl()` builds the sign-in URL, and `Account::token()` exchanges the authorization code for an `AccessToken` with its expiry, which your app can store and use for several requests.
 - `Account` methods that take that token: `characters()`, `protectedCharacter()`, `heirlooms()`, `mounts()`, `pets()`, `toys()` and `transmogs()`. If you extend `Account` and your class already has a method with one of the new names, its signature must match the new method's, or PHP stops with a fatal error.
 - `TokenProvider::authorizeUrl()` and `TokenProvider::userToken()`, which the `Account` methods use.
+- A `Locale` enum of the locales Blizzard supports, which `ServiceFactory` and the services' constructors accept.
+- `inLocale()` on every service, which returns a copy that uses another locale, or every locale with `null`. If you extend a service and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 
 ### Deprecated
 
 - These still work, but will be removed in 3.0:
   - `Account::getCharacters()`: call `token()` with the authorization code, then `characters()` with the token it returns.
   - `TokenProvider::exchangeAuthorizationCode()`: call `userToken()`, which returns an `AccessToken` instead of a string.
+  - Passing the locale as a string: pass a `Locale`, such as `Locale::EnUs`. To convert a stored code, use `Locale::fromString()`, which throws an `InvalidArgumentException` for one Blizzard doesn't support, such as `en-US`. A string passed directly still isn't checked.
 
 ### Fixed
 

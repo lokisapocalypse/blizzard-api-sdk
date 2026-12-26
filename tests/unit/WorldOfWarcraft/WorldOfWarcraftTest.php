@@ -9,6 +9,7 @@ use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\GameVersion;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,10 +24,10 @@ class WorldOfWarcraftTest extends TestCase
      *
      * @param Adapter $api the api adapter
      * @param TokenProvider $tokens the token provider
-     * @param string|null $locale the locale to send, if any
+     * @param Locale|string|null $locale the locale to send, if any
      * @return TestService
      */
-    protected function service(Adapter $api, TokenProvider $tokens, ?string $locale = null): TestService
+    protected function service(Adapter $api, TokenProvider $tokens, Locale|string|null $locale = null): TestService
     {
         return new TestService($api, $tokens, $locale);
     }
@@ -53,22 +54,63 @@ class WorldOfWarcraftTest extends TestCase
     }
 
     /**
+     * Lists ways to set a locale on a service, with the query parameters it should send.
+     *
+     * @return array<string, array{Locale|string|null, array<string, string>}>
+     */
+    public static function localeProvider(): array
+    {
+        return [
+            'enum' => [Locale::EnUs, ['namespace' => 'static-us', 'locale' => 'en_US']],
+            'string' => ['de_DE', ['namespace' => 'static-us', 'locale' => 'de_DE']],
+            'unsupported string' => ['en-US', ['namespace' => 'static-us', 'locale' => 'en-US']],
+            'none' => [null, ['namespace' => 'static-us']],
+        ];
+    }
+
+    /**
      * Checks that the locale is added to the query parameters when one is set.
      *
+     * @param Locale|string|null $locale the locale to give the service
+     * @param array<string, string> $params the query parameters it should send
      * @return void
      */
-    public function testFetchSendsLocale(): void
+    #[DataProvider('localeProvider')]
+    public function testFetchSendsLocale(Locale|string|null $locale, array $params): void
     {
         $api = $this->createMock(Adapter::class);
-        $api->expects($this->once())
-            ->method('get')
-            ->with('/path', ['namespace' => 'static-us', 'locale' => 'en_US'])
-            ->willReturn([]);
+        $api->expects($this->once())->method('get')->with('/path', $params)->willReturn([]);
 
         $tokens = $this->createStub(TokenProvider::class);
         $tokens->method('token')->willReturn('token');
 
-        $this->service($api, $tokens, 'en_US')->request(Region::Us, '/path', ['namespace' => 'static-us']);
+        $this->service($api, $tokens, $locale)->request(Region::Us, '/path', ['namespace' => 'static-us']);
+    }
+
+    /**
+     * Checks that inLocale() changes the locale of the copy only, and that null asks for every locale.
+     *
+     * @return void
+     */
+    public function testInLocaleReturnsCopy(): void
+    {
+        $sent = [];
+        $api = $this->createStub(Adapter::class);
+        $api->method('get')->willReturnCallback(static function (string $path, array $params) use (&$sent): array {
+            $sent[] = $params;
+
+            return [];
+        });
+
+        $tokens = $this->createStub(TokenProvider::class);
+        $tokens->method('token')->willReturn('token');
+
+        $service = $this->service($api, $tokens, Locale::EnUs);
+        $service->inLocale(Locale::FrFr)->request(Region::Us, '/path', []);
+        $service->inLocale(null)->request(Region::Us, '/path', []);
+        $service->request(Region::Us, '/path', []);
+
+        $this->assertSame([['locale' => 'fr_FR'], [], ['locale' => 'en_US']], $sent);
     }
 
     /**

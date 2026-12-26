@@ -9,6 +9,7 @@ use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\GameVersion;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 
@@ -34,19 +35,34 @@ abstract class WorldOfWarcraft
      *
      * @param Adapter\Adapter $apiAdapter connection to the api
      * @param TokenProvider $tokens gets and reuses access tokens
-     * @param string|null $locale locale names come back in, e.g. `en_US`, or null for an object of every locale
+     * @param Locale|string|null $locale locale names come back in, or null for an object of every locale. A string, e.g.
+     *     `en_US`, is deprecated since 2.5.0 and won't be accepted in 3.0: pass a Locale instead
      * @param GameVersion $gameVersion version of the game the data is for
      */
     public function __construct(
         Adapter\Adapter $apiAdapter,
         TokenProvider $tokens,
-        ?string $locale = null,
+        Locale|string|null $locale = null,
         GameVersion $gameVersion = GameVersion::Retail
     ) {
         $this->apiAdapter = $apiAdapter;
         $this->tokens = $tokens;
-        $this->locale = $locale;
+        $this->locale = $locale instanceof Locale ? $locale->value : $locale;
         $this->gameVersion = $gameVersion;
+    }
+
+    /**
+     * Get a copy of this service that uses another locale. This service keeps its own.
+     *
+     * @param Locale|null $locale locale names come back in, or null for an object of every locale
+     * @return static
+     */
+    public function inLocale(?Locale $locale): static
+    {
+        $service = clone $this;
+        $service->locale = $locale?->value;
+
+        return $service;
     }
 
     /**

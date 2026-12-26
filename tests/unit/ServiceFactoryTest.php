@@ -267,6 +267,31 @@ class ServiceFactoryTest extends TestCase
     }
 
     /**
+     * Checks that every service sends the factory's locale, given as a Locale or a string, which isn't checked until 3.0.
+     *
+     * @param Closure(ServiceFactory): array<mixed> $call makes one request with a service from the factory
+     * @param string $kind the kind of namespace the request should use, e.g. `profile`
+     * @return void
+     */
+    #[DataProvider('requestProvider')]
+    public function testServicesUseLocale(Closure $call, string $kind): void
+    {
+        $handler = new MockHandler();
+        $client = new Client(['handler' => HandlerStack::create($handler)]);
+
+        foreach (['ko_KR' => Locale::KoKr, 'ko-KR' => 'ko-KR'] as $code => $locale) {
+            $handler->append(
+                new Response(200, [], '{"access_token": "abc", "expires_in": 86399}'),
+                new Response(200, [], '{}')
+            );
+            $call(new ServiceFactory('id', 'secret', locale: $locale, httpClient: $client));
+
+            $query = $handler->getLastRequest()?->getUri()->getQuery();
+            $this->assertSame("namespace=$kind-us&locale=$code", $query);
+        }
+    }
+
+    /**
      * Gets the Guzzle client the factory's api adapter sends requests with.
      *
      * @param ServiceFactory $factory the factory to look inside
