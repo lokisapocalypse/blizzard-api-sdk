@@ -11,6 +11,9 @@ composer test:live    # optional: calls the real API (see the README for the env
 Branch from `development` and open pull requests against it. CI must pass before a PR can merge. Add a line to the
 `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for anything a user of the package would notice.
 
+CI also runs the unit tests with the lowest dependency versions `composer.json` allows. If only that job fails, the
+code uses something a newer version added: raise that package's minimum in `composer.json`, or do without it.
+
 ## Naming service methods
 
 Every service in `src/WorldOfWarcraft/` names its methods the same way:

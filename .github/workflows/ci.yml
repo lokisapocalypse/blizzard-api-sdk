@@ -1,5 +1,10 @@
 # Runs Pint, PHPStan and PHPUnit on every push and pull request, one step each, so a failure shows which check
 # broke. Add new PHP versions to the matrix as they come out.
+#
+# One more job runs only the tests, with the lowest dependency versions composer.json allows, on the lowest PHP. If
+# it fails, raise the minimum in composer.json or stop using what the older version lacks.
+# It doesn't run on PHP 8.6, where the oldest guzzlehttp/promises has a class name 8.6 deprecates ("Is"). The tests
+# pass there, but PHPUnit is set to fail on any deprecation.
 
 name: CI
 
@@ -17,12 +22,16 @@ concurrency:
 
 jobs:
   checks:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}${{ matrix.dependencies == 'lowest' && ' (lowest dependencies)' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ['8.5', '8.6']
+        dependencies: ['locked']
+        include:
+          - php: '8.5'
+            dependencies: 'lowest'
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -42,16 +51,24 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ matrix.dependencies }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-${{ matrix.dependencies }}-
 
       - name: Install dependencies
+        if: matrix.dependencies == 'locked'
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      # Without --no-blocking, Composer skips versions with security advisories, so the real minimums aren't tested.
+      - name: Install the lowest allowed dependencies
+        if: matrix.dependencies == 'lowest'
+        run: composer update --prefer-lowest --prefer-stable --no-blocking --no-interaction --no-progress --prefer-dist
+
       - name: Lint (Pint)
+        if: matrix.dependencies == 'locked'
         run: composer lint
 
       - name: Static analysis (PHPStan)
+        if: matrix.dependencies == 'locked'
         run: composer analyse
 
       - name: Tests (PHPUnit)
