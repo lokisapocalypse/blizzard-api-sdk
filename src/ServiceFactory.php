@@ -25,6 +25,9 @@ class ServiceFactory
     /** @var GameVersion version of the game the services get data for */
     protected GameVersion $gameVersion;
 
+    /** @var ResponseCache|null keeps game data responses, or null to request them every time */
+    protected ?ResponseCache $responseCache = null;
+
     /**
      * Set up the shared adapter and token provider.
      *
@@ -40,6 +43,7 @@ class ServiceFactory
      * @param int $maxRetries how many times to send an api or OAuth request again after a 429 or a temporary server
      *     error, waiting longer each time, or 0 to never retry
      * @param GameVersion $gameVersion version of the game the services get data for
+     * @param ResponseCache|null $responseCache keeps game data responses, or null to request them every time
      * @throws InvalidArgumentException if no client is given and either timeout isn't more than 0, or the number of
      *     retries is negative
      */
@@ -52,7 +56,8 @@ class ServiceFactory
         float $connectTimeout = Adapter\GuzzleAdapter::DEFAULT_CONNECT_TIMEOUT,
         ?ClientInterface $httpClient = null,
         int $maxRetries = 0,
-        GameVersion $gameVersion = GameVersion::Retail
+        GameVersion $gameVersion = GameVersion::Retail,
+        ?ResponseCache $responseCache = null
     ) {
         $client = $httpClient ?? Adapter\GuzzleAdapter::createClient($timeout, $connectTimeout);
         $retryPolicy = new Adapter\RetryPolicy($maxRetries);
@@ -66,6 +71,7 @@ class ServiceFactory
         );
         $this->locale = $locale instanceof Locale ? $locale->value : $locale;
         $this->gameVersion = $gameVersion;
+        $this->responseCache = $responseCache;
     }
 
     /**
@@ -75,7 +81,7 @@ class ServiceFactory
      */
     public function createAccountService(): WorldOfWarcraft\Account
     {
-        return new WorldOfWarcraft\Account($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Account::class);
     }
 
     /**
@@ -85,7 +91,7 @@ class ServiceFactory
      */
     public function createCharacterMediaService(): WorldOfWarcraft\CharacterMedia
     {
-        return new WorldOfWarcraft\CharacterMedia($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\CharacterMedia::class);
     }
 
     /**
@@ -95,7 +101,7 @@ class ServiceFactory
      */
     public function createFactionService(): WorldOfWarcraft\Faction
     {
-        return new WorldOfWarcraft\Faction($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Faction::class);
     }
 
     /**
@@ -105,7 +111,7 @@ class ServiceFactory
      */
     public function createItemService(): WorldOfWarcraft\Item
     {
-        return new WorldOfWarcraft\Item($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Item::class);
     }
 
     /**
@@ -115,7 +121,7 @@ class ServiceFactory
      */
     public function createMountService(): WorldOfWarcraft\Mount
     {
-        return new WorldOfWarcraft\Mount($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Mount::class);
     }
 
     /**
@@ -125,7 +131,7 @@ class ServiceFactory
      */
     public function createMythicPlusService(): WorldOfWarcraft\MythicPlus
     {
-        return new WorldOfWarcraft\MythicPlus($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\MythicPlus::class);
     }
 
     /**
@@ -135,7 +141,7 @@ class ServiceFactory
      */
     public function createPetService(): WorldOfWarcraft\Pet
     {
-        return new WorldOfWarcraft\Pet($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Pet::class);
     }
 
     /**
@@ -145,7 +151,7 @@ class ServiceFactory
      */
     public function createRealmService(): WorldOfWarcraft\Realm
     {
-        return new WorldOfWarcraft\Realm($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Realm::class);
     }
 
     /**
@@ -155,6 +161,18 @@ class ServiceFactory
      */
     public function createReputationService(): WorldOfWarcraft\Reputation
     {
-        return new WorldOfWarcraft\Reputation($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion);
+        return $this->create(WorldOfWarcraft\Reputation::class);
+    }
+
+    /**
+     * Build a service with the shared adapter, token provider and options.
+     *
+     * @template T of WorldOfWarcraft\WorldOfWarcraft
+     * @param class-string<T> $class the service to build
+     * @return T
+     */
+    private function create(string $class): WorldOfWarcraft\WorldOfWarcraft
+    {
+        return new $class($this->apiAdapter, $this->tokens, $this->locale, $this->gameVersion, $this->responseCache);
     }
 }

@@ -12,6 +12,7 @@ use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
+use Fusani\Blizzard\ResponseCache;
 
 /**
  * Base for the World of Warcraft api services: sends requests with an app token and retries once on a 401.
@@ -30,6 +31,9 @@ abstract class WorldOfWarcraft
     /** @var GameVersion version of the game the data is for */
     protected GameVersion $gameVersion;
 
+    /** @var ResponseCache|null keeps game data responses, or null to request them every time */
+    private ?ResponseCache $responseCache = null;
+
     /**
      * Build the service from its api adapter and token provider.
      *
@@ -38,17 +42,20 @@ abstract class WorldOfWarcraft
      * @param Locale|string|null $locale locale names come back in, or null for an object of every locale. A string, e.g.
      *     `en_US`, is deprecated since 2.5.0 and won't be accepted in 3.0: pass a Locale instead
      * @param GameVersion $gameVersion version of the game the data is for
+     * @param ResponseCache|null $responseCache keeps game data responses, or null to request them every time
      */
     public function __construct(
         Adapter\Adapter $apiAdapter,
         TokenProvider $tokens,
         Locale|string|null $locale = null,
-        GameVersion $gameVersion = GameVersion::Retail
+        GameVersion $gameVersion = GameVersion::Retail,
+        ?ResponseCache $responseCache = null
     ) {
         $this->apiAdapter = $apiAdapter;
         $this->tokens = $tokens;
         $this->locale = $locale instanceof Locale ? $locale->value : $locale;
         $this->gameVersion = $gameVersion;
+        $this->responseCache = $responseCache;
     }
 
     /**
@@ -100,7 +107,7 @@ abstract class WorldOfWarcraft
     }
 
     /**
-     * Make a get request to the api, getting a new token and retrying once if the current one is rejected.
+     * Get a response from the cache if there is one, or from the api with an app token.
      *
      * @param Region $region the region whose api the request goes to
      * @param string $path the path where the request will be made
@@ -113,7 +120,29 @@ abstract class WorldOfWarcraft
     protected function fetch(Region $region, string $path, array $params): array
     {
         $params = $this->withLocale($params);
+        $response = $this->responseCache?->get($region, $path, $params);
 
+        if ($response === null) {
+            $response = $this->send($region, $path, $params);
+            $this->responseCache?->set($region, $path, $params, $response);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Make a get request to the api, getting a new token and retrying once if the current one is rejected.
+     *
+     * @param Region $region the region whose api the request goes to
+     * @param string $path the path where the request will be made
+     * @param array<string, string> $params the query parameters that will be sent, including the locale
+     * @return array<mixed> the decoded response
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    private function send(Region $region, string $path, array $params): array
+    {
         try {
             return $this->apiAdapter->get($path, $params, $this->tokens->token($region), $region);
         } catch (AuthenticationException) {
