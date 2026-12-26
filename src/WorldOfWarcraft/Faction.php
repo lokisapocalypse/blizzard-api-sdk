@@ -23,7 +23,7 @@ class Faction extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function allFactions(Region $region = Region::Us): array
+    public function index(Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->staticNamespace(),
@@ -42,12 +42,45 @@ class Faction extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getFaction(int $id, Region $region = Region::Us): array
+    public function get(int $id, Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->staticNamespace(),
         ];
 
         return $this->fetch($region, "/data/wow/reputation-faction/$id", $params);
+    }
+
+    /**
+     * Old name of index().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use index() instead
+     *
+     * @param Region $region the region
+     * @return array<mixed> the faction index
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function allFactions(Region $region = Region::Us): array
+    {
+        return self::index($region);
+    }
+
+    /**
+     * Old name of get().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use get() instead
+     *
+     * @param int $id the faction id
+     * @param Region $region the region
+     * @return array<mixed> the faction
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function getFaction(int $id, Region $region = Region::Us): array
+    {
+        return self::get($id, $region);
     }
 }

@@ -23,7 +23,7 @@ class Reputation extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function allReputationTiers(Region $region = Region::Us): array
+    public function tierIndex(Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->staticNamespace(),
@@ -43,7 +43,7 @@ class Reputation extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getForCharacter(string $character, string $realm, Region $region = Region::Us): array
+    public function forCharacter(string $character, string $realm, Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->profileNamespace(),
@@ -62,12 +62,63 @@ class Reputation extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getReputationTier(int $id, Region $region = Region::Us): array
+    public function tier(int $id, Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->staticNamespace(),
         ];
 
         return $this->fetch($region, "/data/wow/reputation-tiers/$id", $params);
+    }
+
+    /**
+     * Old name of tierIndex().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use tierIndex() instead
+     *
+     * @param Region $region the region
+     * @return array<mixed> the reputation tiers index
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function allReputationTiers(Region $region = Region::Us): array
+    {
+        return self::tierIndex($region);
+    }
+
+    /**
+     * Old name of forCharacter().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use forCharacter() instead
+     *
+     * @param string $character the character's name, in any case
+     * @param string $realm the realm's slug
+     * @param Region $region the region
+     * @return array<mixed> the character's reputations
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function getForCharacter(string $character, string $realm, Region $region = Region::Us): array
+    {
+        return self::forCharacter($character, $realm, $region);
+    }
+
+    /**
+     * Old name of tier().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use tier() instead
+     *
+     * @param int $id the reputation tier id
+     * @param Region $region the region
+     * @return array<mixed> the reputation tier
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function getReputationTier(int $id, Region $region = Region::Us): array
+    {
+        return self::tier($id, $region);
     }
 }

@@ -56,10 +56,10 @@ class LiveApiTest extends TestCase
     {
         $service = $this->factory->createFactionService();
 
-        $index = $service->allFactions($this->region);
+        $index = $service->index($this->region);
         $id = $this->firstId($index, 'factions');
 
-        $this->assertSame($id, $service->getFaction($id, $this->region)['id'] ?? null);
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
     }
 
     /**
@@ -71,8 +71,8 @@ class LiveApiTest extends TestCase
     {
         $service = $this->factory->createItemService();
 
-        $this->assertSame(self::ITEM_ID, $service->getById(self::ITEM_ID, $this->region)['id'] ?? null);
-        $this->assertArrayHasKey('assets', $service->getIcon(self::ITEM_ID, $this->region));
+        $this->assertSame(self::ITEM_ID, $service->get(self::ITEM_ID, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media(self::ITEM_ID, $this->region));
     }
 
     /**
@@ -82,7 +82,7 @@ class LiveApiTest extends TestCase
      */
     public function testRealms(): void
     {
-        $index = $this->factory->createRealmService()->getAllRealmsByRegion($this->region);
+        $index = $this->factory->createRealmService()->index($this->region);
 
         $this->firstId($index, 'realms');
     }
@@ -96,10 +96,10 @@ class LiveApiTest extends TestCase
     {
         $service = $this->factory->createReputationService();
 
-        $index = $service->allReputationTiers($this->region);
+        $index = $service->tierIndex($this->region);
         $id = $this->firstId($index, 'reputation_tiers');
 
-        $this->assertSame($id, $service->getReputationTier($id, $this->region)['id'] ?? null);
+        $this->assertSame($id, $service->tier($id, $this->region)['id'] ?? null);
     }
 
     /**
@@ -116,12 +116,12 @@ class LiveApiTest extends TestCase
             $this->markTestSkipped('Set BLIZZARD_TEST_REALM and BLIZZARD_TEST_CHARACTER to check the character endpoints.');
         }
 
-        $media = $this->factory->createCharacterMediaService()->getMedia($character, $realm, $this->region);
-        $mounts = $this->factory->createMountService()->getMountsForCharacter($character, $realm, $this->region);
+        $media = $this->factory->createCharacterMediaService()->forCharacter($character, $realm, $this->region);
+        $mounts = $this->factory->createMountService()->forCharacter($character, $realm, $this->region);
         $mythicPlus = $this->factory->createMythicPlusService()
-            ->getProfileForCharacter($character, $realm, $this->region);
-        $pets = $this->factory->createPetService()->getForCharacter($character, $realm, $this->region);
-        $reputations = $this->factory->createReputationService()->getForCharacter($character, $realm, $this->region);
+            ->forCharacter($character, $realm, $this->region);
+        $pets = $this->factory->createPetService()->forCharacter($character, $realm, $this->region);
+        $reputations = $this->factory->createReputationService()->forCharacter($character, $realm, $this->region);
 
         $this->assertArrayHasKey('assets', $media);
         $this->assertArrayHasKey('mounts', $mounts);

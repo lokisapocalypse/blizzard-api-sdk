@@ -15,7 +15,7 @@ class FactionTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testAllFactions(): void
+    public function testIndex(): void
     {
         $faction = $this->serviceExpecting(
             Faction::class,
@@ -25,7 +25,7 @@ class FactionTest extends ServiceTestCase
             ['factions' => []]
         );
 
-        $this->assertSame(['factions' => []], $faction->allFactions(Region::Eu));
+        $this->assertSame(['factions' => []], $faction->index(Region::Eu));
     }
 
     /**
@@ -33,7 +33,7 @@ class FactionTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testAllFactionsDefaultsToUs(): void
+    public function testIndexDefaultsToUs(): void
     {
         $faction = $this->serviceExpecting(
             Faction::class,
@@ -43,7 +43,7 @@ class FactionTest extends ServiceTestCase
             ['factions' => []]
         );
 
-        $this->assertSame(['factions' => []], $faction->allFactions());
+        $this->assertSame(['factions' => []], $faction->index());
     }
 
     /**
@@ -51,7 +51,7 @@ class FactionTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetFaction(): void
+    public function testGet(): void
     {
         $faction = $this->serviceExpecting(
             Faction::class,
@@ -62,7 +62,7 @@ class FactionTest extends ServiceTestCase
             'en_GB'
         );
 
-        $this->assertSame(['id' => 2510], $faction->getFaction(2510));
+        $this->assertSame(['id' => 2510], $faction->get(2510));
     }
 
     /**
@@ -70,7 +70,7 @@ class FactionTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetFactionInRegion(): void
+    public function testGetInRegion(): void
     {
         $faction = $this->serviceExpecting(
             Faction::class,
@@ -80,6 +80,6 @@ class FactionTest extends ServiceTestCase
             ['id' => 2510]
         );
 
-        $this->assertSame(['id' => 2510], $faction->getFaction(2510, Region::Tw));
+        $this->assertSame(['id' => 2510], $faction->get(2510, Region::Tw));
     }
 }

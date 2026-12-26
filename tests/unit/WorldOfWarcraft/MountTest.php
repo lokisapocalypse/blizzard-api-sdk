@@ -15,7 +15,7 @@ class MountTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMountsForCharacter(): void
+    public function testForCharacter(): void
     {
         $mount = $this->serviceExpecting(
             Mount::class,
@@ -25,7 +25,7 @@ class MountTest extends ServiceTestCase
             ['mounts' => []]
         );
 
-        $this->assertSame(['mounts' => []], $mount->getMountsForCharacter('character', 'realm', Region::Eu));
+        $this->assertSame(['mounts' => []], $mount->forCharacter('character', 'realm', Region::Eu));
     }
 
     /**
@@ -33,7 +33,7 @@ class MountTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMountsForCharacterSendsLocale(): void
+    public function testForCharacterSendsLocale(): void
     {
         $mount = $this->serviceExpecting(
             Mount::class,
@@ -44,7 +44,7 @@ class MountTest extends ServiceTestCase
             'de_DE'
         );
 
-        $this->assertSame(['mounts' => []], $mount->getMountsForCharacter('character', 'realm', Region::Eu));
+        $this->assertSame(['mounts' => []], $mount->forCharacter('character', 'realm', Region::Eu));
     }
 
     /**
@@ -52,7 +52,7 @@ class MountTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetMountsForCharacterDefaultsToUs(): void
+    public function testForCharacterDefaultsToUs(): void
     {
         $mount = $this->serviceExpecting(
             Mount::class,
@@ -62,6 +62,6 @@ class MountTest extends ServiceTestCase
             ['mounts' => []]
         );
 
-        $this->assertSame(['mounts' => []], $mount->getMountsForCharacter('character', 'realm'));
+        $this->assertSame(['mounts' => []], $mount->forCharacter('character', 'realm'));
     }
 }

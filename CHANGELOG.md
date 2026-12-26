@@ -4,9 +4,29 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Service methods follow one naming convention: `index()`, `get()` and `media()` for game data, and `forCharacter()` for a character's data. The old names are deprecated (see below). If you extend a service class and your class already has a method with one of the new names, its signature must match the new method's, or PHP stops with a fatal error. If you override an old name, override the new one instead: calls to the new name don't go through the old one.
+
+### Deprecated
+
+- These method names still work, but will be removed in 3.0. Only the names changed: the parameters and responses are the same.
+  - `Faction::allFactions()` is now `index()`
+  - `Faction::getFaction()` is now `get()`
+  - `Item::getById()` is now `get()`
+  - `Item::getIcon()` is now `media()`
+  - `Realm::getAllRealmsByRegion()` is now `index()`
+  - `Reputation::allReputationTiers()` is now `tierIndex()`
+  - `Reputation::getForCharacter()` is now `forCharacter()`
+  - `Reputation::getReputationTier()` is now `tier()`
+  - `CharacterMedia::getMedia()` is now `forCharacter()`
+  - `Mount::getMountsForCharacter()` is now `forCharacter()`
+  - `MythicPlus::getProfileForCharacter()` is now `forCharacter()`
+  - `Pet::getForCharacter()` is now `forCharacter()`
+
 ### Changed
 
-- `CharacterMedia::getMedia()`, `Mount::getMountsForCharacter()` and `Realm::getAllRealmsByRegion()` default to `Region::Us`, like every other service method, instead of requiring a region. If you extend one of these classes and override its method, add `= Region::Us` to your override's `$region` parameter, or PHP stops with a fatal error.
+- `CharacterMedia::getMedia()`, `Mount::getMountsForCharacter()` and `Realm::getAllRealmsByRegion()` (and their new names) default to `Region::Us`, like every other service method, instead of requiring a region. If you extend one of these classes and override its method, add `= Region::Us` to your override's `$region` parameter, or PHP stops with a fatal error.
 
 ## [2.3.0] - 2026-10-15
 

@@ -25,12 +25,30 @@ class CharacterMedia extends WorldOfWarcraft
      * @throws NotFoundException if the api responds with 404
      * @throws BlizzardException if the request fails for any other reason
      */
-    public function getMedia(string $character, string $realm, Region $region = Region::Us): array
+    public function forCharacter(string $character, string $realm, Region $region = Region::Us): array
     {
         $params = [
             'namespace' => $region->profileNamespace(),
         ];
 
         return $this->fetch($region, $this->characterPath($realm, $character, '/character-media'), $params);
+    }
+
+    /**
+     * Old name of forCharacter().
+     *
+     * @deprecated since 2.4.0, removed in 3.0: use forCharacter() instead
+     *
+     * @param string $character the character's name, in any case
+     * @param string $realm the realm's slug
+     * @param Region $region the region the realm is in
+     * @return array<mixed> the character media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function getMedia(string $character, string $realm, Region $region = Region::Us): array
+    {
+        return self::forCharacter($character, $realm, $region);
     }
 }

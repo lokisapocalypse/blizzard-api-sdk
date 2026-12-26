@@ -15,7 +15,7 @@ class PetTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetForCharacter(): void
+    public function testForCharacter(): void
     {
         $pet = $this->serviceExpecting(
             Pet::class,
@@ -25,7 +25,7 @@ class PetTest extends ServiceTestCase
             ['pets' => []]
         );
 
-        $this->assertSame(['pets' => []], $pet->getForCharacter('character', 'realm', Region::Kr));
+        $this->assertSame(['pets' => []], $pet->forCharacter('character', 'realm', Region::Kr));
     }
 
     /**
@@ -33,7 +33,7 @@ class PetTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetForCharacterDefaultsToUs(): void
+    public function testForCharacterDefaultsToUs(): void
     {
         $pet = $this->serviceExpecting(
             Pet::class,
@@ -44,6 +44,6 @@ class PetTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['pets' => []], $pet->getForCharacter('character', 'realm'));
+        $this->assertSame(['pets' => []], $pet->forCharacter('character', 'realm'));
     }
 }

@@ -126,7 +126,7 @@ class ServiceFactoryTest extends TestCase
         }));
 
         $factory = new ServiceFactory('client-id', 'client-secret', httpClient: new Client(['handler' => $stack]));
-        $realms = $factory->createRealmService()->getAllRealmsByRegion(Region::Us);
+        $realms = $factory->createRealmService()->index(Region::Us);
 
         $this->assertSame(['realms' => []], $realms);
         $this->assertCount(2, $requests);

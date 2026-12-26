@@ -15,7 +15,7 @@ class ItemTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetById(): void
+    public function testGet(): void
     {
         $item = $this->serviceExpecting(
             Item::class,
@@ -25,7 +25,7 @@ class ItemTest extends ServiceTestCase
             ['id' => 19019]
         );
 
-        $this->assertSame(['id' => 19019], $item->getById(19019, Region::Kr));
+        $this->assertSame(['id' => 19019], $item->get(19019, Region::Kr));
     }
 
     /**
@@ -33,7 +33,7 @@ class ItemTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetByIdDefaultsToUs(): void
+    public function testGetDefaultsToUs(): void
     {
         $item = $this->serviceExpecting(
             Item::class,
@@ -44,7 +44,7 @@ class ItemTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['id' => 19019], $item->getById(19019));
+        $this->assertSame(['id' => 19019], $item->get(19019));
     }
 
     /**
@@ -52,7 +52,7 @@ class ItemTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetIcon(): void
+    public function testMedia(): void
     {
         $item = $this->serviceExpecting(
             Item::class,
@@ -62,7 +62,7 @@ class ItemTest extends ServiceTestCase
             ['assets' => []]
         );
 
-        $this->assertSame(['assets' => []], $item->getIcon(19019, Region::Eu));
+        $this->assertSame(['assets' => []], $item->media(19019, Region::Eu));
     }
 
     /**
@@ -70,7 +70,7 @@ class ItemTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetIconDefaultsToUs(): void
+    public function testMediaDefaultsToUs(): void
     {
         $item = $this->serviceExpecting(
             Item::class,
@@ -80,6 +80,6 @@ class ItemTest extends ServiceTestCase
             ['assets' => []]
         );
 
-        $this->assertSame(['assets' => []], $item->getIcon(19019));
+        $this->assertSame(['assets' => []], $item->media(19019));
     }
 }

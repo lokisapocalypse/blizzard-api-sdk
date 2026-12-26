@@ -15,7 +15,7 @@ class ReputationTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testAllReputationTiers(): void
+    public function testTierIndex(): void
     {
         $reputation = $this->serviceExpecting(
             Reputation::class,
@@ -25,7 +25,7 @@ class ReputationTest extends ServiceTestCase
             ['reputation_tiers' => []]
         );
 
-        $this->assertSame(['reputation_tiers' => []], $reputation->allReputationTiers(Region::Kr));
+        $this->assertSame(['reputation_tiers' => []], $reputation->tierIndex(Region::Kr));
     }
 
     /**
@@ -33,7 +33,7 @@ class ReputationTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetForCharacter(): void
+    public function testForCharacter(): void
     {
         $reputation = $this->serviceExpecting(
             Reputation::class,
@@ -43,7 +43,7 @@ class ReputationTest extends ServiceTestCase
             ['reputations' => []]
         );
 
-        $this->assertSame(['reputations' => []], $reputation->getForCharacter('character', 'realm', Region::Eu));
+        $this->assertSame(['reputations' => []], $reputation->forCharacter('character', 'realm', Region::Eu));
     }
 
     /**
@@ -51,7 +51,7 @@ class ReputationTest extends ServiceTestCase
      *
      * @return void
      */
-    public function testGetReputationTier(): void
+    public function testTier(): void
     {
         $reputation = $this->serviceExpecting(
             Reputation::class,
@@ -62,6 +62,6 @@ class ReputationTest extends ServiceTestCase
             'en_US'
         );
 
-        $this->assertSame(['id' => 5], $reputation->getReputationTier(5));
+        $this->assertSame(['id' => 5], $reputation->tier(5));
     }
 }
