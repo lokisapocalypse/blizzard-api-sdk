@@ -10,10 +10,47 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Mount collection endpoints.
+ * Mount endpoints: game data, and a character's mounts.
  */
 class Mount extends WorldOfWarcraft
 {
+    /**
+     * List every mount.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the mounts
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function index(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/mount/index', $params);
+    }
+
+    /**
+     * Get one mount, with its description and where it comes from.
+     *
+     * @param int $id the mount's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the mount
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/mount/$id", $params);
+    }
+
     /**
      * Get mounts collected for the given character.
      *

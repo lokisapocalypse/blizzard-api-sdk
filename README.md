@@ -99,8 +99,8 @@ that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) wou
 
 ### Caching game data
 
-Items, factions, reputation tiers and guild crest parts change only with patches. To keep them in a PSR-16 cache instead of requesting
-them every time, pass a `ResponseCache`. It can use the same cache as the tokens:
+Most game data, such as items, achievements and mounts, changes only with patches. To keep it in a PSR-16 cache instead
+of requesting it every time, pass a `ResponseCache`. It can use the same cache as the tokens:
 
 ```php
 use Fusani\Blizzard\ResponseCache;
@@ -110,7 +110,7 @@ $factory = new ServiceFactory($clientId, $clientSecret, $cache, responseCache: n
 
 | Data | Argument | Kept for |
 |---|---|---|
-| Static: items, factions, reputation tiers and guild crest parts | `$staticTtl` | 1 day (86,400 seconds) |
+| Static: all game data except realms | `$staticTtl` | 1 day (86,400 seconds) |
 | Dynamic: realms | `$dynamicTtl` | 1 hour (3,600 seconds) |
 
 Set your own times in seconds, or 0 to not cache that kind of data:
@@ -152,12 +152,14 @@ not our own check):
 | Endpoint | `Classic` | `ClassicAnniversary` | `ClassicEra` | `Forever` |
 |---|---|---|---|---|
 | Account | ? | ? | ? | ? |
+| Achievements, heirlooms, mounts, pets and toys (game data) | ? | ? | ? | ? |
 | Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
 | Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
 | Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
 | Character equipment | ? | Yes | ? | Reported |
 | Character hunter pets | ? | ? | ? | Reported missing |
 | Character media | ? | Yes | ? | Yes |
+| Character mounts and pets | ? | No | ? | Yes |
 | Character profile summary | ? | Yes | ? | Reported |
 | Character PvP brackets and soulbinds | ? | ? | ? | ? |
 | Character reputations | ? | Yes | ? | Yes |
@@ -166,7 +168,6 @@ not our own check):
 | Guild crests | ? | ? | ? | ? |
 | Guilds | ? | ? | ? | Reported |
 | Items | ? | Yes | ? | Yes |
-| Mounts and pets | ? | No | ? | Yes |
 | Mythic+ | ? | ? | ? | Yes, but with no keystone data |
 | Playable classes and races, and power types | ? | ? | ? | ? |
 | Realms | ? | Yes | Yes | No |
@@ -238,10 +239,16 @@ can be passed in any case. Pass them unencoded (`Éowyn`, not `%C3%89owyn`): the
 Older names, such as `getById()`, `allFactions()` and `getCharacters()`, still work but are deprecated, and will be
 removed in 3.0. [CHANGELOG.md](CHANGELOG.md) lists what replaces each.
 
-**Achievements**: the ones a character has earned, and their statistics, such as boss kills.
+**Achievements**: every achievement, with its icon and category, and the ones a character has earned, with their
+statistics, such as boss kills.
 
 ```php
 $achievements = $factory->createAchievementService();
+$all = $achievements->index();
+$achievement = $achievements->get($achievementId);
+$media = $achievements->media($achievementId); // the icon
+$categories = $achievements->categoryIndex();
+$category = $achievements->category($categoryId); // and the achievements in it
 $earned = $achievements->forCharacter('thrall', 'area-52');
 $statistics = $achievements->statisticsForCharacter('thrall', 'area-52');
 ```
@@ -271,8 +278,6 @@ $media = $factory->createCharacterMediaService()->forCharacter('thrall', 'area-5
 ```php
 $index = $factory->createCollectionService()->forCharacter('thrall', 'area-52');
 $decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // for housing
-$heirlooms = $factory->createHeirloomService()->forCharacter('thrall', 'area-52');
-$toys = $factory->createToyService()->forCharacter('thrall', 'area-52');
 $transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
 
@@ -318,6 +323,15 @@ $activity = $guilds->activity('Example Guild', 'area-52');
 $roster = $guilds->roster('Example Guild', 'area-52');
 ```
 
+**Heirlooms**: every heirloom, and the ones a character has.
+
+```php
+$heirlooms = $factory->createHeirloomService();
+$all = $heirlooms->index();
+$heirloom = $heirlooms->get($heirloomId);
+$collected = $heirlooms->forCharacter('thrall', 'area-52');
+```
+
 **Hunter pets**: the pets a hunter has tamed.
 
 ```php
@@ -332,10 +346,13 @@ $thunderfury = $items->get(19019);
 $media = $items->media(19019); // the icon
 ```
 
-**Mounts**: a character's mount collection.
+**Mounts**: every mount and where it comes from, and the ones a character has.
 
 ```php
-$mounts = $factory->createMountService()->forCharacter('thrall', 'area-52');
+$mounts = $factory->createMountService();
+$all = $mounts->index();
+$mount = $mounts->get($mountId);
+$collected = $mounts->forCharacter('thrall', 'area-52');
 ```
 
 **Mythic+**: a character's Mythic+ profile and rating, and their best runs in a season.
@@ -346,10 +363,17 @@ $profile = $mythicPlus->forCharacter('thrall', 'area-52');
 $season = $mythicPlus->seasonForCharacter('thrall', 'area-52', 13); // the IDs are in forCharacter()
 ```
 
-**Pets**: a character's battle pet collection.
+**Pets**: every battle pet and pet ability, with their icons, and the pets a character has.
 
 ```php
-$pets = $factory->createPetService()->forCharacter('thrall', 'area-52');
+$pets = $factory->createPetService();
+$all = $pets->index();
+$pet = $pets->get($petId);
+$media = $pets->media($petId); // the icon
+$abilities = $pets->abilityIndex();
+$ability = $pets->ability($abilityId);
+$abilityMedia = $pets->abilityMedia($abilityId); // the icon
+$collected = $pets->forCharacter('thrall', 'area-52');
 ```
 
 **Playable classes**: every class, with its icon, specializations and PvP talent slots.
@@ -464,6 +488,15 @@ $titles = $factory->createTitleService();
 $all = $titles->index();
 $title = $titles->get($titleId);
 $earned = $titles->forCharacter('thrall', 'area-52'); // and the one they use
+```
+
+**Toys**: every toy and where it comes from, and the ones a character has.
+
+```php
+$toys = $factory->createToyService();
+$all = $toys->index();
+$toy = $toys->get($toyId);
+$collected = $toys->forCharacter('thrall', 'area-52');
 ```
 
 **Account**: a player's characters and account-wide collections. These need the player to
