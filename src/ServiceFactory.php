@@ -68,7 +68,7 @@ class ServiceFactory
     }
 
     /**
-     * Build the account (character list) service.
+     * Build the account service: Battle.net sign-in, and the signed-in player's characters and collections.
      *
      * @return WorldOfWarcraft\Account
      */

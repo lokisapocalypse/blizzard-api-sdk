@@ -187,7 +187,11 @@ class ServiceFactoryTest extends TestCase
     {
         return [
             'account' => [
-                static fn (ServiceFactory $f): array => $f->createAccountService()->getCharacters('code', 'uri'),
+                static function (ServiceFactory $f): array {
+                    $account = $f->createAccountService();
+
+                    return $account->characters($account->token('code', 'uri'));
+                },
                 'profile',
             ],
             'character media' => [

@@ -6,6 +6,7 @@ namespace Fusani\Blizzard\OAuth;
 
 use Exception;
 use Fusani\Blizzard\Adapter\Adapter;
+use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,6 +49,20 @@ class TokenProviderTest extends TestCase
         };
 
         return new TokenProvider('id', 'secret', $cache, $factory);
+    }
+
+    /**
+     * Builds a provider whose OAuth server always fails.
+     *
+     * @param BlizzardException $exception what every token request throws
+     * @return TokenProvider
+     */
+    protected function providerThrowing(BlizzardException $exception): TokenProvider
+    {
+        $adapter = $this->createStub(Adapter::class);
+        $adapter->method('post')->willThrowException($exception);
+
+        return new TokenProvider('id', 'secret', null, static fn (string $url): Adapter => $adapter);
     }
 
     /**
@@ -179,7 +194,97 @@ class TokenProviderTest extends TestCase
     }
 
     /**
-     * Checks that an authorization code is exchanged for a user token at the region's OAuth host.
+     * Checks that the sign-in url is on the region's OAuth host, with every value encoded and no client secret.
+     *
+     * @return void
+     */
+    public function testAuthorizeUrl(): void
+    {
+        $provider = $this->providerReturning([]);
+        $redirectUri = 'https://example.com/callback?a=1&b=2';
+
+        $this->assertSame(
+            'https://oauth.battle.net/authorize?response_type=code&client_id=id'
+                . '&redirect_uri=https%3A%2F%2Fexample.com%2Fcallback%3Fa%3D1%26b%3D2'
+                . '&scope=openid%20wow.profile&state=x%26y',
+            $provider->authorizeUrl(Region::Eu, $redirectUri, 'openid wow.profile', 'x&y')
+        );
+        $this->assertStringStartsWith(
+            'https://oauth.battlenet.com.cn/authorize?',
+            $provider->authorizeUrl(Region::Cn, $redirectUri, 'wow.profile', 'state')
+        );
+        $this->assertSame([], $this->requests);
+    }
+
+    /**
+     * Checks that a user token comes back with its expiry, and is never cached or used as the app's token.
+     *
+     * @return void
+     */
+    public function testUserToken(): void
+    {
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->method('get')->willReturn(null);
+        $cache->expects($this->once())
+            ->method('set')
+            ->with($this->anything(), $this->callback(
+                fn (mixed $data): bool => is_array($data) && $data['value'] === 'app'
+            ))
+            ->willReturn(true);
+        $provider = $this->providerReturning([
+            ['access_token' => 'user', 'expires_in' => 86399],
+            ['access_token' => 'app', 'expires_in' => 86399],
+        ], $cache);
+
+        $before = time();
+        $token = $provider->userToken(Region::Us, 'code', 'https://example.com/callback', 'wow.profile');
+
+        $this->assertSame('user', $token->value());
+        $this->assertGreaterThanOrEqual($before + 86399, $token->expiresAt());
+        $this->assertLessThanOrEqual(time() + 86399, $token->expiresAt());
+        $this->assertSame('app', $provider->token(Region::Us));
+    }
+
+    /**
+     * Checks that a rejected code, which OAuth servers answer with a 400, throws the same exception as a 401.
+     *
+     * @return void
+     */
+    public function testUserTokenThrowsAuthenticationExceptionForRejectedCode(): void
+    {
+        $body = ['error' => 'invalid_grant'];
+        $rejection = new BlizzardException('Bad Request', 400, null, $body);
+
+        try {
+            $this->providerThrowing($rejection)->userToken(Region::Us, 'used', 'https://example.com', 'wow.profile');
+            $this->fail('A rejected code should throw.');
+        } catch (AuthenticationException $e) {
+            $this->assertSame(400, $e->getCode());
+            $this->assertSame('Bad Request', $e->getMessage());
+            $this->assertSame($body, $e->getResponseBody());
+            $this->assertSame($rejection, $e->getPrevious());
+        }
+    }
+
+    /**
+     * Checks that any other failed exchange throws the original exception.
+     *
+     * @return void
+     */
+    public function testUserTokenKeepsOtherErrors(): void
+    {
+        $error = new BlizzardException('Bad Request', 400, null, ['error' => 'invalid_scope']);
+
+        try {
+            $this->providerThrowing($error)->userToken(Region::Us, 'code', 'https://example.com', 'wrong');
+            $this->fail('A failed exchange should throw.');
+        } catch (BlizzardException $e) {
+            $this->assertSame($error, $e);
+        }
+    }
+
+    /**
+     * Checks that the deprecated exchange still returns the token's value, from the region's OAuth host.
      *
      * @return void
      */
