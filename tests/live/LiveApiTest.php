@@ -335,6 +335,120 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that the playable classes are listed, and that one can be fetched with its icon and PvP talent slots.
+     *
+     * @return void
+     */
+    public function testPlayableClasses(): void
+    {
+        $service = $this->factory->createPlayableClassService();
+
+        $id = $this->firstId($service->index($this->region), 'classes');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+        $this->assertArrayHasKey('talent_slots', $service->pvpTalentSlots($id, $this->region));
+    }
+
+    /**
+     * Checks that the playable races are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testPlayableRaces(): void
+    {
+        $service = $this->factory->createPlayableRaceService();
+
+        $id = $this->firstId($service->index($this->region), 'races');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the power types are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testPowerTypes(): void
+    {
+        $service = $this->factory->createPowerTypeService();
+
+        $id = $this->firstId($service->index($this->region), 'power_types');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the specializations are listed, and that one can be fetched with its icon.
+     *
+     * @return void
+     */
+    public function testSpecializations(): void
+    {
+        $service = $this->factory->createSpecializationService();
+
+        $id = $this->firstId($service->index($this->region), 'character_specializations');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+    }
+
+    /**
+     * Checks that talents and PvP talents are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testTalents(): void
+    {
+        $service = $this->factory->createTalentService();
+
+        $id = $this->firstId($service->index($this->region), 'talents');
+        $pvpId = $this->firstId($service->pvpIndex($this->region), 'pvp_talents');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertSame($pvpId, $service->pvp($pvpId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the talent trees are listed, and that one can be fetched whole and for one specialization.
+     *
+     * @return void
+     */
+    public function testTalentTrees(): void
+    {
+        $service = $this->factory->createTalentService();
+
+        $trees = $service->treeIndex($this->region)['spec_talent_trees'] ?? null;
+        $this->assertIsArray($trees);
+
+        $first = reset($trees);
+        $key = is_array($first) ? $first['key'] ?? null : null;
+        $href = is_array($key) ? $key['href'] ?? null : null;
+        $this->assertIsString($href);
+        $this->assertSame(1, preg_match('~/talent-tree/(\d+)/playable-specialization/(\d+)~', $href, $ids));
+
+        $tree = $service->tree((int) $ids[1], $this->region);
+        $specializationTree = $service->treeForSpecialization((int) $ids[1], (int) $ids[2], $this->region);
+
+        $this->assertArrayHasKey('talent_nodes', $tree);
+        $this->assertArrayHasKey('spec_talent_nodes', $specializationTree);
+    }
+
+    /**
+     * Checks that the titles are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testTitles(): void
+    {
+        $service = $this->factory->createTitleService();
+
+        $id = $this->firstId($service->index($this->region), 'titles');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
      * Checks that the test character's guild can be fetched by name, with its achievements, activity and roster.
      *
      * @return void

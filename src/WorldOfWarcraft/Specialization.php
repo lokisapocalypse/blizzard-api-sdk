@@ -10,10 +10,66 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Character specialization endpoints.
+ * Specialization endpoints: game data, and a character's specializations.
  */
 class Specialization extends WorldOfWarcraft
 {
+    /**
+     * List every specialization, for characters and for hunter pets.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the specializations
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function index(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/playable-specialization/index', $params);
+    }
+
+    /**
+     * Get one specialization, with its role, class and PvP talents.
+     *
+     * @param int $id the specialization's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the specialization
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/playable-specialization/$id", $params);
+    }
+
+    /**
+     * Get a specialization's icon.
+     *
+     * @param int $id the specialization's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the specialization's media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function media(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/media/playable-specialization/$id", $params);
+    }
+
     /**
      * Get a character's specializations and talents.
      *
