@@ -29,6 +29,10 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `createPlayableRaceService()` and `createPowerTypeService()`, each with `index()` and `get()`.
   - `createTalentService()`: talents with `index()` and `get()`, PvP talents with `pvpIndex()` and `pvp()`, and talent trees with `treeIndex()`, `tree()` and `treeForSpecialization()`.
   - The specialization and title services also have `index()` and `get()`, and specializations have `media()`.
+- Game data for achievements and collections. If you extend `Mount` or `Pet` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
+  - The achievement, heirloom, mount, pet and toy services have `index()` and `get()`. Achievements and pets also have `media()`, for their icons.
+  - `Achievement::categoryIndex()` and `category()`: achievement categories, and the achievements in each.
+  - `Pet::abilityIndex()`, `ability()` and `abilityMedia()`: battle pet abilities and their icons.
 - `MythicPlus::seasonForCharacter()`: a character's best Mythic+ runs in one season. If you extend `MythicPlus` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 - Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
 

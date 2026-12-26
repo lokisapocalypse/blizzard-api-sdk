@@ -449,6 +449,83 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that achievements and their categories are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testAchievements(): void
+    {
+        $service = $this->factory->createAchievementService();
+
+        $id = $this->firstId($service->index($this->region), 'achievements');
+        $categoryId = $this->firstId($service->categoryIndex($this->region), 'categories');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+        $this->assertSame($categoryId, $service->category($categoryId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the heirlooms are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testHeirlooms(): void
+    {
+        $service = $this->factory->createHeirloomService();
+
+        $id = $this->firstId($service->index($this->region), 'heirlooms');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the mounts are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testMounts(): void
+    {
+        $service = $this->factory->createMountService();
+
+        $id = $this->firstId($service->index($this->region), 'mounts');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that battle pets and their abilities are listed, and that one of each can be fetched with its icon.
+     *
+     * @return void
+     */
+    public function testPets(): void
+    {
+        $service = $this->factory->createPetService();
+
+        $id = $this->firstId($service->index($this->region), 'pets');
+        $abilityId = $this->firstId($service->abilityIndex($this->region), 'abilities');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+        $this->assertSame($abilityId, $service->ability($abilityId, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->abilityMedia($abilityId, $this->region));
+    }
+
+    /**
+     * Checks that the toys are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testToys(): void
+    {
+        $service = $this->factory->createToyService();
+
+        $id = $this->firstId($service->index($this->region), 'toys');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
      * Checks that the test character's guild can be fetched by name, with its achievements, activity and roster.
      *
      * @return void

@@ -510,6 +510,74 @@ class ServiceFactoryTest extends TestCase
                 static fn (ServiceFactory $f): array => $f->createTitleService()->get(1),
                 'static',
             ],
+            'achievement index' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->index(),
+                'static',
+            ],
+            'achievement get' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->get(1),
+                'static',
+            ],
+            'achievement media' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->media(1),
+                'static',
+            ],
+            'achievement category index' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->categoryIndex(),
+                'static',
+            ],
+            'achievement category' => [
+                static fn (ServiceFactory $f): array => $f->createAchievementService()->category(1),
+                'static',
+            ],
+            'heirloom index' => [
+                static fn (ServiceFactory $f): array => $f->createHeirloomService()->index(),
+                'static',
+            ],
+            'heirloom get' => [
+                static fn (ServiceFactory $f): array => $f->createHeirloomService()->get(1),
+                'static',
+            ],
+            'mount index' => [
+                static fn (ServiceFactory $f): array => $f->createMountService()->index(),
+                'static',
+            ],
+            'mount get' => [
+                static fn (ServiceFactory $f): array => $f->createMountService()->get(1),
+                'static',
+            ],
+            'pet index' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->index(),
+                'static',
+            ],
+            'pet get' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->get(1),
+                'static',
+            ],
+            'pet media' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->media(1),
+                'static',
+            ],
+            'pet ability index' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->abilityIndex(),
+                'static',
+            ],
+            'pet ability' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->ability(1),
+                'static',
+            ],
+            'pet ability media' => [
+                static fn (ServiceFactory $f): array => $f->createPetService()->abilityMedia(1),
+                'static',
+            ],
+            'toy index' => [
+                static fn (ServiceFactory $f): array => $f->createToyService()->index(),
+                'static',
+            ],
+            'toy get' => [
+                static fn (ServiceFactory $f): array => $f->createToyService()->get(1),
+                'static',
+            ],
             'mythic plus season' => [
                 static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonForCharacter('a', 'b', 1),
                 'profile',

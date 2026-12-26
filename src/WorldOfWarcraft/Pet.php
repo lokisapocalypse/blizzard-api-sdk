@@ -10,10 +10,122 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Battle pet collection endpoints.
+ * Battle pet endpoints: game data for pets and their abilities, and a character's pets.
  */
 class Pet extends WorldOfWarcraft
 {
+    /**
+     * List every battle pet.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the pets
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function index(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/pet/index', $params);
+    }
+
+    /**
+     * Get one battle pet, with its type, abilities and where it comes from.
+     *
+     * @param int $id the pet's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the pet
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pet/$id", $params);
+    }
+
+    /**
+     * Get a battle pet's icon.
+     *
+     * @param int $id the pet's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the pet's media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function media(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/media/pet/$id", $params);
+    }
+
+    /**
+     * List every battle pet ability.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the abilities
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function abilityIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/pet-ability/index', $params);
+    }
+
+    /**
+     * Get one battle pet ability.
+     *
+     * @param int $id the ability's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the ability
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function ability(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pet-ability/$id", $params);
+    }
+
+    /**
+     * Get a battle pet ability's icon.
+     *
+     * @param int $id the ability's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the ability's media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function abilityMedia(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/media/pet-ability/$id", $params);
+    }
+
     /**
      * Get all the pets that a character has.
      *

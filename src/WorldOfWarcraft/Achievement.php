@@ -10,10 +10,103 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Character achievement endpoints.
+ * Achievement endpoints: game data, and a character's achievements.
  */
 class Achievement extends WorldOfWarcraft
 {
+    /**
+     * List every achievement.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the achievements
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function index(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/achievement/index', $params);
+    }
+
+    /**
+     * Get one achievement, with its criteria and category.
+     *
+     * @param int $id the achievement's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the achievement
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/achievement/$id", $params);
+    }
+
+    /**
+     * Get an achievement's icon.
+     *
+     * @param int $id the achievement's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the achievement's media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function media(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/media/achievement/$id", $params);
+    }
+
+    /**
+     * List every achievement category, with the top-level and guild ones also listed on their own.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the categories
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function categoryIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/achievement-category/index', $params);
+    }
+
+    /**
+     * Get one achievement category, with the achievements in it.
+     *
+     * @param int $id the category's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the category
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function category(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/achievement-category/$id", $params);
+    }
+
     /**
      * Get the achievements a character has earned or made progress on.
      *
