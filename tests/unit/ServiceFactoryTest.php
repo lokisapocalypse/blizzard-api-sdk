@@ -35,6 +35,7 @@ class ServiceFactoryTest extends TestCase
             'character' => ['createCharacterService', WorldOfWarcraft\Character::class],
             'character media' => ['createCharacterMediaService', WorldOfWarcraft\CharacterMedia::class],
             'collection' => ['createCollectionService', WorldOfWarcraft\Collection::class],
+            'creature' => ['createCreatureService', WorldOfWarcraft\Creature::class],
             'decor' => ['createDecorService', WorldOfWarcraft\Decor::class],
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
             'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
@@ -57,6 +58,7 @@ class ServiceFactoryTest extends TestCase
             'reputation' => ['createReputationService', WorldOfWarcraft\Reputation::class],
             'soulbind' => ['createSoulbindService', WorldOfWarcraft\Soulbind::class],
             'specialization' => ['createSpecializationService', WorldOfWarcraft\Specialization::class],
+            'spell' => ['createSpellService', WorldOfWarcraft\Spell::class],
             'statistics' => ['createStatisticsService', WorldOfWarcraft\Statistics::class],
             'talent' => ['createTalentService', WorldOfWarcraft\Talent::class],
             'title' => ['createTitleService', WorldOfWarcraft\Title::class],
@@ -576,6 +578,62 @@ class ServiceFactoryTest extends TestCase
             ],
             'toy get' => [
                 static fn (ServiceFactory $f): array => $f->createToyService()->get(1),
+                'static',
+            ],
+            'item class index' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->classIndex(),
+                'static',
+            ],
+            'item class' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->class(1),
+                'static',
+            ],
+            'item subclass' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->subclass(1, 1),
+                'static',
+            ],
+            'item set index' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->setIndex(),
+                'static',
+            ],
+            'item set' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->set(1),
+                'static',
+            ],
+            'creature get' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->get(1),
+                'static',
+            ],
+            'creature display media' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->displayMedia(1),
+                'static',
+            ],
+            'creature family index' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->familyIndex(),
+                'static',
+            ],
+            'creature family' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->family(1),
+                'static',
+            ],
+            'creature family media' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->familyMedia(1),
+                'static',
+            ],
+            'creature type index' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->typeIndex(),
+                'static',
+            ],
+            'creature type' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->type(1),
+                'static',
+            ],
+            'spell get' => [
+                static fn (ServiceFactory $f): array => $f->createSpellService()->get(1),
+                'static',
+            ],
+            'spell media' => [
+                static fn (ServiceFactory $f): array => $f->createSpellService()->media(1),
                 'static',
             ],
             'mythic plus season' => [

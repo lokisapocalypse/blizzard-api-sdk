@@ -26,6 +26,21 @@ class LiveApiTest extends TestCase
     /** Thunderfury, an item that has existed since launch. */
     public const ITEM_ID = 19019;
 
+    /** Weapons, Thunderfury's item class. */
+    public const ITEM_CLASS_ID = 2;
+
+    /** One-handed swords, Thunderfury's subclass of weapon. */
+    public const ITEM_SUBCLASS_ID = 7;
+
+    /** Young Mastiff, a creature. */
+    public const CREATURE_ID = 42722;
+
+    /** Wolves, a creature family with an icon. */
+    public const CREATURE_FAMILY_ID = 1;
+
+    /** Eye of the Tiger, a spell. */
+    public const SPELL_ID = 196607;
+
     /** The hunter class, the only one with hunter pets. */
     public const HUNTER_CLASS_ID = 3;
 
@@ -523,6 +538,85 @@ class LiveApiTest extends TestCase
         $id = $this->firstId($service->index($this->region), 'toys');
 
         $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that item classes are listed, and that a class and one of its subclasses can be fetched.
+     *
+     * @return void
+     */
+    public function testItemClasses(): void
+    {
+        $service = $this->factory->createItemService();
+
+        $this->firstId($service->classIndex($this->region), 'item_classes');
+        $this->firstId($service->class(self::ITEM_CLASS_ID, $this->region), 'item_subclasses');
+
+        $subclass = $service->subclass(self::ITEM_CLASS_ID, self::ITEM_SUBCLASS_ID, $this->region);
+
+        $this->assertSame(self::ITEM_CLASS_ID, $subclass['class_id'] ?? null);
+        $this->assertSame(self::ITEM_SUBCLASS_ID, $subclass['subclass_id'] ?? null);
+    }
+
+    /**
+     * Checks that the item sets are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testItemSets(): void
+    {
+        $service = $this->factory->createItemService();
+
+        $id = $this->firstId($service->setIndex($this->region), 'item_sets');
+
+        $this->assertSame($id, $service->set($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that a creature can be fetched, with the image of its first display.
+     *
+     * @return void
+     */
+    public function testCreature(): void
+    {
+        $service = $this->factory->createCreatureService();
+
+        $creature = $service->get(self::CREATURE_ID, $this->region);
+        $displayId = $this->firstId($creature, 'creature_displays');
+
+        $this->assertSame(self::CREATURE_ID, $creature['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->displayMedia($displayId, $this->region));
+    }
+
+    /**
+     * Checks that creature families and types are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testCreatureFamiliesAndTypes(): void
+    {
+        $service = $this->factory->createCreatureService();
+
+        $this->firstId($service->familyIndex($this->region), 'creature_families');
+        $typeId = $this->firstId($service->typeIndex($this->region), 'creature_types');
+        $family = $service->family(self::CREATURE_FAMILY_ID, $this->region);
+
+        $this->assertSame(self::CREATURE_FAMILY_ID, $family['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->familyMedia(self::CREATURE_FAMILY_ID, $this->region));
+        $this->assertSame($typeId, $service->type($typeId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that a spell and its icon can be fetched.
+     *
+     * @return void
+     */
+    public function testSpell(): void
+    {
+        $service = $this->factory->createSpellService();
+
+        $this->assertSame(self::SPELL_ID, $service->get(self::SPELL_ID, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media(self::SPELL_ID, $this->region));
     }
 
     /**
