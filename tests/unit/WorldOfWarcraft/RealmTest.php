@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\WorldOfWarcraft;
 
+use Fusani\Blizzard\Adapter\Adapter;
+use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Locale;
+use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -153,5 +156,76 @@ class RealmTest extends ServiceTestCase
         );
 
         $this->assertSame([], iterator_to_array($realm->searchAll()));
+    }
+
+    /**
+     * Checks that a realm's request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testGet(): void
+    {
+        $realm = $this->serviceExpecting(
+            Realm::class,
+            '/data/wow/realm/area-52',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['connected_realm' => []]
+        );
+
+        $this->assertSame(['connected_realm' => []], $realm->get('area-52', Region::Eu));
+    }
+
+    /**
+     * Checks that a realm's request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testGetDefaultsToUs(): void
+    {
+        $realm = $this->serviceExpecting(
+            Realm::class,
+            '/data/wow/realm/area-52',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['connected_realm' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['connected_realm' => []], $realm->get('area-52'));
+    }
+
+    /**
+     * Checks that a realm slug is lowercased and encoded, so it can't change which endpoint is requested.
+     *
+     * @return void
+     */
+    public function testGetEncodesRealm(): void
+    {
+        $realm = $this->serviceExpecting(
+            Realm::class,
+            '/data/wow/realm/a%2F..%3Fb',
+            ['namespace' => 'dynamic-us'],
+            Region::Us,
+            []
+        );
+
+        $this->assertSame([], $realm->get('A/..?b'));
+    }
+
+    /**
+     * Checks that a realm slug of `..`, which would change the request's path, is rejected without a request.
+     *
+     * @return void
+     */
+    public function testGetRejectsDots(): void
+    {
+        $api = $this->createMock(Adapter::class);
+        $api->expects($this->never())->method('get');
+        $realm = new Realm($api, $this->createStub(TokenProvider::class));
+
+        $this->expectException(NotFoundException::class);
+
+        $realm->get('..');
     }
 }

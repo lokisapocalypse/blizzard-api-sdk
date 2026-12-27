@@ -621,6 +621,116 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that a realm links to its connected realm, which lists the realm and is in the index.
+     *
+     * @return void
+     */
+    public function testConnectedRealm(): void
+    {
+        $service = $this->factory->createConnectedRealmService();
+
+        $slug = $this->firstRealmSlug();
+        $id = $this->connectedRealmId($slug);
+        $connectedRealm = $service->get($id, $this->region);
+        $index = json_encode($service->index($this->region), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        $this->assertSame($id, $connectedRealm['id'] ?? null);
+        $this->assertIsArray($connectedRealm['realms'] ?? null);
+        $this->assertContains($slug, array_column($connectedRealm['realms'], 'slug'));
+        $this->assertStringContainsString("/connected-realm/$id?", $index);
+    }
+
+    /**
+     * Checks that keystone affixes and Mythic+ dungeons are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testMythicPlusAffixesAndDungeons(): void
+    {
+        $service = $this->factory->createMythicPlusService();
+
+        $affixId = $this->firstId($service->affixIndex($this->region), 'affixes');
+        $dungeonId = $this->firstId($service->dungeonIndex($this->region), 'dungeons');
+
+        $this->assertArrayHasKey('dungeons', $service->index($this->region));
+        $this->assertSame($affixId, $service->affix($affixId, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->affixMedia($affixId, $this->region));
+        $this->assertSame($dungeonId, $service->dungeon($dungeonId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that Mythic+ seasons and periods are listed, and that the current one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testMythicPlusSeasonsAndPeriods(): void
+    {
+        $service = $this->factory->createMythicPlusService();
+
+        $seasonId = $this->currentId($service->seasonIndex($this->region), 'current_season');
+        $periodId = $this->currentId($service->periodIndex($this->region), 'current_period');
+
+        $this->assertSame($seasonId, $service->season($seasonId, $this->region)['id'] ?? null);
+        $this->assertSame($periodId, $service->period($periodId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that a connected realm's Mythic+ leaderboards are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testMythicPlusLeaderboards(): void
+    {
+        $service = $this->factory->createMythicPlusService();
+
+        $realmId = $this->connectedRealmId($this->firstRealmSlug());
+        $index = $service->leaderboardIndex($realmId, $this->region);
+
+        if (($index['current_leaderboards'] ?? null) === []) {
+            $this->markTestSkipped('There are no Mythic+ leaderboards between seasons.');
+        }
+
+        $dungeonId = $this->firstId($index, 'current_leaderboards');
+        $periodId = $this->currentId($service->periodIndex($this->region), 'current_period');
+        $leaderboard = $service->leaderboard($realmId, $dungeonId, $periodId, $this->region);
+
+        $this->assertSame($periodId, $leaderboard['period'] ?? null);
+        $this->assertArrayHasKey('map_challenge_mode_id', $leaderboard);
+    }
+
+    /**
+     * Checks that PvP seasons are listed, and that the current one can be fetched with its leaderboards and rewards.
+     *
+     * @return void
+     */
+    public function testPvpSeasons(): void
+    {
+        $service = $this->factory->createPvpService();
+
+        $id = $this->currentId($service->seasonIndex($this->region), 'current_season');
+
+        $this->assertSame($id, $service->season($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('leaderboards', $service->leaderboardIndex($id, $this->region));
+        $this->assertArrayHasKey('entries', $service->leaderboard($id, '3v3', $this->region));
+        $this->assertArrayHasKey('rewards', $service->rewards($id, $this->region));
+    }
+
+    /**
+     * Checks that the PvP tiers are listed, and that one can be fetched with its icon.
+     *
+     * @return void
+     */
+    public function testPvpTiers(): void
+    {
+        $service = $this->factory->createPvpService();
+
+        $id = $this->firstId($service->tierIndex($this->region), 'tiers');
+
+        $this->assertSame($id, $service->tier($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->tierMedia($id, $this->region));
+    }
+
+    /**
      * Lists a search for each kind of data that has one, five results to a page.
      *
      * @return array<string, array{Closure(ServiceFactory, Region): array<mixed>}>
@@ -632,6 +742,7 @@ class LiveApiTest extends TestCase
             'creatures' => [static fn (ServiceFactory $f, Region $r): array => $f->createCreatureService()->search(['name.en_US' => 'Dragon'], 'id', 1, 5, $r)],
             'spells' => [static fn (ServiceFactory $f, Region $r): array => $f->createSpellService()->search(['name.en_US' => 'Fireball'], 'id', 1, 5, $r)],
             'mounts' => [static fn (ServiceFactory $f, Region $r): array => $f->createMountService()->search(['name.en_US' => 'Turtle'], 'id', 1, 5, $r)],
+            'connected realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createConnectedRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
             'realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
         ];
     }
@@ -806,5 +917,55 @@ class LiveApiTest extends TestCase
         $this->assertIsInt($first['id'] ?? null, "The first entry in \"$key\" has no id.");
 
         return $first['id'];
+    }
+
+    /**
+     * Get the slug of the first realm in the index.
+     *
+     * @return string
+     */
+    protected function firstRealmSlug(): string
+    {
+        $realms = $this->factory->createRealmService()->index($this->region)['realms'] ?? null;
+        $this->assertIsArray($realms);
+
+        $first = reset($realms);
+        $slug = is_array($first) ? $first['slug'] ?? null : null;
+        $this->assertIsString($slug);
+
+        return $slug;
+    }
+
+    /**
+     * Get the ID of a realm's connected realm, from the link in the realm's response.
+     *
+     * @param string $slug the realm's slug
+     * @return int
+     */
+    protected function connectedRealmId(string $slug): int
+    {
+        $link = $this->factory->createRealmService()->get($slug, $this->region)['connected_realm'] ?? null;
+        $href = is_array($link) ? $link['href'] ?? null : null;
+        $this->assertIsString($href);
+        $this->assertSame(1, preg_match('~/connected-realm/(\d+)~', $href, $matches));
+
+        return (int) $matches[1];
+    }
+
+    /**
+     * Check that an index response says which entry is the current one, and get its id.
+     *
+     * @param array<mixed> $index the index response
+     * @param string $key the key the current entry is under, e.g. `current_season`
+     * @return int
+     */
+    protected function currentId(array $index, string $key): int
+    {
+        $current = $index[$key] ?? null;
+
+        $this->assertIsArray($current, "The index has no \"$key\".");
+        $this->assertIsInt($current['id'] ?? null, "The \"$key\" has no id.");
+
+        return $current['id'];
     }
 }

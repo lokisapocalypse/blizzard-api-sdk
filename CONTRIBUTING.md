@@ -21,12 +21,13 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Endpoint | Method |
 |---|---|
 | Game data: list | `index()` |
-| Game data: one entry | `get(int $id)` |
+| Game data: one entry | `get(int $id)`, or `get(string $realm)` for a realm, which the API finds by its slug |
 | Game data: an entry's images | `media(int $id)` |
 | Game data: images of several kinds of entry in the same service | `<resource>Media(int $id)`, e.g. `GuildCrest::borderMedia()` |
 | Game data: another resource in the same service | `<resource>Index()` and `<resource>(int $id)`, e.g. `tierIndex()` and `tier()` |
-| Game data: an entry whose ID is only unique within another one | `<resource>(int $parentId, int $id)`, e.g. `Item::subclass()` |
+| Game data: an entry whose ID is only unique within another one | `<resource>(int $parentId, int $id)`, e.g. `Item::subclass()`. If it takes more than that to find one, each parameter is named after what it is, e.g. `MythicPlus::leaderboard()` |
 | Game data: search | `search()` for one page and `searchAll()` for every result, with the same parameters as `Item`'s |
+| Game data: a list within another entry | `<resource>Index(int $parentId)`, e.g. `Pvp::leaderboardIndex()` |
 | Game data: more of one entry's data | Named after the data, with the entry's ID, e.g. `PlayableClass::pvpTalentSlots()` |
 | Game data: an entry as it is for another one | `<resource>For<Other>(int $id, int $otherId)`, e.g. `Talent::treeForSpecialization()` |
 | Profile: a character's data | `forCharacter(string $character, string $realm)` |
