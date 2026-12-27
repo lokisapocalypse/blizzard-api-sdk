@@ -13,12 +13,17 @@ use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
 use Fusani\Blizzard\ResponseCache;
+use Generator;
+use InvalidArgumentException;
 
 /**
  * Base for the World of Warcraft api services: sends requests with an app token and retries once on a 401.
  */
 abstract class WorldOfWarcraft
 {
+    /** Query parameters a search sets itself, so they can't be used as criteria. */
+    private const array RESERVED_SEARCH_PARAMS = ['namespace', 'locale', 'orderby', '_page', '_pageSize'];
+
     /** @var Adapter\Adapter connection to the api */
     protected Adapter\Adapter $apiAdapter;
 
@@ -129,6 +134,146 @@ abstract class WorldOfWarcraft
         }
 
         return $response;
+    }
+
+    /**
+     * Get one page of a search's results.
+     *
+     * @param Region $region the region whose api the request goes to
+     * @param string $type the kind of document to search, as it is in the path, e.g. `item`
+     * @param string $namespace the namespace to search
+     * @param array<string, string|int|bool> $criteria the values to look for, by field
+     * @param string|null $orderBy the fields to sort by, e.g. `level:desc,id`, or null for the api's own order
+     * @param int $page the page to get, from 1
+     * @param int $pageSize how many results to put on a page, from 1 to 1,000
+     * @return array<mixed> the page, with its results in `results` and the number of pages in `pageCount`
+     * @throws InvalidArgumentException if the criteria include a parameter the search sets itself
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    protected function fetchSearchPage(
+        Region $region,
+        string $type,
+        string $namespace,
+        array $criteria,
+        ?string $orderBy,
+        int $page,
+        int $pageSize
+    ): array {
+        $params = $this->searchParams($criteria);
+        $params['namespace'] = $namespace;
+        $params['_page'] = (string) $page;
+        $params['_pageSize'] = (string) $pageSize;
+
+        if ($orderBy !== null) {
+            $params['orderby'] = $orderBy;
+        }
+
+        return $this->fetch($region, "/data/wow/search/$type", $params);
+    }
+
+    /**
+     * Get every result of a search, in order of ID, requesting more only when they're needed.
+     *
+     * The criteria are checked right away, not when the first result is read.
+     *
+     * @param Region $region the region whose api the requests go to
+     * @param string $type the kind of document to search, as it is in the path, e.g. `item`
+     * @param string $namespace the namespace to search
+     * @param array<string, string|int|bool> $criteria the values to look for, by field, except `id`
+     * @param int $pageSize how many results to request at a time, from 1 to 1,000
+     * @return Generator<int, array<mixed>> the results, which throw the same exceptions as fetchSearchPage() when read
+     * @throws InvalidArgumentException if the criteria include `id` or a parameter the search sets itself
+     */
+    protected function fetchSearchResults(
+        Region $region,
+        string $type,
+        string $namespace,
+        array $criteria,
+        int $pageSize
+    ): Generator {
+        if (array_key_exists('id', $criteria)) {
+            throw new InvalidArgumentException('Searching for every result uses "id" itself. Search by page instead.');
+        }
+
+        $this->searchParams($criteria);
+
+        return $this->walkSearchResults($region, $type, $namespace, $criteria, $pageSize);
+    }
+
+    /**
+     * Yield every result of a search, in order of ID.
+     *
+     * The api stops at 1,000 results however they're paged, so each request asks for the IDs after the last one instead
+     * of the next page.
+     *
+     * @param Region $region the region whose api the requests go to
+     * @param string $type the kind of document to search, as it is in the path, e.g. `item`
+     * @param string $namespace the namespace to search
+     * @param array<string, string|int|bool> $criteria the values to look for, by field
+     * @param int $pageSize how many results to request at a time, from 1 to 1,000
+     * @return Generator<int, array<mixed>>
+     * @throws AuthenticationException if a request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if a request fails for any other reason, or the results can't be followed
+     */
+    private function walkSearchResults(
+        Region $region,
+        string $type,
+        string $namespace,
+        array $criteria,
+        int $pageSize
+    ): Generator {
+        $lastId = -1;
+
+        do {
+            $from = ['id' => sprintf('[%d,]', $lastId + 1)];
+            $page = $this->fetchSearchPage($region, $type, $namespace, $criteria + $from, 'id', 1, $pageSize);
+            $results = $page['results'] ?? null;
+
+            if (!is_array($results)) {
+                throw new BlizzardException('The search response has no list of results.');
+            }
+
+            foreach ($results as $result) {
+                $data = is_array($result) ? $result['data'] ?? null : null;
+                $id = is_array($data) ? $data['id'] ?? null : null;
+
+                if (!is_array($result) || !is_int($id) || $id <= $lastId) {
+                    throw new BlizzardException('The search results are not in order of ID, so the rest can\'t be found.');
+                }
+
+                $lastId = $id;
+
+                yield $result;
+            }
+
+            // The api says how many results fit on the page, in case it ever allows fewer than were asked for.
+            $maxPageSize = $page['maxPageSize'] ?? null;
+            $fullPage = is_int($maxPageSize) ? min($maxPageSize, $pageSize) : $pageSize;
+        } while ($results !== [] && count($results) >= $fullPage);
+    }
+
+    /**
+     * Turn search criteria into query parameters.
+     *
+     * @param array<string, string|int|bool> $criteria the values to look for, by field
+     * @return array<string, string>
+     * @throws InvalidArgumentException if the criteria include a parameter the search sets itself
+     */
+    private function searchParams(array $criteria): array
+    {
+        $reserved = array_intersect(self::RESERVED_SEARCH_PARAMS, array_keys($criteria));
+
+        if ($reserved !== []) {
+            throw new InvalidArgumentException(sprintf('"%s" can\'t be used as search criteria.', reset($reserved)));
+        }
+
+        return array_map(
+            static fn (string|int|bool $value): string => is_bool($value) ? ($value ? 'true' : 'false') : (string) $value,
+            $criteria
+        );
     }
 
     /**
