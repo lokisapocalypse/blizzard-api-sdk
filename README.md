@@ -173,6 +173,7 @@ not our own check):
 | Mythic+ | ? | ? | ? | Yes, but with no keystone data |
 | Playable classes and races, and power types | ? | ? | ? | ? |
 | Realms | ? | Yes | Yes | No |
+| Searches | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
 
 The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
@@ -231,6 +232,50 @@ To convert a stored code, use `Locale::fromString('en_US')`. A code that isn't i
 Every method takes a `Region`: `Region::Us`, `Region::Eu`, `Region::Kr`, `Region::Tw` or `Region::Cn`. They all
 default to `Region::Us`. To convert a stored string, use `Region::from(strtolower($region))`.
 
+### Searching
+
+Items, creatures, spells, mounts and realms can be searched. `search()` gets one page of results, 100 unless you ask for
+another size (up to 1,000):
+
+```php
+$items = $factory->createItemService();
+
+$page = $items->search(['name.en_US' => 'Garrosh'], orderBy: 'level:desc', page: 1, pageSize: 50);
+
+foreach ($page['results'] as $result) {
+    $item = $result['data'];
+}
+
+$pages = $page['pageCount'];
+```
+
+Blizzard returns at most 1,000 results for a search, however many pages they're on. `searchAll()` gets every result, even
+past that limit, by searching again from the last ID. It always sorts by ID, and requests more only as you read them, so
+you can stop early. It asks for 100 at a time. A larger `pageSize` means fewer requests, but each takes longer, so you may
+need a longer [timeout](#usage):
+
+```php
+foreach ($items->searchAll(['name.en_US' => 'Sword'], pageSize: 200) as $result) {
+    $item = $result['data'];
+}
+```
+
+The criteria are the fields to match. A result has to match all of them:
+
+| To find | Criteria |
+|---|---|
+| A value in a nested field, such as a name in one language | `['name.en_US' => 'Garrosh']` |
+| Any of several values | `['level' => '60\|\|70']` |
+| Anything but a value | `['level!' => 60]` |
+| A range, including both ends | `['level' => '[60,70]']` |
+| A range, without its ends | `['level' => '(60,70)']` |
+| A minimum or a maximum | `['level' => '[60,]']` or `['level' => '[,70]']` |
+
+`searchAll()` uses `id` itself, so it throws an `InvalidArgumentException` if that's one of the criteria. If you use a
+`ResponseCache`, it keeps every page of results too, and `searchAll()` can read many large ones. For long searches, consider a factory
+without one. Blizzard's
+[search guide](https://community.developer.battle.net/documentation/world-of-warcraft/guides/search) has more.
+
 ### Services
 
 Most services name their methods the same way: `index()` lists everything, `get()` fetches one entry by its ID,
@@ -283,7 +328,8 @@ $decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // f
 $transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
 
-**Creatures**: creatures and their images, and every creature family and type. There's no list of creatures.
+**Creatures**: creatures and their images, and every creature family and type. There's no list of creatures, but
+you can [search](#searching) them.
 
 ```php
 $creatures = $factory->createCreatureService();
@@ -353,7 +399,8 @@ $collected = $heirlooms->forCharacter('thrall', 'area-52');
 $hunterPets = $factory->createHunterPetService()->forCharacter('thrall', 'area-52');
 ```
 
-**Items**: items and their icons, and every item class and set. There's no list of items.
+**Items**: items and their icons, and every item class and set. There's no list of items, but you can
+[search](#searching) them.
 
 ```php
 $items = $factory->createItemService();
@@ -480,7 +527,7 @@ $media = $specializations->media(64); // the icon
 $character = $specializations->forCharacter('thrall', 'area-52');
 ```
 
-**Spells**: a spell's description and icon. There's no list of spells.
+**Spells**: a spell's description and icon. There's no list of spells, but you can [search](#searching) them.
 
 ```php
 $spells = $factory->createSpellService();

@@ -636,6 +636,26 @@ class ServiceFactoryTest extends TestCase
                 static fn (ServiceFactory $f): array => $f->createSpellService()->media(1),
                 'static',
             ],
+            'item search' => [
+                static fn (ServiceFactory $f): array => $f->createItemService()->search(),
+                'static',
+            ],
+            'creature search' => [
+                static fn (ServiceFactory $f): array => $f->createCreatureService()->search(),
+                'static',
+            ],
+            'spell search' => [
+                static fn (ServiceFactory $f): array => $f->createSpellService()->search(),
+                'static',
+            ],
+            'mount search' => [
+                static fn (ServiceFactory $f): array => $f->createMountService()->search(),
+                'static',
+            ],
+            'realm search' => [
+                static fn (ServiceFactory $f): array => $f->createRealmService()->search(),
+                'dynamic',
+            ],
             'mythic plus season' => [
                 static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonForCharacter('a', 'b', 1),
                 'profile',
@@ -672,7 +692,7 @@ class ServiceFactoryTest extends TestCase
             );
             $call($factory);
 
-            $this->assertSame("namespace=$namespace", $handler->getLastRequest()?->getUri()->getQuery());
+            $this->assertSame("namespace=$namespace", $this->lastQuery($handler));
         }
     }
 
@@ -696,9 +716,21 @@ class ServiceFactoryTest extends TestCase
             );
             $call(new ServiceFactory('id', 'secret', locale: $locale, httpClient: $client));
 
-            $query = $handler->getLastRequest()?->getUri()->getQuery();
-            $this->assertSame("namespace=$kind-us&locale=$code", $query);
+            $this->assertSame("namespace=$kind-us&locale=$code", $this->lastQuery($handler));
         }
+    }
+
+    /**
+     * Gets the query of the last request, without the page and page size that searches add.
+     *
+     * @param MockHandler $handler the handler the request went to
+     * @return string
+     */
+    protected function lastQuery(MockHandler $handler): string
+    {
+        $query = $handler->getLastRequest()?->getUri()->getQuery() ?? '';
+
+        return str_replace('&_page=1&_pageSize=100', '', $query);
     }
 
     /**

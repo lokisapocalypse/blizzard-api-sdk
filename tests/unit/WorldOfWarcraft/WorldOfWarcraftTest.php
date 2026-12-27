@@ -12,6 +12,7 @@ use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\OAuth\TokenProvider;
 use Fusani\Blizzard\Region;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -331,5 +332,249 @@ class WorldOfWarcraftTest extends TestCase
         $this->expectExceptionCode(404);
 
         $service->path($realm, $character, '/reputations');
+    }
+
+    /**
+     * Builds a service whose api answers searches with the given pages, in order, and records what was asked for.
+     *
+     * @param list<array<mixed>> $pages the responses, one for each request
+     * @param list<array<string, string>> $sent filled with each request's query parameters
+     * @return TestService
+     */
+    protected function searchService(array $pages, array &$sent): TestService
+    {
+        $api = $this->createStub(Adapter::class);
+        $api->method('get')->willReturnCallback(
+            static function (string $path, array $params) use (&$pages, &$sent): array {
+                /** @var array<string, string> $params */
+                $sent[] = $params;
+
+                return array_shift($pages) ?? throw new BlizzardException('There was a request too many.');
+            }
+        );
+
+        $tokens = $this->createStub(TokenProvider::class);
+        $tokens->method('token')->willReturn('token');
+
+        return $this->service($api, $tokens);
+    }
+
+    /**
+     * Builds search results with the given IDs.
+     *
+     * @param list<int> $ids the IDs
+     * @return list<array{data: array{id: int}}>
+     */
+    protected function resultsWithIds(array $ids): array
+    {
+        return array_map(static fn (int $id): array => ['data' => ['id' => $id]], $ids);
+    }
+
+    /**
+     * Checks that criteria that aren't strings are sent the way the api writes them.
+     *
+     * @return void
+     */
+    public function testSearchConvertsCriteria(): void
+    {
+        $sent = [];
+        $this->searchService([['results' => []]], $sent)->page(['level' => 60, 'on' => true, 'off' => false, 'id!' => '1||2']);
+
+        $this->assertSame([[
+            'level' => '60',
+            'on' => 'true',
+            'off' => 'false',
+            'id!' => '1||2',
+            'namespace' => 'static-us',
+            '_page' => '1',
+            '_pageSize' => '100',
+        ]], $sent);
+    }
+
+    /**
+     * Checks that getting every result goes on from the last ID while pages are full, and stops at one that isn't.
+     *
+     * @return void
+     */
+    public function testSearchResultsContinueAfterFullPage(): void
+    {
+        $sent = [];
+        $service = $this->searchService([
+            ['maxPageSize' => 1000, 'results' => $this->resultsWithIds(range(1, 1000))],
+            ['maxPageSize' => 1000, 'results' => $this->resultsWithIds(range(1005, 2004))],
+            ['maxPageSize' => 1000, 'results' => $this->resultsWithIds([3000])],
+        ], $sent);
+
+        $results = iterator_to_array($service->results(['level' => 60]));
+
+        $this->assertSame($this->resultsWithIds([...range(1, 1000), ...range(1005, 2004), 3000]), $results);
+        $this->assertSame(['[0,]', '[1001,]', '[2005,]'], array_column($sent, 'id'));
+        $this->assertSame(['60', '60', '60'], array_column($sent, 'level'));
+        $this->assertSame(['1', '1', '1'], array_column($sent, '_page'));
+    }
+
+    /**
+     * Checks that getting every result doesn't stop early if the api puts fewer on a page than were asked for.
+     *
+     * @return void
+     */
+    public function testSearchResultsContinueAfterSmallerFullPage(): void
+    {
+        $sent = [];
+        $service = $this->searchService([
+            ['maxPageSize' => 2, 'results' => $this->resultsWithIds([1, 2])],
+            ['maxPageSize' => 2, 'results' => []],
+        ], $sent);
+
+        $this->assertCount(2, iterator_to_array($service->results([])));
+        $this->assertCount(2, $sent);
+    }
+
+    /**
+     * Checks that a search that finds nothing yields nothing, after one request.
+     *
+     * @return void
+     */
+    public function testSearchResultsCanBeEmpty(): void
+    {
+        $sent = [];
+        $service = $this->searchService([['maxPageSize' => 0, 'results' => []]], $sent);
+
+        $this->assertSame([], iterator_to_array($service->results([])));
+        $this->assertCount(1, $sent);
+    }
+
+    /**
+     * Checks that nothing is requested until the results are read.
+     *
+     * @return void
+     */
+    public function testSearchResultsAreNotRequestedUntilRead(): void
+    {
+        $sent = [];
+        $this->searchService([], $sent)->results([]);
+
+        $this->assertSame([], $sent);
+    }
+
+    /**
+     * Checks that reading the first result doesn't request the ones after its page.
+     *
+     * @return void
+     */
+    public function testSearchResultsAreRequestedAsTheyAreRead(): void
+    {
+        $sent = [];
+        $service = $this->searchService([['results' => $this->resultsWithIds(range(1, 1000))]], $sent);
+
+        $this->assertSame(['data' => ['id' => 1]], $service->results([])->current());
+        $this->assertCount(1, $sent);
+    }
+
+    /**
+     * Lists search responses that every result can't be found from.
+     *
+     * @return array<string, array{array<mixed>}>
+     */
+    public static function brokenSearchProvider(): array
+    {
+        return [
+            'no results' => [[]],
+            'result without an id' => [['results' => [['data' => []]]]],
+            'result without data' => [['results' => ['item']]],
+            'results out of order' => [['results' => [['data' => ['id' => 2]], ['data' => ['id' => 1]]]]],
+        ];
+    }
+
+    /**
+     * Checks that a response that can't be followed throws, instead of leaving results out or never ending.
+     *
+     * @param array<mixed> $response the search response
+     * @return void
+     */
+    #[DataProvider('brokenSearchProvider')]
+    public function testSearchResultsRejectBrokenResponse(array $response): void
+    {
+        $sent = [];
+        $results = $this->searchService([$response], $sent)->results([]);
+
+        $this->expectException(BlizzardException::class);
+
+        iterator_to_array($results);
+    }
+
+    /**
+     * Lists parameters that searches set themselves.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function reservedSearchParamProvider(): array
+    {
+        return [
+            'namespace' => ['namespace'],
+            'locale' => ['locale'],
+            'order' => ['orderby'],
+            'page' => ['_page'],
+            'page size' => ['_pageSize'],
+        ];
+    }
+
+    /**
+     * Checks that both kinds of search reject criteria they set themselves, before anything is read or sent.
+     *
+     * @param string $param the parameter to use as criteria
+     * @return void
+     */
+    #[DataProvider('reservedSearchParamProvider')]
+    public function testSearchRejectsReservedCriteria(string $param): void
+    {
+        $sent = [];
+        $service = $this->searchService([], $sent);
+        $rejected = 0;
+
+        foreach ([$service->page(...), $service->results(...)] as $search) {
+            try {
+                $search([$param => 'x']);
+            } catch (InvalidArgumentException) {
+                $rejected++;
+            }
+        }
+
+        $this->assertSame(2, $rejected);
+        $this->assertSame([], $sent);
+    }
+
+    /**
+     * Checks that getting every result rejects an ID, which it uses itself, but searching by page doesn't.
+     *
+     * @return void
+     */
+    public function testOnlySearchingForEveryResultRejectsId(): void
+    {
+        $sent = [];
+        $service = $this->searchService([['results' => []]], $sent);
+        $service->page(['id' => 5]);
+
+        $this->assertSame('5', $sent[0]['id'] ?? null);
+        $this->expectException(InvalidArgumentException::class);
+
+        $service->results(['id' => 5]);
+    }
+
+    /**
+     * Checks that getting every result uses the given page size, and goes on after a page that has that many.
+     *
+     * @return void
+     */
+    public function testSearchResultsUsePageSize(): void
+    {
+        $sent = [];
+        $service = $this->searchService([
+            ['maxPageSize' => 1000, 'results' => $this->resultsWithIds([1, 2])],
+            ['maxPageSize' => 1000, 'results' => $this->resultsWithIds([3])],
+        ], $sent);
+
+        $this->assertSame($this->resultsWithIds([1, 2, 3]), iterator_to_array($service->results([], 2)));
+        $this->assertSame(['2', '2'], array_column($sent, '_pageSize'));
     }
 }

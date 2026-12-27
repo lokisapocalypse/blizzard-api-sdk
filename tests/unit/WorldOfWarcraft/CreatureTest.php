@@ -269,4 +269,93 @@ class CreatureTest extends ServiceTestCase
 
         $this->assertSame(['name' => []], $creature->type(3));
     }
+
+    /**
+     * Checks that a search sends its criteria, order and page to the static namespace of the given region.
+     *
+     * @return void
+     */
+    public function testSearch(): void
+    {
+        $creature = $this->serviceExpecting(
+            Creature::class,
+            '/data/wow/search/creature',
+            [
+                'name.en_US' => 'Dragon',
+                'namespace' => 'static-eu',
+                '_page' => '2',
+                '_pageSize' => '50',
+                'orderby' => 'id:desc',
+            ],
+            Region::Eu,
+            ['results' => []]
+        );
+
+        $page = $creature->search(['name.en_US' => 'Dragon'], 'id:desc', 2, 50, Region::Eu);
+
+        $this->assertSame(['results' => []], $page);
+    }
+
+    /**
+     * Checks that a search with no arguments gets the first page of 100 from the US.
+     *
+     * @return void
+     */
+    public function testSearchDefaultsToFirstPageInUs(): void
+    {
+        $creature = $this->serviceExpecting(
+            Creature::class,
+            '/data/wow/search/creature',
+            ['namespace' => 'static-us', '_page' => '1', '_pageSize' => '100'],
+            Region::Us,
+            ['results' => []]
+        );
+
+        $this->assertSame(['results' => []], $creature->search());
+    }
+
+    /**
+     * Checks that searching for every result starts from the lowest ID in the given region, and yields each result.
+     *
+     * @return void
+     */
+    public function testSearchAll(): void
+    {
+        $creature = $this->serviceExpecting(
+            Creature::class,
+            '/data/wow/search/creature',
+            [
+                'name.en_US' => 'Dragon',
+                'id' => '[0,]',
+                'namespace' => 'static-eu',
+                '_page' => '1',
+                '_pageSize' => '500',
+                'orderby' => 'id',
+            ],
+            Region::Eu,
+            ['results' => [['data' => ['id' => 5]]]]
+        );
+
+        $results = $creature->searchAll(['name.en_US' => 'Dragon'], 500, Region::Eu);
+
+        $this->assertSame([['data' => ['id' => 5]]], iterator_to_array($results));
+    }
+
+    /**
+     * Checks that searching for every result asks the US for 100 at a time by default.
+     *
+     * @return void
+     */
+    public function testSearchAllDefaultsToHundredsInUs(): void
+    {
+        $creature = $this->serviceExpecting(
+            Creature::class,
+            '/data/wow/search/creature',
+            ['id' => '[0,]', 'namespace' => 'static-us', '_page' => '1', '_pageSize' => '100', 'orderby' => 'id'],
+            Region::Us,
+            ['results' => []]
+        );
+
+        $this->assertSame([], iterator_to_array($creature->searchAll()));
+    }
 }

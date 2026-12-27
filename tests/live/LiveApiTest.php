@@ -8,6 +8,7 @@ use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
 use Fusani\Blizzard\ServiceFactory;
+use Closure;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -617,6 +618,56 @@ class LiveApiTest extends TestCase
 
         $this->assertSame(self::SPELL_ID, $service->get(self::SPELL_ID, $this->region)['id'] ?? null);
         $this->assertArrayHasKey('assets', $service->media(self::SPELL_ID, $this->region));
+    }
+
+    /**
+     * Lists a search for each kind of data that has one, five results to a page.
+     *
+     * @return array<string, array{Closure(ServiceFactory, Region): array<mixed>}>
+     */
+    public static function searchProvider(): array
+    {
+        return [
+            'items' => [static fn (ServiceFactory $f, Region $r): array => $f->createItemService()->search(['name.en_US' => 'Garrosh'], 'id', 1, 5, $r)],
+            'creatures' => [static fn (ServiceFactory $f, Region $r): array => $f->createCreatureService()->search(['name.en_US' => 'Dragon'], 'id', 1, 5, $r)],
+            'spells' => [static fn (ServiceFactory $f, Region $r): array => $f->createSpellService()->search(['name.en_US' => 'Fireball'], 'id', 1, 5, $r)],
+            'mounts' => [static fn (ServiceFactory $f, Region $r): array => $f->createMountService()->search(['name.en_US' => 'Turtle'], 'id', 1, 5, $r)],
+            'realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
+        ];
+    }
+
+    /**
+     * Checks that a search finds something, and that its results have the IDs that searchAll() relies on.
+     *
+     * @param Closure(ServiceFactory, Region): array<mixed> $search makes the search
+     * @return void
+     */
+    #[DataProvider('searchProvider')]
+    public function testSearch(Closure $search): void
+    {
+        $page = $search($this->factory, $this->region);
+
+        $this->assertArrayHasKey('pageCount', $page);
+        $this->assertIsArray($page['results'] ?? null);
+        $this->firstId(['results' => array_column($page['results'], 'data')], 'results');
+    }
+
+    /**
+     * Checks that searchAll() gets past the 1,000 results the api stops at.
+     *
+     * @return void
+     */
+    public function testSearchAllPassesLimit(): void
+    {
+        $count = 0;
+
+        foreach ($this->factory->createItemService()->searchAll([], region: $this->region) as $item) {
+            if (++$count > 1000) {
+                break;
+            }
+        }
+
+        $this->assertSame(1001, $count);
     }
 
     /**
