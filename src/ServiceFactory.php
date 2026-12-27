@@ -135,6 +135,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the connected realm service.
+     *
+     * @return WorldOfWarcraft\ConnectedRealm
+     */
+    public function createConnectedRealmService(): WorldOfWarcraft\ConnectedRealm
+    {
+        return $this->create(WorldOfWarcraft\ConnectedRealm::class);
+    }
+
+    /**
      * Build the creature service.
      *
      * @return WorldOfWarcraft\Creature

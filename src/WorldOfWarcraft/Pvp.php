@@ -10,10 +10,163 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Character PvP endpoints.
+ * PvP season, leaderboard and tier endpoints, and character PvP data.
  */
 class Pvp extends WorldOfWarcraft
 {
+    /**
+     * List the PvP seasons, and say which is the current one.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the seasons, with the current one in `current_season`
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function seasonIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/pvp-season/index', $params);
+    }
+
+    /**
+     * Get when a PvP season started, with links to its leaderboards and rewards.
+     *
+     * @param int $id the PvP season's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the season
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function season(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pvp-season/$id", $params);
+    }
+
+    /**
+     * List a PvP season's leaderboards, one for each bracket.
+     *
+     * @param int $seasonId the PvP season's id, from seasonIndex()
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the leaderboards
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function leaderboardIndex(int $seasonId, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pvp-season/$seasonId/pvp-leaderboard/index", $params);
+    }
+
+    /**
+     * Get the best players in one bracket of a PvP season.
+     *
+     * @param int $seasonId the PvP season's id, from seasonIndex()
+     * @param string $bracket the bracket, in any case, e.g. `2v2`, `3v3`, `rbg` or `shuffle-mage-frost`
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the leaderboard, with the players in `entries`
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404, e.g. for a season without that bracket
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function leaderboard(int $seasonId, string $bracket, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        $path = "/data/wow/pvp-season/$seasonId/pvp-leaderboard/" . $this->pathSegment($bracket);
+
+        return $this->fetch($region, $path, $params);
+    }
+
+    /**
+     * Get a PvP season's rewards, with the rating each one takes.
+     *
+     * @param int $seasonId the PvP season's id, from seasonIndex()
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the rewards
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function rewards(int $seasonId, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pvp-season/$seasonId/pvp-reward/index", $params);
+    }
+
+    /**
+     * List every PvP tier, such as Combatant and Gladiator.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the tiers
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function tierIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/pvp-tier/index', $params);
+    }
+
+    /**
+     * Get one PvP tier, with its bracket and the ratings it covers.
+     *
+     * @param int $id the tier's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the tier
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function tier(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/pvp-tier/$id", $params);
+    }
+
+    /**
+     * Get a PvP tier's icon.
+     *
+     * @param int $id the tier's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the media
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function tierMedia(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/media/pvp-tier/$id", $params);
+    }
+
     /**
      * Get a character's PvP summary: honor, battleground statistics and links to their rated brackets.
      *

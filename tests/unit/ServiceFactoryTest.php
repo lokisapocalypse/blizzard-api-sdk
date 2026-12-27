@@ -35,6 +35,7 @@ class ServiceFactoryTest extends TestCase
             'character' => ['createCharacterService', WorldOfWarcraft\Character::class],
             'character media' => ['createCharacterMediaService', WorldOfWarcraft\CharacterMedia::class],
             'collection' => ['createCollectionService', WorldOfWarcraft\Collection::class],
+            'connected realm' => ['createConnectedRealmService', WorldOfWarcraft\ConnectedRealm::class],
             'creature' => ['createCreatureService', WorldOfWarcraft\Creature::class],
             'decor' => ['createDecorService', WorldOfWarcraft\Decor::class],
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
@@ -659,6 +660,102 @@ class ServiceFactoryTest extends TestCase
             'mythic plus season' => [
                 static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonForCharacter('a', 'b', 1),
                 'profile',
+            ],
+            'mythic plus index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->index(),
+                'dynamic',
+            ],
+            'mythic plus affix index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->affixIndex(),
+                'static',
+            ],
+            'mythic plus affix' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->affix(1),
+                'static',
+            ],
+            'mythic plus affix media' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->affixMedia(1),
+                'static',
+            ],
+            'mythic plus dungeon index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->dungeonIndex(),
+                'dynamic',
+            ],
+            'mythic plus dungeon' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->dungeon(1),
+                'dynamic',
+            ],
+            'mythic plus period index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->periodIndex(),
+                'dynamic',
+            ],
+            'mythic plus period' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->period(1),
+                'dynamic',
+            ],
+            'mythic plus season index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->seasonIndex(),
+                'dynamic',
+            ],
+            'mythic plus season game data' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->season(1),
+                'dynamic',
+            ],
+            'mythic plus leaderboard index' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->leaderboardIndex(1),
+                'dynamic',
+            ],
+            'mythic plus leaderboard' => [
+                static fn (ServiceFactory $f): array => $f->createMythicPlusService()->leaderboard(1, 1, 1),
+                'dynamic',
+            ],
+            'pvp season index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->seasonIndex(),
+                'dynamic',
+            ],
+            'pvp season' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->season(1),
+                'dynamic',
+            ],
+            'pvp leaderboard index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->leaderboardIndex(1),
+                'dynamic',
+            ],
+            'pvp leaderboard' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->leaderboard(1, 'a'),
+                'dynamic',
+            ],
+            'pvp rewards' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->rewards(1),
+                'dynamic',
+            ],
+            'pvp tier index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->tierIndex(),
+                'static',
+            ],
+            'pvp tier' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->tier(1),
+                'static',
+            ],
+            'pvp tier media' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->tierMedia(1),
+                'static',
+            ],
+            'realm' => [
+                static fn (ServiceFactory $f): array => $f->createRealmService()->get('a'),
+                'dynamic',
+            ],
+            'connected realm index' => [
+                static fn (ServiceFactory $f): array => $f->createConnectedRealmService()->index(),
+                'dynamic',
+            ],
+            'connected realm' => [
+                static fn (ServiceFactory $f): array => $f->createConnectedRealmService()->get(1),
+                'dynamic',
+            ],
+            'connected realm search' => [
+                static fn (ServiceFactory $f): array => $f->createConnectedRealmService()->search(),
+                'dynamic',
             ],
         ];
     }

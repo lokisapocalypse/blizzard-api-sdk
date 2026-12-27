@@ -35,6 +35,25 @@ class Realm extends WorldOfWarcraft
     }
 
     /**
+     * Get one realm, with its type and time zone, and a link to its connected realm.
+     *
+     * @param string $realm the realm's slug, in any case, e.g. `area-52`
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the realm
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(string $realm, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->dynamicNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/realm/' . $this->pathSegment($realm), $params);
+    }
+
+    /**
      * Search the realms, one page at a time. The api returns at most 1,000 results over all the pages.
      *
      * @param array<string, string|int|bool> $criteria the values to look for, by field, e.g. `['timezone' => 'America/New_York']`

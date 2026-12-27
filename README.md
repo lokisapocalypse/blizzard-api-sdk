@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/packagist/l/fusani/blizzard)](LICENSE)
 
 A PHP client for the [Blizzard Battle.net API](https://community.developer.battle.net/documentation), covering
-World of Warcraft characters, items, mounts, pets, reputations, realms and Mythic+.
+World of Warcraft characters, items, mounts, pets, reputations, realms, Mythic+ and PvP.
 
 It gets and renews OAuth tokens for you, works in every region (including China), and throws typed exceptions
 when a request fails. Responses come back as the API's JSON, decoded into arrays.
@@ -110,8 +110,8 @@ $factory = new ServiceFactory($clientId, $clientSecret, $cache, responseCache: n
 
 | Data | Argument | Kept for |
 |---|---|---|
-| Static: all game data except realms | `$staticTtl` | 1 day (86,400 seconds) |
-| Dynamic: realms | `$dynamicTtl` | 1 hour (3,600 seconds) |
+| Static: all other game data | `$staticTtl` | 1 day (86,400 seconds) |
+| Dynamic: realms, PvP seasons and leaderboards, and Mythic+ except its affixes | `$dynamicTtl` | 1 hour (3,600 seconds) |
 
 Set your own times in seconds, or 0 to not cache that kind of data:
 
@@ -170,11 +170,17 @@ not our own check):
 | Guilds | ? | ? | ? | Reported |
 | Item classes and sets | ? | ? | ? | ? |
 | Items | ? | Yes | ? | Yes |
-| Mythic+ | ? | ? | ? | Yes, but with no keystone data |
+| Mythic+ (character) | ? | ? | ? | Yes, but with no keystone data |
+| Mythic+ (game data) | ? | ? | ? | ? |
 | Playable classes and races, and power types | ? | ? | ? | ? |
-| Realms | ? | Yes | Yes | No |
+| PvP seasons, leaderboards and tiers | ? | ? | ? | ? |
+| Realm index | ? | Yes | Yes | No |
+| Single realms and connected realms | ? | ? | ? | ? |
 | Searches | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
+
+Classic lists its PvP leaderboards and rewards by PvP region, at addresses of their own that the SDK doesn't cover yet.
+Expect `Pvp::leaderboardIndex()`, `leaderboard()` and `rewards()` to answer with a 404 there.
 
 The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
 realm index also lists internal realms, whose names start with `PROGWOW`.
@@ -234,8 +240,8 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 
 ### Searching
 
-Items, creatures, spells, mounts and realms can be searched. `search()` gets one page of results, 100 unless you ask for
-another size (up to 1,000):
+Items, creatures, spells, mounts, realms and connected realms can be searched. `search()` gets one page of results, 100 unless
+you ask for another size (up to 1,000):
 
 ```php
 $items = $factory->createItemService();
@@ -327,6 +333,26 @@ $index = $factory->createCollectionService()->forCharacter('thrall', 'area-52');
 $decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // for housing
 $transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
+
+**Connected realms**: groups of realms whose players share an auction house and Mythic+ leaderboards. A realm that isn't
+grouped with others has a connected realm of its own.
+
+```php
+$connectedRealms = $factory->createConnectedRealmService();
+$all = $connectedRealms->index(); // only links, with the ID in each one
+$connectedRealm = $connectedRealms->get(11); // its realms and status
+```
+
+To find a realm's connected realm, take the ID from the link in the realm service's `get()`, such as
+`.../connected-realm/11?namespace=dynamic-us`:
+
+```php
+$realm = $factory->createRealmService()->get('area-52');
+preg_match('~/connected-realm/(\d+)~', $realm['connected_realm']['href'], $matches);
+$connectedRealm = $connectedRealms->get((int) $matches[1]);
+```
+
+You can also [search](#searching) them.
 
 **Creatures**: creatures and their images, and every creature family and type. There's no list of creatures, but
 you can [search](#searching) them.
@@ -424,13 +450,28 @@ $collected = $mounts->forCharacter('thrall', 'area-52');
 
 For a mount's image, pass an ID from its `creature_displays` to the creature service's `displayMedia()`.
 
-**Mythic+**: a character's Mythic+ profile and rating, and their best runs in a season.
+**Mythic+**: dungeons, keystone affixes, seasons and leaderboards, and a character's profile, rating and best runs in a
+season.
 
 ```php
 $mythicPlus = $factory->createMythicPlusService();
+$links = $mythicPlus->index(); // links to the lists below
+$affixes = $mythicPlus->affixIndex();
+$affix = $mythicPlus->affix($affixId);
+$affixMedia = $mythicPlus->affixMedia($affixId); // the icon
+$dungeons = $mythicPlus->dungeonIndex();
+$dungeon = $mythicPlus->dungeon($dungeonId); // and the times to beat
+$seasons = $mythicPlus->seasonIndex(); // the current one is in current_season
+$season = $mythicPlus->season(13);
+$periods = $mythicPlus->periodIndex(); // a period is one week, and the current one is in current_period
+$period = $mythicPlus->period($periodId);
+$leaderboards = $mythicPlus->leaderboardIndex($connectedRealmId); // one for each dungeon
+$leaderboard = $mythicPlus->leaderboard($connectedRealmId, $dungeonId, $periodId);
 $profile = $mythicPlus->forCharacter('thrall', 'area-52');
-$season = $mythicPlus->seasonForCharacter('thrall', 'area-52', 13); // the IDs are in forCharacter()
+$bestRuns = $mythicPlus->seasonForCharacter('thrall', 'area-52', 13); // the IDs are in forCharacter()
 ```
+
+The leaderboards are for a connected realm, not a single one. The connected realm service explains how to find its ID.
 
 **Pets**: every battle pet and pet ability, with their icons, and the pets a character has.
 
@@ -477,10 +518,19 @@ $mana = $powerTypes->get(0);
 $professions = $factory->createProfessionService()->forCharacter('thrall', 'area-52');
 ```
 
-**PvP**: a character's honor and battleground statistics, and their rating in a bracket.
+**PvP**: seasons, with their leaderboards and rewards, rating tiers, and a character's honor, battleground statistics and
+rating in a bracket.
 
 ```php
 $pvp = $factory->createPvpService();
+$seasons = $pvp->seasonIndex(); // the current one is in current_season
+$season = $pvp->season($seasonId);
+$leaderboards = $pvp->leaderboardIndex($seasonId); // one for each bracket
+$leaderboard = $pvp->leaderboard($seasonId, '3v3');
+$rewards = $pvp->rewards($seasonId);
+$tiers = $pvp->tierIndex();
+$tier = $pvp->tier($tierId); // and the ratings it covers
+$tierMedia = $pvp->tierMedia($tierId); // the icon
 $summary = $pvp->forCharacter('thrall', 'area-52');
 $arena = $pvp->bracketForCharacter('thrall', 'area-52', '3v3');
 ```
@@ -496,10 +546,12 @@ $inProgress = $quests->forCharacter('thrall', 'area-52');
 $completed = $quests->completedForCharacter('thrall', 'area-52');
 ```
 
-**Realms**
+**Realms**: every realm, and a realm's type, time zone and connected realm.
 
 ```php
-$realms = $factory->createRealmService()->index();
+$realms = $factory->createRealmService();
+$all = $realms->index();
+$realm = $realms->get('area-52'); // by its slug
 ```
 
 **Reputation**: a character's standings, and the tiers that standings are measured in.
