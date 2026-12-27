@@ -105,6 +105,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the auction house service.
+     *
+     * @return WorldOfWarcraft\Auction
+     */
+    public function createAuctionService(): WorldOfWarcraft\Auction
+    {
+        return $this->create(WorldOfWarcraft\Auction::class);
+    }
+
+    /**
      * Build the character profile service.
      *
      * @return WorldOfWarcraft\Character
@@ -192,6 +202,16 @@ class ServiceFactory
     public function createFactionService(): WorldOfWarcraft\Faction
     {
         return $this->create(WorldOfWarcraft\Faction::class);
+    }
+
+    /**
+     * Build the game region service.
+     *
+     * @return WorldOfWarcraft\GameRegion
+     */
+    public function createGameRegionService(): WorldOfWarcraft\GameRegion
+    {
+        return $this->create(WorldOfWarcraft\GameRegion::class);
     }
 
     /**
@@ -432,6 +452,16 @@ class ServiceFactory
     public function createTransmogService(): WorldOfWarcraft\Transmog
     {
         return $this->create(WorldOfWarcraft\Transmog::class);
+    }
+
+    /**
+     * Build the WoW Token service.
+     *
+     * @return WorldOfWarcraft\WowToken
+     */
+    public function createWowTokenService(): WorldOfWarcraft\WowToken
+    {
+        return $this->create(WorldOfWarcraft\WowToken::class);
     }
 
     /**

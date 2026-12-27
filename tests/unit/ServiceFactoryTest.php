@@ -32,6 +32,7 @@ class ServiceFactoryTest extends TestCase
             'account' => ['createAccountService', WorldOfWarcraft\Account::class],
             'achievement' => ['createAchievementService', WorldOfWarcraft\Achievement::class],
             'appearance' => ['createAppearanceService', WorldOfWarcraft\Appearance::class],
+            'auction' => ['createAuctionService', WorldOfWarcraft\Auction::class],
             'character' => ['createCharacterService', WorldOfWarcraft\Character::class],
             'character media' => ['createCharacterMediaService', WorldOfWarcraft\CharacterMedia::class],
             'collection' => ['createCollectionService', WorldOfWarcraft\Collection::class],
@@ -41,6 +42,7 @@ class ServiceFactoryTest extends TestCase
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
             'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
             'faction' => ['createFactionService', WorldOfWarcraft\Faction::class],
+            'game region' => ['createGameRegionService', WorldOfWarcraft\GameRegion::class],
             'guild' => ['createGuildService', WorldOfWarcraft\Guild::class],
             'guild crest' => ['createGuildCrestService', WorldOfWarcraft\GuildCrest::class],
             'heirloom' => ['createHeirloomService', WorldOfWarcraft\Heirloom::class],
@@ -65,6 +67,7 @@ class ServiceFactoryTest extends TestCase
             'title' => ['createTitleService', WorldOfWarcraft\Title::class],
             'toy' => ['createToyService', WorldOfWarcraft\Toy::class],
             'transmog' => ['createTransmogService', WorldOfWarcraft\Transmog::class],
+            'wow token' => ['createWowTokenService', WorldOfWarcraft\WowToken::class],
         ];
     }
 
@@ -755,6 +758,34 @@ class ServiceFactoryTest extends TestCase
             ],
             'connected realm search' => [
                 static fn (ServiceFactory $f): array => $f->createConnectedRealmService()->search(),
+                'dynamic',
+            ],
+            'auctions' => [
+                static fn (ServiceFactory $f): array => $f->createAuctionService()->forConnectedRealm(1),
+                'dynamic',
+            ],
+            'commodities' => [
+                static fn (ServiceFactory $f): array => $f->createAuctionService()->commodities(),
+                'dynamic',
+            ],
+            'auction house index' => [
+                static fn (ServiceFactory $f): array => $f->createAuctionService()->houseIndex(1),
+                'dynamic',
+            ],
+            'auction house' => [
+                static fn (ServiceFactory $f): array => $f->createAuctionService()->house(1, 2),
+                'dynamic',
+            ],
+            'wow token' => [
+                static fn (ServiceFactory $f): array => $f->createWowTokenService()->index(),
+                'dynamic',
+            ],
+            'game region index' => [
+                static fn (ServiceFactory $f): array => $f->createGameRegionService()->index(),
+                'dynamic',
+            ],
+            'game region' => [
+                static fn (ServiceFactory $f): array => $f->createGameRegionService()->get(1),
                 'dynamic',
             ],
         ];

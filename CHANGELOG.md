@@ -46,6 +46,10 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `Pvp::tierIndex()`, `tier()` and `tierMedia()`: the PvP rating tiers and their icons.
   - `Realm::get()`: one realm, by its slug, with a link to its connected realm.
   - `createConnectedRealmService()`: connected realms with `index()`, `get()`, `search()` and `searchAll()`.
+- Services for auctions, the WoW Token and regions. The same warning about extending `ServiceFactory` applies to the new `create...Service()` methods.
+  - `createAuctionService()`: a connected realm's auctions with `forConnectedRealm()`, a region's `commodities()`, and Classic's auction houses with `houseIndex()` and `house()`.
+  - `createWowTokenService()`: the WoW Token's price with `index()`.
+  - `createGameRegionService()`: the regions in the game's data with `index()` and `get()`.
 - Searches for items, creatures, spells, mounts and realms. `search()` gets one page of results, and `searchAll()` is a generator that gets every result, including those past the 1,000 where Blizzard's own paging stops. If you extend a service and your class already has a `search()`, `searchAll()`, `fetchSearchPage()` or `fetchSearchResults()` method, its signature must match, or PHP stops with a fatal error.
 - `MythicPlus::seasonForCharacter()`: a character's best Mythic+ runs in one season. If you extend `MythicPlus` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 - Optional caching of game data responses, such as items, factions and realms. Pass `ServiceFactory` a `ResponseCache`, which takes a PSR-16 cache and how long to keep static and dynamic data. Profile responses are never cached. If you extend `ServiceFactory` and your class already has a `$responseCache` property, its type must match, or PHP stops with a fatal error.
