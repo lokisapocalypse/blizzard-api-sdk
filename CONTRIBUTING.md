@@ -28,6 +28,7 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Game data: an entry whose ID is only unique within another one | `<resource>(int $parentId, int $id)`, e.g. `Item::subclass()`. If it takes more than that to find one, each parameter is named after what it is, e.g. `MythicPlus::leaderboard()` |
 | Game data: search | `search()` for one page and `searchAll()` for every result, with the same parameters as `Item`'s |
 | Game data: a list within another entry | `<resource>Index(int $parentId)`, e.g. `Pvp::leaderboardIndex()` |
+| Game data: everything in the service that belongs to another entry | `for<Other>(int $otherId)`, e.g. `Auction::forConnectedRealm()` |
 | Game data: more of one entry's data | Named after the data, with the entry's ID, e.g. `PlayableClass::pvpTalentSlots()` |
 | Game data: an entry as it is for another one | `<resource>For<Other>(int $id, int $otherId)`, e.g. `Talent::treeForSpecialization()` |
 | Profile: a character's data | `forCharacter(string $character, string $realm)` |

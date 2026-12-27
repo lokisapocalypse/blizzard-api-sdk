@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/packagist/l/fusani/blizzard)](LICENSE)
 
 A PHP client for the [Blizzard Battle.net API](https://community.developer.battle.net/documentation), covering
-World of Warcraft characters, items, mounts, pets, reputations, realms, Mythic+ and PvP.
+World of Warcraft characters, items, auctions, mounts, pets, reputations, realms, Mythic+ and PvP.
 
 It gets and renews OAuth tokens for you, works in every region (including China), and throws typed exceptions
 when a request fails. Responses come back as the API's JSON, decoded into arrays.
@@ -111,7 +111,7 @@ $factory = new ServiceFactory($clientId, $clientSecret, $cache, responseCache: n
 | Data | Argument | Kept for |
 |---|---|---|
 | Static: all other game data | `$staticTtl` | 1 day (86,400 seconds) |
-| Dynamic: realms, PvP seasons and leaderboards, and Mythic+ except its affixes | `$dynamicTtl` | 1 hour (3,600 seconds) |
+| Dynamic: realms, auctions, the WoW Token, PvP seasons and leaderboards, and Mythic+ except its affixes | `$dynamicTtl` | 1 hour (3,600 seconds) |
 
 Set your own times in seconds, or 0 to not cache that kind of data:
 
@@ -153,6 +153,8 @@ not our own check):
 |---|---|---|---|---|
 | Account | ? | ? | ? | ? |
 | Achievements, heirlooms, mounts, pets and toys (game data) | ? | ? | ? | ? |
+| Auction houses (`houseIndex()` and `house()`) | ? | ? | ? | ? |
+| Auctions by connected realm, commodities and the WoW Token | ? | ? | ? | ? |
 | Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
 | Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
 | Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
@@ -176,6 +178,7 @@ not our own check):
 | PvP seasons, leaderboards and tiers | ? | ? | ? | ? |
 | Realm index | ? | Yes | Yes | No |
 | Single realms and connected realms | ? | ? | ? | ? |
+| Regions | ? | ? | ? | ? |
 | Searches | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
 
@@ -312,6 +315,27 @@ $statistics = $achievements->statisticsForCharacter('thrall', 'area-52');
 $appearance = $factory->createAppearanceService()->forCharacter('thrall', 'area-52');
 ```
 
+**Auctions**: everything for sale on a connected realm, and the commodities (items that stack, such as ore and potions)
+that a whole region shares. Prices are in copper: 10,000 copper is 1 gold.
+
+```php
+$auctions = $factory->createAuctionService();
+$forSale = $auctions->forConnectedRealm($connectedRealmId);
+$commodities = $auctions->commodities(Region::Eu);
+```
+
+The connected realm service explains how to find its ID. These responses are large, commodities most of all. If they
+time out, use a factory with a longer `$timeout`, and if they run out of memory, raise PHP's `memory_limit`. A
+`ResponseCache` stores them too, and keeps them for `$dynamicTtl`, so for auctions consider a factory without one.
+
+Classic's connected realms have several auction houses, so get those one at a time instead:
+
+```php
+$auctions = $classic->createAuctionService(); // a factory for one of the Classic versions
+$houses = $auctions->houseIndex($connectedRealmId);
+$forSale = $auctions->house($connectedRealmId, $auctionHouseId);
+```
+
 **Characters**: a character's profile summary (level, class, guild, item level), and whether they're still valid.
 
 ```php
@@ -388,6 +412,15 @@ $equipment = $factory->createEquipmentService()->forCharacter('thrall', 'area-52
 $factions = $factory->createFactionService();
 $all = $factions->index();
 $horde = $factions->get(67);
+```
+
+**Game regions**: the regions as the game's data lists them, with their IDs, names and tags. To choose which region a
+request goes to, use the [`Region`](#regions) enum instead.
+
+```php
+$gameRegions = $factory->createGameRegionService();
+$all = $gameRegions->index(); // only links, with the ID in each one
+$gameRegion = $gameRegions->get(1);
 ```
 
 **Guild crests**: the borders, emblems and colors a guild's crest can have, and their images.
@@ -626,6 +659,13 @@ $toys = $factory->createToyService();
 $all = $toys->index();
 $toy = $toys->get($toyId);
 $collected = $toys->forCharacter('thrall', 'area-52');
+```
+
+**WoW Token**: what a token costs in a region, in copper, and when the price last changed.
+
+```php
+$token = $factory->createWowTokenService()->index(Region::Eu);
+$gold = $token['price'] / 10000;
 ```
 
 **Account**: a player's characters and account-wide collections. These need the player to

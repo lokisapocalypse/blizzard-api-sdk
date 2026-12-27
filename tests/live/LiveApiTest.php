@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fusani\Blizzard\Live;
 
+use Fusani\Blizzard\Adapter\GuzzleAdapter;
 use Fusani\Blizzard\GameVersion;
 use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\Region;
@@ -641,6 +642,86 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that a connected realm's auctions can be fetched.
+     *
+     * @return void
+     */
+    public function testAuctions(): void
+    {
+        $realmId = $this->connectedRealmId($this->firstRealmSlug());
+        $auctions = $this->factory->createAuctionService()->forConnectedRealm($realmId, $this->region);
+
+        $this->assertArrayHasKey('auctions', $auctions);
+    }
+
+    /**
+     * Checks that a region's commodities can be fetched, with the time and memory their large response needs.
+     *
+     * @return void
+     */
+    public function testCommodities(): void
+    {
+        ini_set('memory_limit', '-1');
+
+        $service = $this->factoryFor(GameVersion::Retail, 60)->createAuctionService();
+
+        $this->firstId($service->commodities($this->region), 'auctions');
+    }
+
+    /**
+     * Checks that a Classic connected realm's auction houses are listed, and that one can be fetched.
+     *
+     * @param GameVersion $version the version to call
+     * @return void
+     */
+    #[DataProvider('classicProvider')]
+    public function testClassicAuctionHouses(GameVersion $version): void
+    {
+        $factory = $this->factoryFor($version);
+        $service = $factory->createAuctionService();
+
+        $index = json_encode(
+            $factory->createConnectedRealmService()->index($this->region),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
+        );
+        $this->assertSame(1, preg_match('~/connected-realm/(\d+)~', $index, $matches));
+
+        $realmId = (int) $matches[1];
+        $id = $this->firstId($service->houseIndex($realmId, $this->region), 'auctions');
+
+        $this->assertSame($id, $service->house($realmId, $id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that the WoW Token has a price.
+     *
+     * @return void
+     */
+    public function testWowToken(): void
+    {
+        $token = $this->factory->createWowTokenService()->index($this->region);
+
+        $this->assertIsInt($token['price'] ?? null);
+    }
+
+    /**
+     * Checks that the regions are listed, and that one can be fetched.
+     *
+     * @return void
+     */
+    public function testGameRegions(): void
+    {
+        $service = $this->factory->createGameRegionService();
+
+        $index = json_encode($service->index($this->region), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $this->assertSame(1, preg_match('~/region/(\d+)~', $index, $matches));
+
+        $id = (int) $matches[1];
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
      * Checks that keystone affixes and Mythic+ dungeons are listed, and that one of each can be fetched.
      *
      * @return void
@@ -872,14 +953,18 @@ class LiveApiTest extends TestCase
      * Build a factory for a version of the game from the live credentials.
      *
      * @param GameVersion $version the version to call
+     * @param float $timeout seconds a request may take
      * @return ServiceFactory
      */
-    protected function factoryFor(GameVersion $version): ServiceFactory
-    {
+    protected function factoryFor(
+        GameVersion $version,
+        float $timeout = GuzzleAdapter::DEFAULT_TIMEOUT
+    ): ServiceFactory {
         return new ServiceFactory(
             $this->env('BLIZZARD_CLIENT_ID') ?? '',
             $this->env('BLIZZARD_CLIENT_SECRET') ?? '',
             locale: Locale::EnUs,
+            timeout: $timeout,
             gameVersion: $version
         );
     }
