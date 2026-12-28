@@ -4,6 +4,14 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Game data for professions and quests. If you extend `Profession` or `Quest` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
+  - `Profession::index()`, `get()` and `media()`: professions and their icons.
+  - `Profession::skillTier()`, `recipe()` and `recipeMedia()`: a profession's recipes from one expansion, and each recipe with its icon.
+  - `Quest::index()` and `get()`: links to the lists of quests, and one quest.
+  - `Quest::categoryIndex()`, `category()`, `areaIndex()`, `area()`, `typeIndex()` and `type()`: quest categories, areas and types, and the quests in each.
+
 ## [2.5.0] - 2026-12-28
 
 ### Added

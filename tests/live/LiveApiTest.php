@@ -43,6 +43,12 @@ class LiveApiTest extends TestCase
     /** Eye of the Tiger, a spell. */
     public const SPELL_ID = 196607;
 
+    /** Blacksmithing, a profession with skill tiers. */
+    public const PROFESSION_ID = 164;
+
+    /** Sharptalon's Claw, a quest. */
+    public const QUEST_ID = 2;
+
     /** The hunter class, the only one with hunter pets. */
     public const HUNTER_CLASS_ID = 3;
 
@@ -624,6 +630,56 @@ class LiveApiTest extends TestCase
 
         $this->assertSame(self::SPELL_ID, $service->get(self::SPELL_ID, $this->region)['id'] ?? null);
         $this->assertArrayHasKey('assets', $service->media(self::SPELL_ID, $this->region));
+    }
+
+    /**
+     * Checks that professions are listed, and that one can be fetched with its icon, a skill tier and a recipe.
+     *
+     * @return void
+     */
+    public function testProfessions(): void
+    {
+        $service = $this->factory->createProfessionService();
+
+        $this->firstId($service->index($this->region), 'professions');
+        $profession = $service->get(self::PROFESSION_ID, $this->region);
+        $tierId = $this->firstId($profession, 'skill_tiers');
+        $tier = $service->skillTier(self::PROFESSION_ID, $tierId, $this->region);
+
+        $this->assertSame(self::PROFESSION_ID, $profession['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media(self::PROFESSION_ID, $this->region));
+        $this->assertSame($tierId, $tier['id'] ?? null);
+        $this->assertIsArray($tier['categories'] ?? null);
+
+        $category = reset($tier['categories']);
+        $this->assertIsArray($category);
+        $recipeId = $this->firstId($category, 'recipes');
+
+        $this->assertSame($recipeId, $service->recipe($recipeId, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->recipeMedia($recipeId, $this->region));
+    }
+
+    /**
+     * Checks that quest categories, areas and types are listed, and that one of each and a quest can be fetched.
+     *
+     * @return void
+     */
+    public function testQuests(): void
+    {
+        $service = $this->factory->createQuestService();
+
+        $index = $service->index($this->region);
+        $categoryId = $this->firstId($service->categoryIndex($this->region), 'categories');
+        $areaId = $this->firstId($service->areaIndex($this->region), 'areas');
+        $typeId = $this->firstId($service->typeIndex($this->region), 'types');
+
+        $this->assertArrayHasKey('categories', $index);
+        $this->assertArrayHasKey('areas', $index);
+        $this->assertArrayHasKey('types', $index);
+        $this->assertSame($categoryId, $service->category($categoryId, $this->region)['id'] ?? null);
+        $this->assertSame($areaId, $service->area($areaId, $this->region)['id'] ?? null);
+        $this->assertSame($typeId, $service->type($typeId, $this->region)['id'] ?? null);
+        $this->assertSame(self::QUEST_ID, $service->get(self::QUEST_ID, $this->region)['id'] ?? null);
     }
 
     /**

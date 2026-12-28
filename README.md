@@ -177,7 +177,9 @@ not our own check):
 | Mythic+ (character) | ? | ? | ? | Yes, but with no keystone data |
 | Mythic+ (game data) | ? | ? | ? | ? |
 | Playable classes and races, and power types | ? | ? | ? | ? |
+| Professions (game data) | No | No | No | Yes |
 | PvP seasons, leaderboards and tiers | ? | ? | ? | ? |
+| Quests (game data) | No | No | No | Yes |
 | Realm index | ? | Yes | Yes | No |
 | Single realms and connected realms | ? | ? | ? | ? |
 | Regions | Yes | Yes | Yes | Yes |
@@ -550,11 +552,22 @@ $all = $powerTypes->index();
 $mana = $powerTypes->get(0);
 ```
 
-**Professions**: a character's professions, with their skill and known recipes.
+**Professions**: every profession, with its skill tiers and recipes, and a character's professions, with their skill and
+known recipes.
 
 ```php
-$professions = $factory->createProfessionService()->forCharacter('thrall', 'area-52');
+$professions = $factory->createProfessionService();
+$all = $professions->index();
+$blacksmithing = $professions->get(164);
+$media = $professions->media(164); // the icon
+$tier = $professions->skillTier(164, $skillTierId); // the IDs are in the profession's skill_tiers
+$recipe = $professions->recipe($recipeId); // the IDs are in the skill tier's categories
+$recipeMedia = $professions->recipeMedia($recipeId); // the icon
+$known = $professions->forCharacter('thrall', 'area-52');
 ```
+
+In retail, a skill tier is a profession's recipes from one expansion. Some professions, such as Archaeology, have none. A recipe
+doesn't always say which item it makes.
 
 **PvP**: seasons, with their leaderboards and rewards, rating tiers, and a character's honor, battleground statistics and
 rating in a bracket.
@@ -576,10 +589,18 @@ $arena = $pvp->bracketForCharacter('thrall', 'area-52', '3v3');
 A bracket is `2v2`, `3v3`, `rbg`, or one for a specialization, such as `shuffle-mage-frost`. The summary links to the ones
 the character has played.
 
-**Quests**: the quests a character has in progress, and the ones they've completed.
+**Quests**: quests, by category, area or type, and the ones a character has in progress or has completed.
 
 ```php
 $quests = $factory->createQuestService();
+$links = $quests->index(); // links to the three lists below
+$categories = $quests->categoryIndex(); // such as holidays and classes
+$category = $quests->category($categoryId); // and its quests
+$areas = $quests->areaIndex(); // zones and dungeons
+$area = $quests->area($areaId); // and its quests
+$types = $quests->typeIndex(); // such as group and raid
+$type = $quests->type($typeId); // and its quests
+$quest = $quests->get($questId);
 $inProgress = $quests->forCharacter('thrall', 'area-52');
 $completed = $quests->completedForCharacter('thrall', 'area-52');
 ```
