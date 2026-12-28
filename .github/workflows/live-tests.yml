@@ -1,0 +1,140 @@
+# Runs the live API tests every week, to catch endpoints Blizzard has changed or removed. If they fail, it opens an
+# issue, or comments on the one that's already open. To run it by hand, use the Actions tab.
+#
+# Needs four repository secrets, which CONTRIBUTING.md describes: BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET,
+# BLIZZARD_TEST_REALM and BLIZZARD_TEST_CHARACTER.
+#
+# GitHub turns off scheduled workflows in a public repo after 60 days without activity. Turn it back on in the
+# Actions tab.
+
+name: Live API tests
+
+on:
+  schedule:
+    # Thursdays, away from Blizzard's maintenance on Tuesdays and Wednesdays. The time is in UTC, and off the hour,
+    # when GitHub is less busy.
+    - cron: '23 15 * * 4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  live:
+    name: Live API tests
+    # Forks don't have the secrets.
+    if: github.repository == 'lokisapocalypse/blizzard-api-sdk'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      failed: ${{ steps.failed.outputs.tests }}
+    steps:
+      # The tests skip themselves without these, so the run would pass without testing anything.
+      - name: Check that the secrets are set
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          BLIZZARD_TEST_REALM: ${{ secrets.BLIZZARD_TEST_REALM }}
+          BLIZZARD_TEST_CHARACTER: ${{ secrets.BLIZZARD_TEST_CHARACTER }}
+        run: |
+          missing=0
+          for name in BLIZZARD_CLIENT_ID BLIZZARD_CLIENT_SECRET BLIZZARD_TEST_REALM BLIZZARD_TEST_CHARACTER; do
+              if [ -z "${!name}" ]; then
+                  echo "::error::The $name secret isn't set. See CONTRIBUTING.md."
+                  missing=1
+              fi
+          done
+          exit "$missing"
+
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Run the live tests
+        timeout-minutes: 20
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          BLIZZARD_TEST_REALM: ${{ secrets.BLIZZARD_TEST_REALM }}
+          BLIZZARD_TEST_CHARACTER: ${{ secrets.BLIZZARD_TEST_CHARACTER }}
+          # Composer stops a script after 5 minutes by default.
+          COMPOSER_PROCESS_TIMEOUT: 0
+        run: composer test:live -- --display-skipped --log-junit junit.xml
+
+      # Only the names go in the issue. GitHub hides secrets in logs, but not in issues.
+      - name: List the tests that failed
+        id: failed
+        if: failure() && hashFiles('junit.xml') != ''
+        run: |
+          {
+              echo 'tests<<END_OF_TESTS'
+              php -r '
+                  foreach (simplexml_load_file("junit.xml")->xpath("//testcase[failure or error]") as $test) {
+                      echo "- `", $test["name"], "`\n";
+                  }
+              '
+              echo 'END_OF_TESTS'
+          } >> "$GITHUB_OUTPUT"
+
+  report:
+    name: Report the failure
+    needs: live
+    # A run by hand on another branch is someone testing a change, so it doesn't open an issue.
+    if: failure() && github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      # To run the workflow that adds the issue to the project boards.
+      actions: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The scheduled live API tests are failing
+          FAILED: ${{ needs.live.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          {
+              echo "The live API tests failed: $RUN_URL"
+              echo
+              if [ -n "$FAILED" ]; then
+                  echo "These tests failed:"
+                  echo
+                  echo "$FAILED"
+              else
+                  echo "The run stopped before it could list which tests failed. Its log says why."
+              fi
+              echo
+              # One line per paragraph: GitHub shows every newline in an issue as a line break.
+              printf '%s ' "Blizzard may have changed or removed an endpoint, or its API may have been down."
+              echo "Run the workflow again from the Actions tab to find out, and close this issue if it passes."
+          } > body.md
+
+          number=$(gh issue list --state open --limit 200 --json number,title \
+              --jq 'map(select(.title == env.TITLE)) | first | .number // empty')
+
+          if [ -n "$number" ]; then
+              gh issue comment "$number" --body-file body.md
+              exit
+          fi
+
+          url=$(gh issue create --title "$TITLE" --label bug --body-file body.md)
+          echo "$url"
+
+          # An issue opened with the workflow's own token doesn't start other workflows, so start this one by hand.
+          gh workflow run add-issues-to-boards.yml -f issue="${url##*/}" \
+              || echo "::warning::Couldn't add the issue to the project boards."

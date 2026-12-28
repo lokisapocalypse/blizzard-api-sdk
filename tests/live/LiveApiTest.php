@@ -46,6 +46,9 @@ class LiveApiTest extends TestCase
     /** The hunter class, the only one with hunter pets. */
     public const HUNTER_CLASS_ID = 3;
 
+    /** How often to retry a request, so one brief error from Blizzard does not fail the suite. */
+    public const MAX_RETRIES = 3;
+
     /** @var ServiceFactory builds the services with the live credentials */
     protected ServiceFactory $factory;
 
@@ -992,6 +995,7 @@ class LiveApiTest extends TestCase
             $this->env('BLIZZARD_CLIENT_SECRET') ?? '',
             locale: Locale::EnUs,
             timeout: $timeout,
+            maxRetries: self::MAX_RETRIES,
             gameVersion: $version
         );
     }
