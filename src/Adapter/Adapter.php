@@ -17,13 +17,6 @@ use Fusani\Blizzard\Region;
 interface Adapter
 {
     /**
-     * Build an adapter by specifying a url where requests will be made.
-     *
-     * @param string $url the url where the requests will be made
-     */
-    public function __construct(string $url);
-
-    /**
      * Get the url that request paths are appended to.
      *
      * @return string
