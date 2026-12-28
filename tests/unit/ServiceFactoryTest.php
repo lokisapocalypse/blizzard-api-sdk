@@ -996,7 +996,7 @@ class ServiceFactoryTest extends TestCase
     }
 
     /**
-     * Checks that every service sends the factory's locale, given as a Locale or a string, which isn't checked until 3.0.
+     * Checks that every service sends the factory's locale.
      *
      * @param Closure(ServiceFactory): array<mixed> $call makes one request with a service from the factory
      * @param string $kind the kind of namespace the request should use, e.g. `profile`
@@ -1008,15 +1008,13 @@ class ServiceFactoryTest extends TestCase
         $handler = new MockHandler();
         $client = new Client(['handler' => HandlerStack::create($handler)]);
 
-        foreach (['ko_KR' => Locale::KoKr, 'ko-KR' => 'ko-KR'] as $code => $locale) {
-            $handler->append(
-                new Response(200, [], '{"access_token": "abc", "expires_in": 86399}'),
-                new Response(200, [], '{}')
-            );
-            $call(new ServiceFactory('id', 'secret', locale: $locale, httpClient: $client));
+        $handler->append(
+            new Response(200, [], '{"access_token": "abc", "expires_in": 86399}'),
+            new Response(200, [], '{}')
+        );
+        $call(new ServiceFactory('id', 'secret', locale: Locale::KoKr, httpClient: $client));
 
-            $this->assertSame("namespace=$kind-us&locale=$code", $this->lastQuery($handler));
-        }
+        $this->assertSame("namespace=$kind-us&locale=ko_KR", $this->lastQuery($handler));
     }
 
     /**

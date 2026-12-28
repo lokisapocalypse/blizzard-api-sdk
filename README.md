@@ -303,8 +303,7 @@ $everyLanguage = $items->inLocale(null)->get(19019);
 | `ZhCn` | `zh_CN` | Chinese (Simplified) |
 
 To convert a stored code, use `Locale::fromString('en_US')`. A code that isn't in the table throws an
-`InvalidArgumentException`. The factory still accepts a code as a string, but that's deprecated and will be removed in
-3.0. It doesn't check the string, and the API ignores a code it doesn't know and returns every translation.
+`InvalidArgumentException`.
 
 ### Regions
 

@@ -25,10 +25,10 @@ class WorldOfWarcraftTest extends TestCase
      *
      * @param Adapter $api the api adapter
      * @param TokenProvider $tokens the token provider
-     * @param Locale|string|null $locale the locale to send, if any
+     * @param Locale|null $locale the locale to send, if any
      * @return TestService
      */
-    protected function service(Adapter $api, TokenProvider $tokens, Locale|string|null $locale = null): TestService
+    protected function service(Adapter $api, TokenProvider $tokens, ?Locale $locale = null): TestService
     {
         return new TestService($api, $tokens, $locale);
     }
@@ -87,14 +87,12 @@ class WorldOfWarcraftTest extends TestCase
     /**
      * Lists ways to set a locale on a service, with the query parameters it should send.
      *
-     * @return array<string, array{Locale|string|null, array<string, string>}>
+     * @return array<string, array{Locale|null, array<string, string>}>
      */
     public static function localeProvider(): array
     {
         return [
             'enum' => [Locale::EnUs, ['namespace' => 'static-us', 'locale' => 'en_US']],
-            'string' => ['de_DE', ['namespace' => 'static-us', 'locale' => 'de_DE']],
-            'unsupported string' => ['en-US', ['namespace' => 'static-us', 'locale' => 'en-US']],
             'none' => [null, ['namespace' => 'static-us']],
         ];
     }
@@ -102,12 +100,12 @@ class WorldOfWarcraftTest extends TestCase
     /**
      * Checks that the locale is added to the query parameters when one is set.
      *
-     * @param Locale|string|null $locale the locale to give the service
+     * @param Locale|null $locale the locale to give the service
      * @param array<string, string> $params the query parameters it should send
      * @return void
      */
     #[DataProvider('localeProvider')]
-    public function testFetchSendsLocale(Locale|string|null $locale, array $params): void
+    public function testFetchSendsLocale(?Locale $locale, array $params): void
     {
         $api = $this->createMock(Adapter::class);
         $api->expects($this->once())->method('get')->with('/path', $params)->willReturn([]);

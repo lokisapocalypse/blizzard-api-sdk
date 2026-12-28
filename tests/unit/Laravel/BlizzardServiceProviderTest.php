@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fusani\Blizzard\Laravel;
 
 use Fusani\Blizzard\GameVersion;
+use Fusani\Blizzard\Locale;
 use Fusani\Blizzard\ResponseCache;
 use Fusani\Blizzard\ServiceFactory;
 use GuzzleHttp\Client;
@@ -114,7 +115,7 @@ class BlizzardServiceProviderTest extends TestCase
             'dynamic_ttl' => '0',
         ]);
 
-        $this->assertSame('de_DE', $this->property($factory, 'locale'));
+        $this->assertSame(Locale::DeDe, $this->property($factory, 'locale'));
         $this->assertSame(GameVersion::ClassicEra, $this->property($factory, 'gameVersion'));
         $this->assertSame([2.5, 1.0], $this->timeouts($factory));
         $this->assertSame(3, $this->maxRetries($factory));
