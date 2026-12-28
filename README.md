@@ -216,8 +216,9 @@ not our own check):
 | Character houses | ? | ? | ? | ? |
 | Character hunter pets | ? | ? | ? | Reported missing |
 | Character media | ? | Yes | ? | Yes |
-| Character mounts and pets | ? | No | ? | Yes |
-| Character profile summary | ? | Yes | ? | Reported |
+| Character mounts | No | No | ? | Yes |
+| Character pets | ? | No | ? | Yes |
+| Character profile summary | Yes | Yes | ? | Reported |
 | Character PvP brackets and soulbinds | ? | ? | ? | ? |
 | Character reputations | ? | Yes | ? | Yes |
 | Character status | ? | ? | ? | ? |
@@ -241,8 +242,9 @@ not our own check):
 | PvP tiers | No | No | No | Yes, but empty |
 | Quests (game data) | No | No | No | Yes |
 | Raid hall of fame | No | No | No | No |
-| Realm index | ? | Yes | Yes | No |
-| Single realms and connected realms | ? | ? | ? | ? |
+| Realm index | Yes | Yes | Yes | No |
+| Single realms | Yes | Yes | Yes | ? |
+| Connected realms | ? | ? | ? | ? |
 | Regions | Yes | Yes | Yes | Yes |
 | Searches: azerite essences and encounters | Yes, but empty | Yes, but empty | Yes, but empty | Yes, but empty |
 | Searches: everything else | ? | ? | ? | ? |
@@ -372,6 +374,8 @@ $profile->raw();                // the whole response, as forCharacter() returns
 | Method | Returns |
 |---|---|
 | `Character::forCharacterTyped()` | `CharacterProfile` |
+| `Mount::forCharacterTyped()` | `MountCollection`, with a `CollectedMount` for each mount |
+| `Realm::getTyped()` | `RealmDetails` |
 
 - The objects have the fields most apps need. Everything else is in `raw()`.
 - A property is null when the API leaves the field out, such as `activeSpec` on the Anniversary realms.
@@ -477,13 +481,11 @@ $all = $connectedRealms->index(); // only links, with the ID in each one
 $connectedRealm = $connectedRealms->get(11); // its realms and status
 ```
 
-To find a realm's connected realm, take the ID from the link in the realm service's `get()`, such as
-`.../connected-realm/11?namespace=dynamic-us`:
+To find a realm's connected realm, take the ID from the realm service's `getTyped()`:
 
 ```php
-$realm = $factory->createRealmService()->get('area-52');
-preg_match('~/connected-realm/(\d+)~', $realm['connected_realm']['href'], $matches);
-$connectedRealm = $connectedRealms->get((int) $matches[1]);
+$realm = $factory->createRealmService()->getTyped('area-52');
+$connectedRealm = $connectedRealms->get($realm->connectedRealmId);
 ```
 
 You can also [search](#searching) them.
@@ -686,6 +688,14 @@ $mount = $mounts->get($mountId);
 $collected = $mounts->forCharacter('thrall', 'area-52');
 ```
 
+A character's mounts are also available as a [typed object](#typed-responses):
+
+```php
+foreach ($mounts->forCharacterTyped('thrall', 'area-52')->mounts as $mount) {
+    echo $mount->name, $mount->isFavorite ? ' (favorite)' : '', PHP_EOL;
+}
+```
+
 For a mount's image, pass an ID from its `creature_displays` to the creature service's `displayMedia()`.
 
 **Mythic+**: dungeons, keystone affixes, seasons and leaderboards, and a character's profile, rating and best runs in a
@@ -824,6 +834,8 @@ $realms = $factory->createRealmService();
 $all = $realms->index();
 $realm = $realms->get('area-52'); // by its slug
 ```
+
+A single realm is also available as a [typed object](#typed-responses), which has the ID of its connected realm.
 
 **Reputation**: a character's standings, and the tiers that standings are measured in.
 

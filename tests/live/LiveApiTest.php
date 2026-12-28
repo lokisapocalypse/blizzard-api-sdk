@@ -117,15 +117,25 @@ class LiveApiTest extends TestCase
     }
 
     /**
-     * Checks that the realm index lists realms.
+     * Checks that the realm index lists realms, and the first one can be fetched as a typed object.
      *
      * @return void
      */
     public function testRealms(): void
     {
-        $index = $this->factory->createRealmService()->index($this->region);
+        $service = $this->factory->createRealmService();
 
-        $this->firstId($index, 'realms');
+        $index = $service->index($this->region);
+        $id = $this->firstId($index, 'realms');
+
+        $this->assertIsArray($index['realms']);
+        $this->assertIsArray($index['realms'][0]);
+        $this->assertIsString($index['realms'][0]['slug'] ?? null);
+
+        $realm = $service->getTyped($index['realms'][0]['slug'], $this->region);
+
+        $this->assertSame($id, $realm->id);
+        $this->assertGreaterThan(0, $realm->connectedRealmId);
     }
 
     /**
@@ -197,14 +207,14 @@ class LiveApiTest extends TestCase
         [$character, $realm] = $this->characterToTest();
 
         $media = $this->factory->createCharacterMediaService()->forCharacter($character, $realm, $this->region);
-        $mounts = $this->factory->createMountService()->forCharacter($character, $realm, $this->region);
+        $mounts = $this->factory->createMountService()->forCharacterTyped($character, $realm, $this->region);
         $mythicPlus = $this->factory->createMythicPlusService()
             ->forCharacter($character, $realm, $this->region);
         $pets = $this->factory->createPetService()->forCharacter($character, $realm, $this->region);
         $reputations = $this->factory->createReputationService()->forCharacter($character, $realm, $this->region);
 
         $this->assertArrayHasKey('assets', $media);
-        $this->assertArrayHasKey('mounts', $mounts);
+        $this->assertNotEmpty($mounts->mounts);
         $this->assertArrayHasKey('character', $mythicPlus);
         $this->assertArrayHasKey('pets', $pets);
         $this->assertArrayHasKey('reputations', $reputations);

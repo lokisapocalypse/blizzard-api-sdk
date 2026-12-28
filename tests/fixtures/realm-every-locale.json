@@ -1,0 +1,80 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/data/wow/realm/whitemane?namespace=dynamic-classic1x-us"
+        }
+    },
+    "id": 5066,
+    "region": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/region/81?namespace=dynamic-classic1x-us"
+        },
+        "name": {
+            "en_US": "VANWOW Era North America",
+            "es_MX": "VANWOW Era North America",
+            "pt_BR": "Era VANWOW América do Norte",
+            "de_DE": "VANWOW Era Nordamerika",
+            "en_GB": "VANWOW Era North America",
+            "es_ES": "Era VANWOW Norteamérica",
+            "fr_FR": "VANWOW Era North America",
+            "it_IT": "VANWOW Era North America",
+            "ru_RU": "VANWOW Era Северная Америка",
+            "ko_KR": "VANWOW 시대 북미",
+            "zh_TW": "VANWOW時期北美",
+            "zh_CN": "VANWOW Era North America"
+        },
+        "id": 81
+    },
+    "connected_realm": {
+        "href": "https://us.api.blizzard.com/data/wow/connected-realm/5066?namespace=dynamic-classic1x-us"
+    },
+    "name": {
+        "en_US": "Whitemane",
+        "es_MX": "Whitemane",
+        "pt_BR": "Whitemane",
+        "de_DE": "Whitemane",
+        "en_GB": "Whitemane",
+        "es_ES": "Whitemane",
+        "fr_FR": "Whitemane",
+        "it_IT": "Whitemane",
+        "ru_RU": "Whitemane",
+        "ko_KR": "Whitemane",
+        "zh_TW": "懷特邁恩",
+        "zh_CN": "怀特迈恩"
+    },
+    "category": {
+        "en_US": "Classic Era",
+        "es_MX": "Classic Era",
+        "pt_BR": "Era Classic",
+        "de_DE": "Classic-Ära",
+        "en_GB": "Classic Era",
+        "es_ES": "Classic Era",
+        "fr_FR": "Ère classique",
+        "it_IT": "Classic Era",
+        "ru_RU": "Classic Era",
+        "ko_KR": "클래식 시대",
+        "zh_TW": "經典時期",
+        "zh_CN": "旧世经典服务器（60级）"
+    },
+    "locale": "enUS",
+    "timezone": "America/Los_Angeles",
+    "type": {
+        "type": "PVP",
+        "name": {
+            "en_US": "PvP",
+            "es_MX": "JcJ",
+            "pt_BR": "JxJ",
+            "de_DE": "PvP",
+            "en_GB": "PvP",
+            "es_ES": "JcJ",
+            "fr_FR": "JcJ",
+            "it_IT": "PvP",
+            "ru_RU": "PvP",
+            "ko_KR": "전쟁",
+            "zh_TW": "PvP",
+            "zh_CN": "PvP"
+        }
+    },
+    "is_tournament": false,
+    "slug": "whitemane"
+}
