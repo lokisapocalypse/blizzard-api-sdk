@@ -14,9 +14,12 @@ use GuzzleHttp\Psr7\Response;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use ReflectionParameter;
 use ReflectionProperty;
+use SensitiveParameter;
 
 #[CoversClass(ServiceFactory::class)]
 class ServiceFactoryTest extends TestCase
@@ -97,6 +100,21 @@ class ServiceFactoryTest extends TestCase
         $service = (new ServiceFactory('client-id', 'client-secret'))->$method();
 
         $this->assertInstanceOf($expectedClass, $service);
+    }
+
+    /**
+     * Checks that PHP keeps the client secret out of stack traces, which can end up in an app's logs.
+     *
+     * @param class-string $class a class whose constructor takes the secret
+     * @return void
+     */
+    #[TestWith([ServiceFactory::class])]
+    #[TestWith([OAuth\TokenProvider::class])]
+    public function testHidesTheClientSecretInStackTraces(string $class): void
+    {
+        $parameter = new ReflectionParameter([$class, '__construct'], 'clientSecret');
+
+        $this->assertCount(1, $parameter->getAttributes(SensitiveParameter::class));
     }
 
     /**

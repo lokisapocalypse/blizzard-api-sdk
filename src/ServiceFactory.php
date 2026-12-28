@@ -7,6 +7,7 @@ namespace Fusani\Blizzard;
 use GuzzleHttp\ClientInterface;
 use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
+use SensitiveParameter;
 
 /**
  * Builds the World of Warcraft api services, which share one api adapter and one token provider.
@@ -49,6 +50,7 @@ class ServiceFactory
      */
     public function __construct(
         string $clientId,
+        #[SensitiveParameter]
         string $clientSecret,
         ?CacheInterface $cache = null,
         Locale|string|null $locale = null,

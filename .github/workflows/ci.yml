@@ -3,8 +3,8 @@
 #
 # One more job runs only the tests, with the lowest dependency versions composer.json allows, on the lowest PHP. If
 # it fails, raise the minimum in composer.json or stop using what the older version lacks.
-# It doesn't run on PHP 8.6, where the oldest guzzlehttp/promises has a class name 8.6 deprecates ("Is"). The tests
-# pass there, but PHPUnit is set to fail on any deprecation.
+# It doesn't run on PHP 8.6, which deprecates a class name in the oldest guzzlehttp/promises ("Is") and a function the
+# oldest laravel/framework calls (spl_object_hash). The tests pass there, but PHPUnit is set to fail on any deprecation.
 
 name: CI
 

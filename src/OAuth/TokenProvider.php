@@ -13,6 +13,7 @@ use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 use Psr\SimpleCache\CacheInterface;
+use SensitiveParameter;
 
 /**
  * Gets OAuth tokens from each region's OAuth server, and reuses client-credentials tokens until they expire.
@@ -50,6 +51,7 @@ class TokenProvider
      */
     public function __construct(
         string $clientId,
+        #[SensitiveParameter]
         string $clientSecret,
         ?CacheInterface $cache = null,
         ?Closure $adapterFactory = null
