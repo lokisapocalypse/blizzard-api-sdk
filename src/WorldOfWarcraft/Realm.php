@@ -114,20 +114,4 @@ class Realm extends WorldOfWarcraft
 
         return $this->fetchSearchResults($region, 'realm', $namespace, $criteria, $pageSize);
     }
-
-    /**
-     * Old name of index().
-     *
-     * @deprecated since 2.4.0, removed in 3.0: use index() instead
-     *
-     * @param Region $region the region
-     * @return array<mixed> the realm index
-     * @throws AuthenticationException if the request is still unauthorized with a new token
-     * @throws NotFoundException if the api responds with 404
-     * @throws BlizzardException if the request fails for any other reason
-     */
-    public function getAllRealmsByRegion(Region $region = Region::Us): array
-    {
-        return self::index($region);
-    }
 }

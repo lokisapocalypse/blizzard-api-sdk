@@ -393,9 +393,6 @@ Most services name their methods the same way: `index()` lists everything, `get(
 kind of character data, the others are named after it, such as `raidsForCharacter()`. Character names and realm slugs
 can be passed in any case. Pass them unencoded (`Éowyn`, not `%C3%89owyn`): the SDK encodes them for the URL.
 
-Older names, such as `getById()`, `allFactions()` and `getCharacters()`, still work but are deprecated, and will be
-removed in 3.0. [CHANGELOG.md](CHANGELOG.md) lists what replaces each.
-
 **Achievements**: every achievement, with its icon and category, and the ones a character has earned, with their
 statistics, such as boss kills.
 

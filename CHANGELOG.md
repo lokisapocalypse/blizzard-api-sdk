@@ -7,6 +7,23 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ### Removed
 
 - **Breaking:** the constructor in the `Adapter` interface, so your own adapter can take whatever parameters it needs. An adapter written for 2.x still works, unless its constructor has the `#[\Override]` attribute, which you have to remove, or PHP stops with a fatal error. If your code builds an adapter from a class name, such as `new $class($url)`, the interface no longer guarantees that the class takes a URL. `GuzzleAdapter`'s constructor hasn't changed.
+- **Breaking:** the method names deprecated in 2.4.0 and 2.5.0. Calling one now stops with a fatal error, so switch to its replacement before you upgrade: they all work in 2.5.0 and later. If you extend a service and override an old name, override the new one instead: the SDK's own method is no longer there to call with `parent::`, and an override with the `#[\Override]` attribute stops PHP with a fatal error.
+  - These were only renamed, and the parameters and responses are the same:
+    - `CharacterMedia::getMedia()` is now `forCharacter()`
+    - `Faction::allFactions()` is now `index()`
+    - `Faction::getFaction()` is now `get()`
+    - `Item::getById()` is now `get()`
+    - `Item::getIcon()` is now `media()`
+    - `Mount::getMountsForCharacter()` is now `forCharacter()`
+    - `MythicPlus::getProfileForCharacter()` is now `forCharacter()`
+    - `Pet::getForCharacter()` is now `forCharacter()`
+    - `Realm::getAllRealmsByRegion()` is now `index()`
+    - `Reputation::allReputationTiers()` is now `tierIndex()`
+    - `Reputation::getForCharacter()` is now `forCharacter()`
+    - `Reputation::getReputationTier()` is now `tier()`
+  - These work differently:
+    - `Account::getCharacters()`: call `token()` with the authorization code, then `characters()` with the token it returns.
+    - `TokenProvider::exchangeAuthorizationCode()`: call `userToken()`, which returns an `AccessToken` instead of a string. Its `value()` is the string.
 
 ## [2.8.0] - 2026-12-28
 

@@ -209,38 +209,4 @@ class Item extends WorldOfWarcraft
 
         return $this->fetchSearchResults($region, 'item', $namespace, $criteria, $pageSize);
     }
-
-    /**
-     * Old name of get().
-     *
-     * @deprecated since 2.4.0, removed in 3.0: use get() instead
-     *
-     * @param int $id the item id
-     * @param Region $region the region
-     * @return array<mixed> the item
-     * @throws AuthenticationException if the request is still unauthorized with a new token
-     * @throws NotFoundException if the api responds with 404
-     * @throws BlizzardException if the request fails for any other reason
-     */
-    public function getById(int $id, Region $region = Region::Us): array
-    {
-        return self::get($id, $region);
-    }
-
-    /**
-     * Old name of media().
-     *
-     * @deprecated since 2.4.0, removed in 3.0: use media() instead
-     *
-     * @param int $id the item id
-     * @param Region $region the region
-     * @return array<mixed> the item media
-     * @throws AuthenticationException if the request is still unauthorized with a new token
-     * @throws NotFoundException if the api responds with 404
-     * @throws BlizzardException if the request fails for any other reason
-     */
-    public function getIcon(int $id, Region $region = Region::Us): array
-    {
-        return self::media($id, $region);
-    }
 }
