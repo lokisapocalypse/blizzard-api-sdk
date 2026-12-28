@@ -48,7 +48,7 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Game data: images of several kinds of entry in the same service | `<resource>Media(int $id)`, e.g. `GuildCrest::borderMedia()` |
 | Game data: another resource in the same service | `<resource>Index()` and `<resource>(int $id)`, e.g. `tierIndex()` and `tier()` |
 | Game data: an entry whose ID is only unique within another one | `<resource>(int $parentId, int $id)`, e.g. `Item::subclass()`. If it takes more than that to find one, each parameter is named after what it is, e.g. `MythicPlus::leaderboard()` |
-| Game data: search | `search()` for one page and `searchAll()` for every result, with the same parameters as `Item`'s |
+| Game data: search | `search()` for one page and `searchAll()` for every result, with the same parameters as `Item`'s. Leave out `searchAll()` if the results have no `id`, which it goes by, e.g. `AzeriteEssence` |
 | Game data: a list within another entry | `<resource>Index(int $parentId)`, e.g. `Pvp::leaderboardIndex()` |
 | Game data: everything in the service that belongs to another entry | `for<Other>(int $otherId)`, e.g. `Auction::forConnectedRealm()` |
 | Game data: more of one entry's data | Named after the data, with the entry's ID, e.g. `PlayableClass::pvpTalentSlots()` |
