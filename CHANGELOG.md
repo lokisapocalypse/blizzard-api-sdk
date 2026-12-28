@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-28
+
 ### Added
 
 - Support for WoW Classic, the Classic Anniversary realms, Classic Era and World of Warcraft: Forever. `ServiceFactory` takes an optional `$gameVersion` argument, a `GameVersion` that defaults to `GameVersion::Retail`, and its services get that version's data. Blizzard doesn't have every endpoint for every version: the README lists what's known.
@@ -185,7 +187,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...development
+[2.5.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.1.0...2.2.0
