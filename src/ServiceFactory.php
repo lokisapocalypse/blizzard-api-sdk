@@ -115,6 +115,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the azerite essence service.
+     *
+     * @return WorldOfWarcraft\AzeriteEssence
+     */
+    public function createAzeriteEssenceService(): WorldOfWarcraft\AzeriteEssence
+    {
+        return $this->create(WorldOfWarcraft\AzeriteEssence::class);
+    }
+
+    /**
      * Build the character profile service.
      *
      * @return WorldOfWarcraft\Character
@@ -152,6 +162,16 @@ class ServiceFactory
     public function createConnectedRealmService(): WorldOfWarcraft\ConnectedRealm
     {
         return $this->create(WorldOfWarcraft\ConnectedRealm::class);
+    }
+
+    /**
+     * Build the covenant service.
+     *
+     * @return WorldOfWarcraft\Covenant
+     */
+    public function createCovenantService(): WorldOfWarcraft\Covenant
+    {
+        return $this->create(WorldOfWarcraft\Covenant::class);
     }
 
     /**
@@ -262,6 +282,26 @@ class ServiceFactory
     public function createItemService(): WorldOfWarcraft\Item
     {
         return $this->create(WorldOfWarcraft\Item::class);
+    }
+
+    /**
+     * Build the dungeon journal service.
+     *
+     * @return WorldOfWarcraft\Journal
+     */
+    public function createJournalService(): WorldOfWarcraft\Journal
+    {
+        return $this->create(WorldOfWarcraft\Journal::class);
+    }
+
+    /**
+     * Build the modified crafting service.
+     *
+     * @return WorldOfWarcraft\ModifiedCrafting
+     */
+    public function createModifiedCraftingService(): WorldOfWarcraft\ModifiedCrafting
+    {
+        return $this->create(WorldOfWarcraft\ModifiedCrafting::class);
     }
 
     /**

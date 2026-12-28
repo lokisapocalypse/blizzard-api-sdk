@@ -157,6 +157,7 @@ not our own check):
 | Auctions: `forConnectedRealm()` | Yes | No | No | ? |
 | Auctions: `house()` | ? | No | No | ? |
 | Auctions: `houseIndex()` | No | Yes | Yes | ? |
+| Azerite essences, covenants, soulbinds and conduits (game data) | No | No | No | Yes, but empty |
 | Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
 | Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
 | Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
@@ -169,11 +170,13 @@ not our own check):
 | Character reputations | ? | Yes | ? | Yes |
 | Character status | ? | ? | ? | ? |
 | Creatures and spells | ? | ? | ? | ? |
+| Dungeon journal: expansions, instances and encounters | No | No | No | Yes, but empty |
 | Factions and reputation tiers | ? | No | ? | Yes |
 | Guild crests | ? | ? | ? | ? |
 | Guilds | ? | ? | ? | Reported |
 | Item classes and sets | ? | ? | ? | ? |
 | Items | ? | Yes | ? | Yes |
+| Modified crafting | No | No | No | Yes, but empty |
 | Mythic+ (character) | ? | ? | ? | Yes, but with no keystone data |
 | Mythic+ (game data) | ? | ? | ? | ? |
 | Playable classes and races, and power types | ? | ? | ? | ? |
@@ -183,7 +186,8 @@ not our own check):
 | Realm index | ? | Yes | Yes | No |
 | Single realms and connected realms | ? | ? | ? | ? |
 | Regions | Yes | Yes | Yes | Yes |
-| Searches | ? | ? | ? | ? |
+| Searches: azerite essences and encounters | Yes, but empty | Yes, but empty | Yes, but empty | Yes, but empty |
+| Searches: everything else | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
 | WoW Token | Yes | No | No | No |
 
@@ -248,8 +252,8 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 
 ### Searching
 
-Items, creatures, spells, mounts, realms and connected realms can be searched. `search()` gets one page of results, 100 unless
-you ask for another size (up to 1,000):
+Items, creatures, spells, mounts, encounters, azerite essences, realms and connected realms can be searched. `search()`
+gets one page of results, 100 unless you ask for another size (up to 1,000):
 
 ```php
 $items = $factory->createItemService();
@@ -343,6 +347,19 @@ $houses = $auctions->houseIndex($connectedRealmId);
 $forSale = $auctions->house($connectedRealmId, $auctionHouseId); // a 404 in December 2026
 ```
 
+**Azerite essences**: the powers for the Heart of Azeroth, from Battle for Azeroth, with their icons.
+
+```php
+$essences = $factory->createAzeriteEssenceService();
+$all = $essences->index();
+$essence = $essences->get($essenceId); // its powers at each rank
+$media = $essences->media($essenceId); // the icon
+$holyPaladin = $essences->search(['allowed_specializations.id' => 65]);
+```
+
+You can [search](#searching) them, but only with `search()`. The results have no `id` for `searchAll()` to go by, only a
+link with the ID in it (`key.href`). There are few enough essences to fit on one page.
+
 **Characters**: a character's profile summary (level, class, guild, item level), and whether they're still valid.
 
 ```php
@@ -385,6 +402,20 @@ $connectedRealm = $connectedRealms->get((int) $matches[1]);
 
 You can also [search](#searching) them.
 
+**Covenants**: the covenants from Shadowlands, with their icons, and conduits. For soulbinds, use the soulbind service.
+
+```php
+$covenants = $factory->createCovenantService();
+$all = $covenants->index();
+$kyrian = $covenants->get(1); // its abilities, soulbinds and renown rewards
+$media = $covenants->media(1); // the icon
+$conduits = $covenants->conduitIndex();
+$conduit = $covenants->conduit($conduitId); // its item, socket type and ranks
+```
+
+Blizzard also lists a few Dragonflight factions with renown here. They have renown rewards, but no abilities, soulbinds or
+icon.
+
 **Creatures**: creatures and their images, and every creature family and type. There's no list of creatures, but
 you can [search](#searching) them.
 
@@ -399,13 +430,19 @@ $types = $creatures->typeIndex();
 $beast = $creatures->type(1);
 ```
 
-**Encounters**: the dungeon and raid bosses a character has killed.
+**Encounters**: every dungeon and raid boss in the dungeon journal, and the ones a character has killed.
 
 ```php
 $encounters = $factory->createEncounterService();
+$all = $encounters->index();
+$encounter = $encounters->get($encounterId); // its creatures, loot and abilities
+$ragnaros = $encounters->search(['name.en_US' => 'Ragnaros']);
 $dungeons = $encounters->dungeonsForCharacter('thrall', 'area-52');
 $raids = $encounters->raidsForCharacter('thrall', 'area-52');
 ```
+
+You can also [search](#searching) them. The results are large, so keep `pageSize` to a few hundred: a page of 1,000 can use
+more than PHP's default `memory_limit`.
 
 **Equipment**: the items a character has equipped.
 
@@ -477,6 +514,28 @@ $weapons = $items->class(2); // and its subclasses
 $swords = $items->subclass(2, 7); // one-handed swords: a subclass ID is only unique within its class
 $sets = $items->setIndex();
 $set = $items->set($setId); // its items and bonuses
+```
+
+**Journal**: the dungeon journal's expansions, dungeons and raids. For the bosses, use the encounter service.
+
+```php
+$journal = $factory->createJournalService();
+$expansions = $journal->expansionIndex(); // in tiers, which has one for the current season too
+$expansion = $journal->expansion($expansionId); // its dungeons and raids
+$instances = $journal->instanceIndex(); // every dungeon and raid
+$instance = $journal->instance($instanceId); // its encounters and difficulty modes
+$media = $journal->instanceMedia($instanceId); // the image
+```
+
+**Modified crafting**: the optional reagents that change what a recipe makes, and the slots they go in.
+
+```php
+$modifiedCrafting = $factory->createModifiedCraftingService();
+$links = $modifiedCrafting->index(); // links to the two lists below
+$categories = $modifiedCrafting->categoryIndex();
+$category = $modifiedCrafting->category($categoryId);
+$slotTypes = $modifiedCrafting->reagentSlotTypeIndex(); // in slot_types
+$slotType = $modifiedCrafting->reagentSlotType($slotTypeId); // and the categories that fit in it
 ```
 
 **Mounts**: every mount and where it comes from, and the ones a character has.
@@ -622,10 +681,13 @@ $tiers = $reputation->tierIndex();
 $tier = $reputation->tier(2);
 ```
 
-**Soulbinds**: a character's covenant, renown and soulbinds from Shadowlands.
+**Soulbinds**: every soulbind from Shadowlands, and a character's covenant, renown and soulbinds.
 
 ```php
-$soulbinds = $factory->createSoulbindService()->forCharacter('thrall', 'area-52');
+$soulbinds = $factory->createSoulbindService();
+$all = $soulbinds->index();
+$soulbind = $soulbinds->get($soulbindId); // and its covenant
+$character = $soulbinds->forCharacter('thrall', 'area-52');
 ```
 
 **Specializations**: every specialization, with its icon, and the specializations and talents a character has.

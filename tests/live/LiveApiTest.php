@@ -683,6 +683,92 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that journal expansions and instances are listed, and that one of each and an image can be fetched.
+     *
+     * @return void
+     */
+    public function testJournal(): void
+    {
+        $service = $this->factory->createJournalService();
+
+        $expansionId = $this->firstId($service->expansionIndex($this->region), 'tiers');
+        $instanceId = $this->firstId($service->instanceIndex($this->region), 'instances');
+
+        $this->assertSame($expansionId, $service->expansion($expansionId, $this->region)['id'] ?? null);
+        $this->assertSame($instanceId, $service->instance($instanceId, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->instanceMedia($instanceId, $this->region));
+    }
+
+    /**
+     * Checks that the encounter index lists encounters, and the first one can be fetched by id.
+     *
+     * @return void
+     */
+    public function testEncounters(): void
+    {
+        $service = $this->factory->createEncounterService();
+
+        $id = $this->firstId($service->index($this->region), 'encounters');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that covenants, conduits and soulbinds are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testCovenants(): void
+    {
+        $covenants = $this->factory->createCovenantService();
+        $soulbinds = $this->factory->createSoulbindService();
+
+        $id = $this->firstId($covenants->index($this->region), 'covenants');
+        $conduitId = $this->firstId($covenants->conduitIndex($this->region), 'conduits');
+        $soulbindId = $this->firstId($soulbinds->index($this->region), 'soulbinds');
+
+        $this->assertSame($id, $covenants->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $covenants->media($id, $this->region));
+        $this->assertSame($conduitId, $covenants->conduit($conduitId, $this->region)['id'] ?? null);
+        $this->assertSame($soulbindId, $soulbinds->get($soulbindId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that azerite essences are listed and can be searched, and that the first one can be fetched with its icon.
+     *
+     * @return void
+     */
+    public function testAzeriteEssences(): void
+    {
+        $service = $this->factory->createAzeriteEssenceService();
+
+        $id = $this->firstId($service->index($this->region), 'azerite_essences');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+        $this->assertNotEmpty($service->search(['allowed_specializations.id' => 65], region: $this->region)['results'] ?? null);
+    }
+
+    /**
+     * Checks that modified crafting categories and reagent slot types are listed, and that one of each can be fetched.
+     *
+     * @return void
+     */
+    public function testModifiedCrafting(): void
+    {
+        $service = $this->factory->createModifiedCraftingService();
+
+        $index = $service->index($this->region);
+        $categoryId = $this->firstId($service->categoryIndex($this->region), 'categories');
+        $slotTypeId = $this->firstId($service->reagentSlotTypeIndex($this->region), 'slot_types');
+
+        $this->assertArrayHasKey('categories', $index);
+        $this->assertArrayHasKey('slot_types', $index);
+        $this->assertSame($categoryId, $service->category($categoryId, $this->region)['id'] ?? null);
+        $this->assertSame($slotTypeId, $service->reagentSlotType($slotTypeId, $this->region)['id'] ?? null);
+    }
+
+    /**
      * Checks that a realm links to its connected realm, which lists the realm and is in the index.
      *
      * @return void
@@ -907,6 +993,7 @@ class LiveApiTest extends TestCase
         return [
             'items' => [static fn (ServiceFactory $f, Region $r): array => $f->createItemService()->search(['name.en_US' => 'Garrosh'], 'id', 1, 5, $r)],
             'creatures' => [static fn (ServiceFactory $f, Region $r): array => $f->createCreatureService()->search(['name.en_US' => 'Dragon'], 'id', 1, 5, $r)],
+            'encounters' => [static fn (ServiceFactory $f, Region $r): array => $f->createEncounterService()->search(['name.en_US' => 'Ragnaros'], 'id', 1, 5, $r)],
             'spells' => [static fn (ServiceFactory $f, Region $r): array => $f->createSpellService()->search(['name.en_US' => 'Fireball'], 'id', 1, 5, $r)],
             'mounts' => [static fn (ServiceFactory $f, Region $r): array => $f->createMountService()->search(['name.en_US' => 'Turtle'], 'id', 1, 5, $r)],
             'connected realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createConnectedRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],

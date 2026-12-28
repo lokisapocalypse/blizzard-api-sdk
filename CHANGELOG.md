@@ -11,6 +11,13 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `Profession::skillTier()`, `recipe()` and `recipeMedia()`: a profession's recipes from one expansion, and each recipe with its icon.
   - `Quest::index()` and `get()`: links to the lists of quests, and one quest.
   - `Quest::categoryIndex()`, `category()`, `areaIndex()`, `area()`, `typeIndex()` and `type()`: quest categories, areas and types, and the quests in each.
+- Game data for the dungeon journal, covenants, azerite essences and modified crafting. If you extend `Encounter`, `Soulbind` or `ServiceFactory` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
+  - `createJournalService()`: expansions with `expansionIndex()` and `expansion()`, and dungeons and raids with `instanceIndex()`, `instance()` and `instanceMedia()`.
+  - `Encounter::index()`, `get()`, `search()` and `searchAll()`: the bosses in the dungeon journal.
+  - `createCovenantService()`: covenants with `index()`, `get()` and `media()`, and conduits with `conduitIndex()` and `conduit()`.
+  - `Soulbind::index()` and `get()`: soulbinds.
+  - `createAzeriteEssenceService()`: azerite essences with `index()`, `get()`, `media()` and `search()`.
+  - `createModifiedCraftingService()`: links to the lists with `index()`, categories with `categoryIndex()` and `category()`, and reagent slot types with `reagentSlotTypeIndex()` and `reagentSlotType()`.
 
 ## [2.5.0] - 2026-12-28
 

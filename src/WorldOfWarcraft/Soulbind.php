@@ -10,10 +10,47 @@ use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
 
 /**
- * Character soulbind endpoints, from the Shadowlands expansion.
+ * Soulbind endpoints, from the Shadowlands expansion: soulbinds, and a character's covenant and soulbinds.
  */
 class Soulbind extends WorldOfWarcraft
 {
+    /**
+     * List every soulbind.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the soulbinds
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function index(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/covenant/soulbind/index', $params);
+    }
+
+    /**
+     * Get one soulbind, with its covenant.
+     *
+     * @param int $id the soulbind's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the soulbind
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/covenant/soulbind/$id", $params);
+    }
+
     /**
      * Get a character's covenant, renown and soulbinds.
      *
