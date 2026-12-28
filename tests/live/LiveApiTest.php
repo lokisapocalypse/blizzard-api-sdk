@@ -260,7 +260,8 @@ class LiveApiTest extends TestCase
         $completed = $quests->completedForCharacter($character, $realm, $this->region);
         $titles = $this->factory->createTitleService()->forCharacter($character, $realm, $this->region);
 
-        $this->assertArrayHasKey('appearance', $appearance);
+        $this->assertArrayHasKey('customizations', $appearance);
+        $this->assertArrayHasKey('items', $appearance);
         $this->assertArrayHasKey('character', $professions);
         $this->assertArrayHasKey('honor_level', $pvp);
         $this->assertArrayHasKey('character', $inProgress);
@@ -556,8 +557,9 @@ class LiveApiTest extends TestCase
 
         $subclass = $service->subclass(self::ITEM_CLASS_ID, self::ITEM_SUBCLASS_ID, $this->region);
 
-        $this->assertSame(self::ITEM_CLASS_ID, $subclass['class_id'] ?? null);
-        $this->assertSame(self::ITEM_SUBCLASS_ID, $subclass['subclass_id'] ?? null);
+        $this->assertSame(self::ITEM_SUBCLASS_ID, $subclass['id'] ?? null);
+        $this->assertIsArray($subclass['item_class'] ?? null);
+        $this->assertSame(self::ITEM_CLASS_ID, $subclass['item_class']['id'] ?? null);
     }
 
     /**
@@ -642,12 +644,14 @@ class LiveApiTest extends TestCase
     }
 
     /**
-     * Checks that a connected realm's auctions can be fetched.
+     * Checks that a connected realm's auctions can be fetched, with the memory their large response needs.
      *
      * @return void
      */
     public function testAuctions(): void
     {
+        ini_set('memory_limit', '-1');
+
         $realmId = $this->connectedRealmId($this->firstRealmSlug());
         $auctions = $this->factory->createAuctionService()->forConnectedRealm($realmId, $this->region);
 
