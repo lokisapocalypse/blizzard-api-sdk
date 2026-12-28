@@ -14,6 +14,28 @@ Branch from `development` and open pull requests against it. CI must pass before
 CI also runs the unit tests with the lowest dependency versions `composer.json` allows. If only that job fails, the
 code uses something a newer version added: raise that package's minimum in `composer.json`, or do without it.
 
+## Live API tests
+
+[The live tests workflow](.github/workflows/live-tests.yml) runs `composer test:live` every Thursday, to catch
+endpoints Blizzard has changed or removed. You can also start it from the
+[Actions tab](https://github.com/lokisapocalypse/blizzard-api-sdk/actions/workflows/live-tests.yml). When it fails on
+`development`, it opens an issue that lists the failed tests, or comments on that issue if it's still open.
+
+It needs these repository secrets, and fails if one is missing:
+
+| Secret | Value |
+|---|---|
+| `BLIZZARD_CLIENT_ID` | The client ID of an API client from the [Blizzard developer portal](https://community.developer.battle.net/access/clients) |
+| `BLIZZARD_CLIENT_SECRET` | That client's secret |
+| `BLIZZARD_TEST_REALM` | The slug of a US realm, e.g. `area-52` |
+| `BLIZZARD_TEST_CHARACTER` | The lowercased name of a character on that realm |
+
+Set each one with `gh secret set <name>`, which asks for the value. A few tests skip themselves if the character
+lacks what they check, such as a guild, so pick one that's active. The run's log lists what was skipped.
+
+GitHub turns off scheduled workflows after 60 days without activity in the repository. If that happens, turn it back
+on in the Actions tab.
+
 ## Naming service methods
 
 Every service in `src/WorldOfWarcraft/` names its methods the same way:
