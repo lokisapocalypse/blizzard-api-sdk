@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-28
+
 ### Added
 
 - Game data for professions and quests. If you extend `Profession` or `Quest` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
@@ -218,7 +220,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.6.0...development
+[2.6.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.2.0...2.3.0
