@@ -1,0 +1,224 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/data/wow/item/122270?namespace=static-1.15.9_68185-classic1x-us"
+        }
+    },
+    "id": 122270,
+    "name": {
+        "en_US": "WoW Token",
+        "es_MX": "Ficha de WoW",
+        "pt_BR": "Ficha de WoW",
+        "de_DE": "WoW-Marke",
+        "en_GB": "WoW Token",
+        "es_ES": "Ficha de WoW",
+        "fr_FR": "Jeton WoW",
+        "ru_RU": "Жетон WoW",
+        "ko_KR": "WoW 토큰",
+        "zh_TW": "魔獸代幣",
+        "zh_CN": "魔兽世界时光徽章"
+    },
+    "quality": {
+        "type": "COMMON",
+        "name": {
+            "en_US": "Common",
+            "es_MX": "Común",
+            "pt_BR": "Comum",
+            "de_DE": "Verbreitet",
+            "en_GB": "Common",
+            "es_ES": "Común",
+            "fr_FR": "Commun",
+            "it_IT": "Comune",
+            "ru_RU": "Обычное",
+            "ko_KR": "일반",
+            "zh_TW": "普通",
+            "zh_CN": "普通"
+        }
+    },
+    "level": 1,
+    "required_level": 1,
+    "media": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/media/item/122270?namespace=static-1.15.9_68185-classic1x-us"
+        },
+        "id": 122270
+    },
+    "item_class": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/item-class/18?namespace=static-1.15.9_68185-classic1x-us"
+        },
+        "name": {
+            "en_US": "WoW Token",
+            "es_MX": "Ficha de WoW",
+            "pt_BR": "Ficha de WoW",
+            "de_DE": "WoW-Marke",
+            "en_GB": "WoW Token",
+            "es_ES": "Ficha de WoW",
+            "fr_FR": "Jeton WoW",
+            "ru_RU": "Жетон WoW",
+            "ko_KR": "WoW 토큰",
+            "zh_TW": "魔獸代幣",
+            "zh_CN": "魔兽世界时光徽章"
+        },
+        "id": 18
+    },
+    "item_subclass": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/item-class/18/item-subclass/0?namespace=static-1.15.9_68185-classic1x-us"
+        },
+        "id": 0
+    },
+    "inventory_type": {
+        "type": "NON_EQUIP",
+        "name": {
+            "en_US": "Non-equippable",
+            "es_MX": "No equipable",
+            "pt_BR": "Não equipável",
+            "de_DE": "Nicht anlegbar",
+            "en_GB": "Non-equippable",
+            "es_ES": "No se puede equipar",
+            "fr_FR": "Objet hors équipement",
+            "it_IT": "Non equipaggiabile",
+            "ru_RU": "Неэкипируемое",
+            "ko_KR": "착용 불가",
+            "zh_TW": "無法裝備",
+            "zh_CN": "无法装备"
+        }
+    },
+    "purchase_price": 0,
+    "sell_price": 0,
+    "max_count": 0,
+    "is_equippable": false,
+    "is_stackable": false,
+    "description": {
+        "en_US": "Can be sold for gold on the auction house. The auction buyer can redeem it for 30 days of game time.",
+        "es_MX": "Puede venderse por oro en la casa de subastas. El comprador puede cambiarlo por 30 días de tiempo de juego.",
+        "pt_BR": "Pode ser trocada por ouro na casa de leilões. O comprador do leilão pode trocá-la por 30 dias de tempo de jogo.",
+        "de_DE": "Kann gegen Gold im Auktionshaus verkauft werden. Der Gewinner der Auktion kann die Marke für 30 Tage Spielzeit einlösen.",
+        "en_GB": "Can be sold for gold on the auction house. The auction buyer can redeem it for 30 days of game time.",
+        "es_ES": "Se puede vender en la casa de subastas a cambio de oro. El comprador podrá canjearla por 30 días de tiempo de juego.",
+        "fr_FR": "Peut être vendu contre des pièces d'or à l'hôtel des ventes. L'acheteur peut convertir ce Jeton en temps de jeu (30 jours).",
+        "ru_RU": "Может быть продан за золото в аукционном доме. Покупатель в обмен на жетон может получить 30 дней игрового времени.",
+        "ko_KR": "경매장에서 골드로 교환할 수 있습니다. 경매장에서 골드를 WoW 토큰으로 교환한 사람은 토큰을 사용하여 자신의 계정에 게임 시간 30일을 추가할 수 있습니다.\r\n<WoW 토큰을 구매한 후 7일 이내더라도 WoW 토큰을 사용한 경우에는 환불할 수 없습니다. 경매 등록 시 취소하거나 환불할 수 없습니다.>",
+        "zh_TW": "可在拍賣場出售以換取金幣。拍賣買家可以用來兌換30天遊戲時間。",
+        "zh_CN": "可以在拍卖行中售出，换取金币。拍卖行买家可以用它换取30天游戏时间。"
+    },
+    "preview_item": {
+        "item": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item/122270?namespace=static-1.15.9_68185-classic1x-us"
+            },
+            "id": 122270
+        },
+        "quality": {
+            "type": "COMMON",
+            "name": {
+                "en_US": "Common",
+                "es_MX": "Común",
+                "pt_BR": "Comum",
+                "de_DE": "Verbreitet",
+                "en_GB": "Common",
+                "es_ES": "Común",
+                "fr_FR": "Commun",
+                "it_IT": "Comune",
+                "ru_RU": "Обычное",
+                "ko_KR": "일반",
+                "zh_TW": "普通",
+                "zh_CN": "普通"
+            }
+        },
+        "name": {
+            "en_US": "WoW Token",
+            "es_MX": "Ficha de WoW",
+            "pt_BR": "Ficha de WoW",
+            "de_DE": "WoW-Marke",
+            "en_GB": "WoW Token",
+            "es_ES": "Ficha de WoW",
+            "fr_FR": "Jeton WoW",
+            "ru_RU": "Жетон WoW",
+            "ko_KR": "WoW 토큰",
+            "zh_TW": "魔獸代幣",
+            "zh_CN": "魔兽世界时光徽章"
+        },
+        "media": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/media/item/122270?namespace=static-1.15.9_68185-classic1x-us"
+            },
+            "id": 122270
+        },
+        "item_class": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item-class/18?namespace=static-1.15.9_68185-classic1x-us"
+            },
+            "name": {
+                "en_US": "WoW Token",
+                "es_MX": "Ficha de WoW",
+                "pt_BR": "Ficha de WoW",
+                "de_DE": "WoW-Marke",
+                "en_GB": "WoW Token",
+                "es_ES": "Ficha de WoW",
+                "fr_FR": "Jeton WoW",
+                "ru_RU": "Жетон WoW",
+                "ko_KR": "WoW 토큰",
+                "zh_TW": "魔獸代幣",
+                "zh_CN": "魔兽世界时光徽章"
+            },
+            "id": 18
+        },
+        "item_subclass": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item-class/18/item-subclass/0?namespace=static-1.15.9_68185-classic1x-us"
+            },
+            "id": 0
+        },
+        "inventory_type": {
+            "type": "NON_EQUIP",
+            "name": {
+                "en_US": "Non-equippable",
+                "es_MX": "No equipable",
+                "pt_BR": "Não equipável",
+                "de_DE": "Nicht anlegbar",
+                "en_GB": "Non-equippable",
+                "es_ES": "No se puede equipar",
+                "fr_FR": "Objet hors équipement",
+                "it_IT": "Non equipaggiabile",
+                "ru_RU": "Неэкипируемое",
+                "ko_KR": "착용 불가",
+                "zh_TW": "無法裝備",
+                "zh_CN": "无法装备"
+            }
+        },
+        "binding": {
+            "type": "ON_ACQUIRE",
+            "name": {
+                "en_US": "Binds when picked up",
+                "es_MX": "Se liga al recogerlo",
+                "pt_BR": "Vincula-se ao ser recolhido",
+                "de_DE": "Wird beim Aufheben gebunden",
+                "en_GB": "Binds when picked up",
+                "es_ES": "Se liga al recogerlo",
+                "fr_FR": "Lié quand ramassé",
+                "it_IT": "Vincola alla raccolta",
+                "ru_RU": "Становится персональным при поднятии",
+                "ko_KR": "획득 시 귀속",
+                "zh_TW": "拾取後綁定",
+                "zh_CN": "拾取后绑定"
+            }
+        },
+        "description": {
+            "en_US": "Can be sold for gold on the auction house. The auction buyer can redeem it for 30 days of game time.",
+            "es_MX": "Puede venderse por oro en la casa de subastas. El comprador puede cambiarlo por 30 días de tiempo de juego.",
+            "pt_BR": "Pode ser trocada por ouro na casa de leilões. O comprador do leilão pode trocá-la por 30 dias de tempo de jogo.",
+            "de_DE": "Kann gegen Gold im Auktionshaus verkauft werden. Der Gewinner der Auktion kann die Marke für 30 Tage Spielzeit einlösen.",
+            "en_GB": "Can be sold for gold on the auction house. The auction buyer can redeem it for 30 days of game time.",
+            "es_ES": "Se puede vender en la casa de subastas a cambio de oro. El comprador podrá canjearla por 30 días de tiempo de juego.",
+            "fr_FR": "Peut être vendu contre des pièces d'or à l'hôtel des ventes. L'acheteur peut convertir ce Jeton en temps de jeu (30 jours).",
+            "ru_RU": "Может быть продан за золото в аукционном доме. Покупатель в обмен на жетон может получить 30 дней игрового времени.",
+            "ko_KR": "경매장에서 골드로 교환할 수 있습니다. 경매장에서 골드를 WoW 토큰으로 교환한 사람은 토큰을 사용하여 자신의 계정에 게임 시간 30일을 추가할 수 있습니다.\r\n<WoW 토큰을 구매한 후 7일 이내더라도 WoW 토큰을 사용한 경우에는 환불할 수 없습니다. 경매 등록 시 취소하거나 환불할 수 없습니다.>",
+            "zh_TW": "可在拍賣場出售以換取金幣。拍賣買家可以用來兌換30天遊戲時間。",
+            "zh_CN": "可以在拍卖行中售出，换取金币。拍卖行买家可以用它换取30天游戏时间。"
+        },
+        "is_subclass_hidden": true
+    },
+    "purchase_quantity": 1
+}

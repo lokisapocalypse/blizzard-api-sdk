@@ -374,6 +374,7 @@ $profile->raw();                // the whole response, as forCharacter() returns
 | Method | Returns |
 |---|---|
 | `Character::forCharacterTyped()` | `CharacterProfile` |
+| `Item::getTyped()` | `ItemDetails` |
 | `Mount::forCharacterTyped()` | `MountCollection`, with a `CollectedMount` for each mount |
 | `Realm::getTyped()` | `RealmDetails` |
 
@@ -382,6 +383,8 @@ $profile->raw();                // the whole response, as forCharacter() returns
 - Without a [locale](#locales), names are in English. `raw()` has every translation.
 - If a field the object needs is missing or has another type, the method throws a `BlizzardException` that names the
   field. The method that returns an array still works then.
+- `Item::getTyped()` often throws that exception for `Locale::ItIt` on the Classic versions and WoW Forever, because
+  Blizzard has no Italian name for many of their items. Use another locale there, or `get()`.
 
 ### Services
 
@@ -647,6 +650,8 @@ $swords = $items->subclass(2, 7); // one-handed swords: a subclass ID is only un
 $sets = $items->setIndex();
 $set = $items->set($setId); // its items and bonuses
 ```
+
+An item is also available as a [typed object](#typed-responses).
 
 **Journal**: the dungeon journal's expansions, dungeons and raids. For the bosses, use the encounter service.
 

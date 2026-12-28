@@ -1,0 +1,211 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/data/wow/item/19019?namespace=static-12.1.7_71067-us"
+        }
+    },
+    "id": 19019,
+    "name": "Thunderfury, Blessed Blade of the Windseeker",
+    "quality": {
+        "type": "LEGENDARY",
+        "name": "Legendary"
+    },
+    "level": 29,
+    "required_level": 25,
+    "media": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/media/item/19019?namespace=static-12.1.7_71067-us"
+        },
+        "id": 19019
+    },
+    "item_class": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/item-class/2?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Weapon",
+        "id": 2
+    },
+    "item_subclass": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/item-class/2/item-subclass/7?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Sword",
+        "id": 7
+    },
+    "inventory_type": {
+        "type": "WEAPON",
+        "name": "One-Hand"
+    },
+    "purchase_price": 162276,
+    "sell_price": 32455,
+    "max_count": 1,
+    "is_equippable": true,
+    "is_stackable": false,
+    "preview_item": {
+        "item": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item/19019?namespace=static-12.1.7_71067-us"
+            },
+            "id": 19019
+        },
+        "context": 0,
+        "bonus_list": [
+            9264
+        ],
+        "quality": {
+            "type": "LEGENDARY",
+            "name": "Legendary"
+        },
+        "name": "Thunderfury, Blessed Blade of the Windseeker",
+        "media": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/media/item/19019?namespace=static-12.1.7_71067-us"
+            },
+            "id": 19019
+        },
+        "item_class": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item-class/2?namespace=static-12.1.7_71067-us"
+            },
+            "name": "Weapon",
+            "id": 2
+        },
+        "item_subclass": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item-class/2/item-subclass/7?namespace=static-12.1.7_71067-us"
+            },
+            "name": "Sword",
+            "id": 7
+        },
+        "inventory_type": {
+            "type": "WEAPON",
+            "name": "One-Hand"
+        },
+        "binding": {
+            "type": "ON_ACQUIRE",
+            "name": "Binds when picked up"
+        },
+        "unique_equipped": "Unique",
+        "weapon": {
+            "damage": {
+                "min_value": 9,
+                "max_value": 16,
+                "display_string": "9 - 16 Damage",
+                "damage_class": {
+                    "type": "PHYSICAL",
+                    "name": "Physical"
+                }
+            },
+            "attack_speed": {
+                "value": 2600,
+                "display_string": "Speed 2.60"
+            },
+            "dps": {
+                "value": 4.807692,
+                "display_string": "(4.8 damage per second)"
+            }
+        },
+        "stats": [
+            {
+                "type": {
+                    "type": "AGILITY",
+                    "name": "Agility"
+                },
+                "value": 2,
+                "is_negated": true,
+                "display": {
+                    "display_string": "+2 Agility",
+                    "color": {
+                        "r": 128,
+                        "g": 128,
+                        "b": 128,
+                        "a": 1.0
+                    }
+                }
+            },
+            {
+                "type": {
+                    "type": "STAMINA",
+                    "name": "Stamina"
+                },
+                "value": 3,
+                "display": {
+                    "display_string": "+3 Stamina",
+                    "color": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1.0
+                    }
+                }
+            },
+            {
+                "type": {
+                    "type": "FIRE_RESISTANCE",
+                    "name": "Fire Resistance"
+                },
+                "value": 3,
+                "display": {
+                    "display_string": "+3 Fire Resistance",
+                    "color": {
+                        "r": 0,
+                        "g": 255,
+                        "b": 0,
+                        "a": 1.0
+                    }
+                }
+            },
+            {
+                "type": {
+                    "type": "NATURE_RESISTANCE",
+                    "name": "Nature Resistance"
+                },
+                "value": 3,
+                "display": {
+                    "display_string": "+3 Nature Resistance",
+                    "color": {
+                        "r": 0,
+                        "g": 255,
+                        "b": 0,
+                        "a": 1.0
+                    }
+                }
+            }
+        ],
+        "spells": [
+            {
+                "spell": {
+                    "key": {
+                        "href": "https://us.api.blizzard.com/data/wow/spell/21992?namespace=static-12.1.7_71067-us"
+                    },
+                    "name": "Thunderfury",
+                    "id": 21992
+                },
+                "description": "Chance on hit: Blasts your enemy with lightning, dealing 34 Nature damage and then jumping to additional nearby enemies.  Each jump reduces that victim's Nature resistance by 2. Affects 5 targets. Your primary target is also consumed by a cyclone, slowing its attack speed by 20% for 12 sec."
+            }
+        ],
+        "requirements": {
+            "level": {
+                "value": 30,
+                "display_string": "Requires Level 30"
+            }
+        },
+        "level": {
+            "value": 40,
+            "display_string": "Item Level 40"
+        },
+        "durability": {
+            "value": 130,
+            "display_string": "Durability 130 / 130"
+        }
+    },
+    "purchase_quantity": 1,
+    "appearances": [
+        {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/item-appearance/5353?namespace=static-12.1.7_71067-us"
+            },
+            "id": 5353
+        }
+    ]
+}

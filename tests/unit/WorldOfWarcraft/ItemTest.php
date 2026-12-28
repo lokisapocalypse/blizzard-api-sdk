@@ -49,6 +49,44 @@ class ItemTest extends ServiceTestCase
     }
 
     /**
+     * Checks that a typed item makes the same request as get(), and keeps the whole response.
+     *
+     * @return void
+     */
+    public function testGetTyped(): void
+    {
+        $response = [
+            'id' => 159,
+            'name' => 'Refreshing Spring Water',
+            'quality' => ['type' => 'COMMON', 'name' => 'Common'],
+            'level' => 5,
+            'required_level' => 1,
+            'item_class' => ['id' => 0, 'name' => 'Consumable'],
+            'item_subclass' => ['id' => 0, 'name' => 'Consumable'],
+            'inventory_type' => ['type' => 'NON_EQUIP', 'name' => 'Non-equippable'],
+            'purchase_price' => 25,
+            'purchase_quantity' => 5,
+            'sell_price' => 1,
+            'max_count' => 0,
+            'is_equippable' => false,
+            'is_stackable' => true,
+        ];
+        $service = $this->serviceExpecting(
+            Item::class,
+            '/data/wow/item/159',
+            ['namespace' => 'static-eu', 'locale' => 'en_US'],
+            Region::Eu,
+            $response,
+            Locale::EnUs
+        );
+
+        $item = $service->getTyped(159, Region::Eu);
+
+        $this->assertSame(5, $item->purchaseQuantity);
+        $this->assertSame($response, $item->raw());
+    }
+
+    /**
      * Checks that an item's icon is fetched from the item media endpoint of the given region.
      *
      * @return void
