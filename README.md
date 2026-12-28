@@ -35,7 +35,8 @@ $factory = new ServiceFactory($clientId, $clientSecret);
 $realms = $factory->createRealmService()->index(Region::Eu);
 ```
 
-The services share one HTTP client and one token, so build the factory once and reuse it.
+The services share one HTTP client and one token, so build the factory once and reuse it. In Laravel, the package
+does that for you: see [Laravel](#laravel).
 
 ### Options
 
@@ -96,6 +97,55 @@ that logs request bodies (such as `{req_body}` or `MessageFormatter::DEBUG`) wou
   [Game versions](#game-versions).
 - **`$responseCache`** (optional): a `ResponseCache` that keeps game data, so the same item isn't requested twice.
   Without one, every call goes to the API. See [Caching game data](#caching-game-data).
+
+### Laravel
+
+In a Laravel app, there's no factory to build. Laravel finds the package's service provider by itself, so set your
+credentials in `.env`:
+
+```ini
+BLIZZARD_CLIENT_ID=your-client-id
+BLIZZARD_CLIENT_SECRET=your-client-secret
+```
+
+Then type-hint `ServiceFactory` wherever Laravel injects dependencies, such as a controller:
+
+```php
+use Fusani\Blizzard\ServiceFactory;
+use Illuminate\Http\JsonResponse;
+
+class RealmController
+{
+    public function index(ServiceFactory $factory): JsonResponse
+    {
+        return response()->json($factory->createRealmService()->index());
+    }
+}
+```
+
+Tokens are kept in Laravel's cache. Everything else is optional:
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `BLIZZARD_LOCALE` | every translation | The [locale's](#locales) code, such as `en_US` |
+| `BLIZZARD_GAME_VERSION` | `retail` | The [game version](#game-versions): `retail`, `classic`, `classic-anniversary`, `classic-era` or `forever` |
+| `BLIZZARD_TIMEOUT` | `10` | `$timeout`, in seconds |
+| `BLIZZARD_CONNECT_TIMEOUT` | `5` | `$connectTimeout`, in seconds |
+| `BLIZZARD_MAX_RETRIES` | `0` | `$maxRetries` |
+| `BLIZZARD_CACHE_STORE` | your default store | The store in `config/cache.php` to keep tokens and responses in |
+| `BLIZZARD_CACHE_RESPONSES` | `false` | Whether to [cache game data](#caching-game-data) |
+| `BLIZZARD_STATIC_TTL` | `86400` | How long to cache static data, in seconds |
+| `BLIZZARD_DYNAMIC_TTL` | `3600` | How long to cache dynamic data, in seconds |
+
+A missing credential or an option that isn't valid throws an `InvalidArgumentException` when the factory is first used.
+To change the settings in a config file instead, publish it to `config/blizzard.php`:
+
+```bash
+php artisan vendor:publish --tag=blizzard-config
+```
+
+For anything the config doesn't cover, such as your own `$httpClient`, bind `ServiceFactory` with `singleton()` in your
+`AppServiceProvider`. Your binding replaces the package's, but `singletonIf()` and `bindIf()` don't.
 
 ### Caching game data
 

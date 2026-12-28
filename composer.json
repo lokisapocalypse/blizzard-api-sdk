@@ -25,6 +25,7 @@
         "psr/simple-cache": "^3.0"
     },
     "require-dev": {
+        "laravel/framework": "^13.0",
         "laravel/pint": "^1.32",
         "phpstan/phpstan": "^2.3",
         "phpstan/phpstan-phpunit": "^2.1",
@@ -55,5 +56,12 @@
     },
     "config": {
         "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Fusani\\Blizzard\\Laravel\\BlizzardServiceProvider"
+            ]
+        }
     }
 }
