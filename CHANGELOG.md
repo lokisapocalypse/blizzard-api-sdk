@@ -4,6 +4,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the constructors of `ServiceFactory` and the services only accept a `Locale` or `null` for the locale. A string, deprecated in 2.5.0, now throws a `TypeError`. Replace `'en_US'` with `Locale::EnUs`, or convert a stored code with `Locale::fromString()`, which throws an `InvalidArgumentException` for a code the API doesn't support, such as `en-US`. Before, the API ignored a code like that and returned every translation. To keep getting every translation, pass `null`. The `BLIZZARD_LOCALE` setting in Laravel hasn't changed.
+- **Breaking:** the protected `$locale` property of `ServiceFactory` and the services is a `Locale` or `null` instead of a string. If you extend one of them and use the property, read the code from `$this->locale?->value`, and set it to a `Locale`. If your class declares the property again, change its type to `?Locale`, or PHP stops with a fatal error.
+
 ### Removed
 
 - **Breaking:** the constructor in the `Adapter` interface, so your own adapter can take whatever parameters it needs. An adapter written for 2.x still works, unless its constructor has the `#[\Override]` attribute, which you have to remove, or PHP stops with a fatal error. If your code builds an adapter from a class name, such as `new $class($url)`, the interface no longer guarantees that the class takes a URL. `GuzzleAdapter`'s constructor hasn't changed.

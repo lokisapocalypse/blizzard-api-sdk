@@ -30,8 +30,8 @@ abstract class WorldOfWarcraft
     /** @var TokenProvider gets and reuses access tokens */
     protected TokenProvider $tokens;
 
-    /** @var string|null locale names come back in, e.g. `en_US`, or null for every locale */
-    protected ?string $locale;
+    /** @var Locale|null locale names come back in, or null for every locale */
+    protected ?Locale $locale;
 
     /** @var GameVersion version of the game the data is for */
     protected GameVersion $gameVersion;
@@ -44,21 +44,20 @@ abstract class WorldOfWarcraft
      *
      * @param Adapter\Adapter $apiAdapter connection to the api
      * @param TokenProvider $tokens gets and reuses access tokens
-     * @param Locale|string|null $locale locale names come back in, or null for an object of every locale. A string, e.g.
-     *     `en_US`, is deprecated since 2.5.0 and won't be accepted in 3.0: pass a Locale instead
+     * @param Locale|null $locale locale names come back in, or null for an object of every locale
      * @param GameVersion $gameVersion version of the game the data is for
      * @param ResponseCache|null $responseCache keeps game data responses, or null to request them every time
      */
     public function __construct(
         Adapter\Adapter $apiAdapter,
         TokenProvider $tokens,
-        Locale|string|null $locale = null,
+        ?Locale $locale = null,
         GameVersion $gameVersion = GameVersion::Retail,
         ?ResponseCache $responseCache = null
     ) {
         $this->apiAdapter = $apiAdapter;
         $this->tokens = $tokens;
-        $this->locale = $locale instanceof Locale ? $locale->value : $locale;
+        $this->locale = $locale;
         $this->gameVersion = $gameVersion;
         $this->responseCache = $responseCache;
     }
@@ -72,7 +71,7 @@ abstract class WorldOfWarcraft
     public function inLocale(?Locale $locale): static
     {
         $service = clone $this;
-        $service->locale = $locale?->value;
+        $service->locale = $locale;
 
         return $service;
     }
@@ -305,7 +304,7 @@ abstract class WorldOfWarcraft
     protected function withLocale(array $params): array
     {
         if ($this->locale !== null) {
-            $params['locale'] = $this->locale;
+            $params['locale'] = $this->locale->value;
         }
 
         return $params;

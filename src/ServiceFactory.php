@@ -20,8 +20,8 @@ class ServiceFactory
     /** @var OAuth\TokenProvider gets and reuses access tokens */
     protected OAuth\TokenProvider $tokens;
 
-    /** @var string|null locale names come back in, e.g. `en_US`, or null for every locale */
-    protected ?string $locale;
+    /** @var Locale|null locale names come back in, or null for every locale */
+    protected ?Locale $locale;
 
     /** @var GameVersion version of the game the services get data for */
     protected GameVersion $gameVersion;
@@ -35,8 +35,7 @@ class ServiceFactory
      * @param string $clientId client id from blizzard
      * @param string $clientSecret secret id from blizzard
      * @param CacheInterface|null $cache somewhere to share tokens between requests, or null to keep them in memory only
-     * @param Locale|string|null $locale locale names come back in, or null for an object of every locale. A string, e.g.
-     *     `en_US`, is deprecated since 2.5.0 and won't be accepted in 3.0: pass a Locale instead
+     * @param Locale|null $locale locale names come back in, or null for an object of every locale
      * @param float $timeout seconds an api or OAuth request may take in total before it fails, ignored with $httpClient
      * @param float $connectTimeout seconds to wait for a connection to the api or OAuth server, ignored with $httpClient
      * @param ClientInterface|null $httpClient Guzzle client to send api and OAuth requests with, e.g. one with logging
@@ -53,7 +52,7 @@ class ServiceFactory
         #[SensitiveParameter]
         string $clientSecret,
         ?CacheInterface $cache = null,
-        Locale|string|null $locale = null,
+        ?Locale $locale = null,
         float $timeout = Adapter\GuzzleAdapter::DEFAULT_TIMEOUT,
         float $connectTimeout = Adapter\GuzzleAdapter::DEFAULT_CONNECT_TIMEOUT,
         ?ClientInterface $httpClient = null,
@@ -71,7 +70,7 @@ class ServiceFactory
             $cache,
             static fn (string $url): Adapter\Adapter => new Adapter\GuzzleAdapter($url, $client, $retryPolicy)
         );
-        $this->locale = $locale instanceof Locale ? $locale->value : $locale;
+        $this->locale = $locale;
         $this->gameVersion = $gameVersion;
         $this->responseCache = $responseCache;
     }
