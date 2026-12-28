@@ -4,6 +4,10 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the constructor in the `Adapter` interface, so your own adapter can take whatever parameters it needs. An adapter written for 2.x still works, unless its constructor has the `#[\Override]` attribute, which you have to remove, or PHP stops with a fatal error. If your code builds an adapter from a class name, such as `new $class($url)`, the interface no longer guarantees that the class takes a URL. `GuzzleAdapter`'s constructor hasn't changed.
+
 ## [2.8.0] - 2026-12-28
 
 ### Added
