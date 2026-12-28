@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-28
+
 ### Changed
 
 - **Breaking:** the constructors of `ServiceFactory` and the services only accept a `Locale` or `null` for the locale. A string, deprecated in 2.5.0, now throws a `TypeError`. Replace `'en_US'` with `Locale::EnUs`, or convert a stored code with `Locale::fromString()`, which throws an `InvalidArgumentException` for a code the API doesn't support, such as `en-US`. Before, the API ignored a code like that and returned every translation. To keep getting every translation, pass `null`. The `BLIZZARD_LOCALE` setting in Laravel hasn't changed.
@@ -265,7 +267,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.8.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/3.0.0...development
+[3.0.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.8.0...3.0.0
 [2.8.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...2.6.0
