@@ -669,27 +669,50 @@ class LiveApiTest extends TestCase
     }
 
     /**
-     * Checks that a Classic connected realm's auction houses are listed, and that one can be fetched.
+     * Checks that a Classic connected realm's auctions can be fetched the same way as retail's.
+     *
+     * @return void
+     */
+    public function testClassicAuctions(): void
+    {
+        $factory = $this->factoryFor(GameVersion::Classic);
+
+        $auctions = $factory->createAuctionService()
+            ->forConnectedRealm($this->firstConnectedRealmId($factory), $this->region);
+
+        $this->assertArrayHasKey('auctions', $auctions);
+    }
+
+    /**
+     * Lists the versions whose connected realms have several auction houses.
+     *
+     * @return array<string, array{GameVersion}>
+     */
+    public static function auctionHouseProvider(): array
+    {
+        return [
+            'classic anniversary' => [GameVersion::ClassicAnniversary],
+            'classic era' => [GameVersion::ClassicEra],
+        ];
+    }
+
+    /**
+     * Checks that a connected realm's auction houses are listed.
+     *
+     * Getting one isn't checked: in December 2026 the api answered with 404 for every house it listed.
      *
      * @param GameVersion $version the version to call
      * @return void
      */
-    #[DataProvider('classicProvider')]
-    public function testClassicAuctionHouses(GameVersion $version): void
+    #[DataProvider('auctionHouseProvider')]
+    public function testAuctionHouses(GameVersion $version): void
     {
         $factory = $this->factoryFor($version);
-        $service = $factory->createAuctionService();
 
-        $index = json_encode(
-            $factory->createConnectedRealmService()->index($this->region),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
-        );
-        $this->assertSame(1, preg_match('~/connected-realm/(\d+)~', $index, $matches));
+        $index = $factory->createAuctionService()
+            ->houseIndex($this->firstConnectedRealmId($factory), $this->region);
 
-        $realmId = (int) $matches[1];
-        $id = $this->firstId($service->houseIndex($realmId, $this->region), 'auctions');
-
-        $this->assertSame($id, $service->house($realmId, $id, $this->region)['id'] ?? null);
+        $this->firstId($index, 'auctions');
     }
 
     /**
@@ -1019,6 +1042,23 @@ class LiveApiTest extends TestCase
         $this->assertIsString($slug);
 
         return $slug;
+    }
+
+    /**
+     * Get the ID of the first connected realm in a version's index, which has only links.
+     *
+     * @param ServiceFactory $factory a factory for the version
+     * @return int
+     */
+    protected function firstConnectedRealmId(ServiceFactory $factory): int
+    {
+        $index = json_encode(
+            $factory->createConnectedRealmService()->index($this->region),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
+        );
+        $this->assertSame(1, preg_match('~/connected-realm/(\d+)~', $index, $matches));
+
+        return (int) $matches[1];
     }
 
     /**

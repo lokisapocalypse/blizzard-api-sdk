@@ -144,8 +144,8 @@ $realms = $classic->createRealmService()->index();
 | `Forever` | None: World of Warcraft: Forever has no realms | `static-forever-us` |
 
 Blizzard doesn't have every endpoint for every version. One that's missing answers with a 404, which throws a
-`NotFoundException`, the same as a character that doesn't exist. This is what answered when we checked in October and
-November 2026 (a `?` hasn't been checked, and "Reported" comes from
+`NotFoundException`, the same as a character that doesn't exist. This is what answered when we checked between
+October and December 2026 (a `?` hasn't been checked, and "Reported" comes from
 [a post on Blizzard's forum](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334),
 not our own check):
 
@@ -153,8 +153,10 @@ not our own check):
 |---|---|---|---|---|
 | Account | ? | ? | ? | ? |
 | Achievements, heirlooms, mounts, pets and toys (game data) | ? | ? | ? | ? |
-| Auction houses (`houseIndex()` and `house()`) | ? | ? | ? | ? |
-| Auctions by connected realm, commodities and the WoW Token | ? | ? | ? | ? |
+| Auctions: `commodities()` | Yes, but empty | No | No | No |
+| Auctions: `forConnectedRealm()` | Yes | No | No | ? |
+| Auctions: `house()` | ? | No | No | ? |
+| Auctions: `houseIndex()` | No | Yes | Yes | ? |
 | Character achievements, encounters, specializations and statistics | ? | ? | ? | Reported |
 | Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
 | Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
@@ -178,9 +180,10 @@ not our own check):
 | PvP seasons, leaderboards and tiers | ? | ? | ? | ? |
 | Realm index | ? | Yes | Yes | No |
 | Single realms and connected realms | ? | ? | ? | ? |
-| Regions | ? | ? | ? | ? |
+| Regions | Yes | Yes | Yes | Yes |
 | Searches | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
+| WoW Token | Yes | No | No | No |
 
 Classic lists its PvP leaderboards and rewards by PvP region, at addresses of their own that the SDK doesn't cover yet.
 Expect `Pvp::leaderboardIndex()`, `leaderboard()` and `rewards()` to answer with a 404 there.
@@ -328,12 +331,14 @@ The connected realm service explains how to find its ID. These responses are lar
 time out, use a factory with a longer `$timeout`, and if they run out of memory, raise PHP's `memory_limit`. A
 `ResponseCache` stores them too, and keeps them for `$dynamicTtl`, so for auctions consider a factory without one.
 
-Classic's connected realms have several auction houses, so get those one at a time instead:
+That works for `GameVersion::Classic` too. The Anniversary and Classic Era realms have separate Alliance, Horde and
+Blackwater auction houses instead. Blizzard lists them, but when we checked in December 2026, asking for the auctions in
+one always answered with a 404, which throws a `NotFoundException`:
 
 ```php
-$auctions = $classic->createAuctionService(); // a factory for one of the Classic versions
+$auctions = $anniversary->createAuctionService(); // from a factory for ClassicAnniversary or ClassicEra
 $houses = $auctions->houseIndex($connectedRealmId);
-$forSale = $auctions->house($connectedRealmId, $auctionHouseId);
+$forSale = $auctions->house($connectedRealmId, $auctionHouseId); // a 404 in December 2026
 ```
 
 **Characters**: a character's profile summary (level, class, guild, item level), and whether they're still valid.

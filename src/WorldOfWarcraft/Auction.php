@@ -17,7 +17,9 @@ use Fusani\Blizzard\Region;
 class Auction extends WorldOfWarcraft
 {
     /**
-     * Get every auction on a connected realm, except commodities. For Classic's, use house() instead.
+     * Get every auction on a connected realm, except commodities.
+     *
+     * This works for retail and Classic. The api answers with 404 for the Anniversary realms and Classic Era.
      *
      * @param int $connectedRealmId the connected realm's id, from the connected realm service
      * @param Region $region the region to get the data from
@@ -56,7 +58,9 @@ class Auction extends WorldOfWarcraft
     }
 
     /**
-     * List a Classic connected realm's auction houses. Retail has only one, which forConnectedRealm() gets.
+     * List the auction houses of an Anniversary or Classic Era connected realm: Alliance, Horde and Blackwater.
+     *
+     * Classic answers with 404: use forConnectedRealm() for that and for retail.
      *
      * @param int $connectedRealmId the connected realm's id, from the connected realm service
      * @param Region $region the region to get the data from
@@ -75,7 +79,9 @@ class Auction extends WorldOfWarcraft
     }
 
     /**
-     * Get every auction in one of a Classic connected realm's auction houses.
+     * Get every auction in one of an Anniversary or Classic Era connected realm's auction houses.
+     *
+     * In December 2026 the api answered with 404 for every house we tried, although houseIndex() links to them.
      *
      * @param int $connectedRealmId the connected realm's id, from the connected realm service
      * @param int $id the auction house's id, from houseIndex()
