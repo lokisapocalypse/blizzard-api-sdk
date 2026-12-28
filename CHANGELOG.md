@@ -18,6 +18,22 @@ All notable changes to this package are listed here. The format follows [Keep a 
   - `Soulbind::index()` and `get()`: soulbinds.
   - `createAzeriteEssenceService()`: azerite essences with `index()`, `get()`, `media()` and `search()`.
   - `createModifiedCraftingService()`: links to the lists with `index()`, categories with `categoryIndex()` and `category()`, and reagent slot types with `reagentSlotTypeIndex()` and `reagentSlotType()`.
+- Game data for housing, and characters' houses. If you extend `Account`, `Decor` or `ServiceFactory` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
+  - `Decor::index()`, `get()`, `search()` and `searchAll()`: the housing decor.
+  - `createFixtureService()`, `createFixtureHookService()` and `createRoomService()`, each with `index()`, `get()`, `search()` and `searchAll()`: the parts a house is built from.
+  - `createNeighborhoodService()`: neighborhood maps with `mapIndex()` and `map()`, and one neighborhood with `get()`.
+  - `createHouseService()`: one of a character's houses with `forCharacter()`.
+  - `Account::collections()` and `decor()`: links to a player's collections, and the decor they've collected.
+- The rest of the game data in Blizzard's documentation. If you extend `Pvp` or `ServiceFactory` and your class already has a method with one of the new names, its signature must match, or PHP stops with a fatal error.
+  - `createItemAppearanceService()`: item appearances with `get()`, `search()` and `searchAll()`, sets with `setIndex()` and `set()`, and slots with `slotIndex()` and `slot()`.
+  - `createTechTalentService()`: tech talents with `index()`, `get()` and `media()`, and their trees with `treeIndex()` and `tree()`.
+  - `createMediaService()`: images of any kind of game data with `search()`.
+  - `createHallOfFameService()`: the first guilds to finish a raid on Mythic difficulty with `get()`.
+  - `Pvp::regionIndex()`, `regionSeasonIndex()`, `regionSeason()`, `regionLeaderboardIndex()`, `regionLeaderboard()` and `regionRewards()`: PvP seasons by PvP region, which Classic Era uses.
+
+### Fixed
+
+- The README said that `Pvp::leaderboardIndex()`, `leaderboard()` and `rewards()` don't work for Classic. They do for `GameVersion::Classic` and `ClassicAnniversary`, but not for `ClassicEra`.
 
 ## [2.5.0] - 2026-12-28
 

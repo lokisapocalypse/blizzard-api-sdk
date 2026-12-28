@@ -162,6 +162,7 @@ not our own check):
 | Character appearance, collection index, professions, PvP summary, quests and titles | ? | ? | ? | Reported |
 | Character decor, heirlooms, toys and transmogs | ? | ? | ? | ? |
 | Character equipment | ? | Yes | ? | Reported |
+| Character houses | ? | ? | ? | ? |
 | Character hunter pets | ? | ? | ? | Reported missing |
 | Character media | ? | Yes | ? | Yes |
 | Character mounts and pets | ? | No | ? | Yes |
@@ -174,25 +175,32 @@ not our own check):
 | Factions and reputation tiers | ? | No | ? | Yes |
 | Guild crests | ? | ? | ? | ? |
 | Guilds | ? | ? | ? | Reported |
+| Housing: decor (game data), fixtures, fixture hooks, rooms and neighborhoods | No | No | No | No |
 | Item classes and sets | ? | ? | ? | ? |
+| Item appearances | No | No | No | Yes |
 | Items | ? | Yes | ? | Yes |
+| Media search | Yes | Yes | Yes | Yes |
 | Modified crafting | No | No | No | Yes, but empty |
 | Mythic+ (character) | ? | ? | ? | Yes, but with no keystone data |
 | Mythic+ (game data) | ? | ? | ? | ? |
 | Playable classes and races, and power types | ? | ? | ? | ? |
 | Professions (game data) | No | No | No | Yes |
-| PvP seasons, leaderboards and tiers | ? | ? | ? | ? |
+| PvP seasons, leaderboards and rewards | Yes | Yes | No | No |
+| PvP seasons and leaderboards by PvP region | No | No | Yes | No |
+| PvP tiers | No | No | No | Yes, but empty |
 | Quests (game data) | No | No | No | Yes |
+| Raid hall of fame | No | No | No | No |
 | Realm index | ? | Yes | Yes | No |
 | Single realms and connected realms | ? | ? | ? | ? |
 | Regions | Yes | Yes | Yes | Yes |
 | Searches: azerite essences and encounters | Yes, but empty | Yes, but empty | Yes, but empty | Yes, but empty |
 | Searches: everything else | ? | ? | ? | ? |
 | Specializations, talents and titles (game data) | ? | ? | ? | ? |
+| Tech talents | No | No | No | Yes, but empty |
 | WoW Token | Yes | No | No | No |
 
-Classic lists its PvP leaderboards and rewards by PvP region, at addresses of their own that the SDK doesn't cover yet.
-Expect `Pvp::leaderboardIndex()`, `leaderboard()` and `rewards()` to answer with a 404 there.
+Classic Era lists its PvP seasons by PvP region, so use `Pvp::regionSeasonIndex()` and the other methods that start with
+`region` there. See PvP under [Services](#services).
 
 The Anniversary realms' faction IDs are the same as retail's, so you can get their details from a retail factory. Their
 realm index also lists internal realms, whose names start with `PROGWOW`.
@@ -252,8 +260,9 @@ default to `Region::Us`. To convert a stored string, use `Region::from(strtolowe
 
 ### Searching
 
-Items, creatures, spells, mounts, encounters, azerite essences, realms and connected realms can be searched. `search()`
-gets one page of results, 100 unless you ask for another size (up to 1,000):
+Items, item appearances, creatures, spells, mounts, encounters, azerite essences, realms, connected realms, media, and
+housing decor, fixtures, fixture hooks and rooms can be searched. `search()` gets one page of results, 100 unless you ask
+for another size (up to 1,000):
 
 ```php
 $items = $factory->createItemService();
@@ -378,7 +387,6 @@ $media = $factory->createCharacterMediaService()->forCharacter('thrall', 'area-5
 
 ```php
 $index = $factory->createCollectionService()->forCharacter('thrall', 'area-52');
-$decor = $factory->createDecorService()->forCharacter('thrall', 'area-52'); // for housing
 $transmogs = $factory->createTransmogService()->forCharacter('thrall', 'area-52');
 ```
 
@@ -487,6 +495,14 @@ $activity = $guilds->activity('Example Guild', 'area-52');
 $roster = $guilds->roster('Example Guild', 'area-52');
 ```
 
+**Hall of fame**: the first guilds in each faction to finish a raid on Mythic difficulty.
+
+```php
+$hallOfFame = $factory->createHallOfFameService()->get('castle-nathria', 'horde');
+```
+
+Not every raid has one. One that doesn't answers with a 404, which throws a `NotFoundException`.
+
 **Heirlooms**: every heirloom, and the ones a character has.
 
 ```php
@@ -496,11 +512,47 @@ $heirloom = $heirlooms->get($heirloomId);
 $collected = $heirlooms->forCharacter('thrall', 'area-52');
 ```
 
+**Housing**: decor, the parts a house is built from, neighborhoods, and a character's houses and decor.
+
+```php
+$decor = $factory->createDecorService();
+$all = $decor->index();
+$fireplace = $decor->get($decorId); // and its item
+$collected = $decor->forCharacter('thrall', 'area-52');
+
+$fixtures = $factory->createFixtureService()->index(); // the parts of the outside, such as doors and windows
+$hooks = $factory->createFixtureHookService()->index(); // the places on a fixture where another one can go
+$rooms = $factory->createRoomService()->index();
+
+$neighborhoods = $factory->createNeighborhoodService();
+$maps = $neighborhoods->mapIndex();
+$map = $neighborhoods->map($mapId);
+$neighborhood = $neighborhoods->get($mapId, $neighborhoodId);
+
+$house = $factory->createHouseService()->forCharacter('thrall', 'area-52', 1); // their first house
+```
+
+The fixture, fixture hook and room services have `get()` too, and all four kinds of housing data can be
+[searched](#searching). Searching fixture hooks only gives their IDs. There's no list of neighborhoods, only of their maps.
+
 **Hunter pets**: the pets a hunter has tamed.
 
 ```php
 $hunterPets = $factory->createHunterPetService()->forCharacter('thrall', 'area-52');
 ```
+
+**Item appearances**: how items look, for transmogrification, by set and by slot.
+
+```php
+$appearances = $factory->createItemAppearanceService();
+$appearance = $appearances->get($appearanceId); // and the items that have it
+$sets = $appearances->setIndex();
+$set = $appearances->set($setId);
+$slots = $appearances->slotIndex(); // only links, with the slot's type in each one
+$head = $appearances->slot('HEAD'); // every appearance for that slot
+```
+
+There's no list of every appearance, but you can [search](#searching) them.
 
 **Items**: items and their icons, and every item class and set. There's no list of items, but you can
 [search](#searching) them.
@@ -526,6 +578,15 @@ $instances = $journal->instanceIndex(); // every dungeon and raid
 $instance = $journal->instance($instanceId); // its encounters and difficulty modes
 $media = $journal->instanceMedia($instanceId); // the image
 ```
+
+**Media**: a search of the images for every kind of game data, by tag. A tag is the kind of data, such as `item` or `spell`.
+
+```php
+$page = $factory->createMediaService()->search(['tags' => 'item']);
+```
+
+It only has `search()`, since different kinds of media share the same IDs, which `searchAll()` goes by. To get the images
+of one thing, use `media()` on its own service instead.
 
 **Modified crafting**: the optional reagents that change what a recipe makes, and the slots they go in.
 
@@ -648,6 +709,20 @@ $arena = $pvp->bracketForCharacter('thrall', 'area-52', '3v3');
 A bracket is `2v2`, `3v3`, `rbg`, or one for a specialization, such as `shuffle-mage-frost`. The summary links to the ones
 the character has played.
 
+Classic Era has its seasons under PvP regions, which aren't the same as a `Region`:
+
+```php
+$pvp = $era->createPvpService(); // from a factory for ClassicEra
+$seasons = $pvp->regionSeasonIndex($pvpRegionId); // the current one is in current_season
+$season = $pvp->regionSeason($pvpRegionId, $seasonId);
+$leaderboards = $pvp->regionLeaderboardIndex($pvpRegionId, $seasonId);
+$leaderboard = $pvp->regionLeaderboard($pvpRegionId, $seasonId, '3v3');
+```
+
+Blizzard also documents a list of PvP regions, `regionIndex()`, and a season's rewards, `regionRewards()`. When we checked
+in the US in December 2026, both answered with a 404, the PvP regions that worked were 1 and 2, and the leaderboard we
+tried (3v3) had no players.
+
 **Quests**: quests, by category, area or type, and the ones a character has in progress or has completed.
 
 ```php
@@ -731,6 +806,17 @@ $frostMage = $talents->treeForSpecialization($treeId, 64);
 The class and specialization trees in `treeIndex()` have no `id`. The IDs are in each one's link (`key.href`), such as
 `.../talent-tree/{treeId}/playable-specialization/{specializationId}`.
 
+**Tech talents**: talents outside the usual trees, such as those of class halls and covenants, with their icons.
+
+```php
+$techTalents = $factory->createTechTalentService();
+$all = $techTalents->index();
+$talent = $techTalents->get($talentId); // and its place in its tree
+$media = $techTalents->media($talentId); // the icon
+$trees = $techTalents->treeIndex(); // only IDs, no names
+$tree = $techTalents->tree($treeId); // and its talents
+```
+
 **Titles**: every title and how it's earned, and the ones a character has.
 
 ```php
@@ -764,6 +850,8 @@ credentials.
 $account = $factory->createAccountService();
 $profile = $account->characters($token);
 $character = $account->protectedCharacter($token, $realmId, $characterId); // the IDs are in characters()
+$collections = $account->collections($token); // links to the ones below
+$decor = $account->decor($token);
 $heirlooms = $account->heirlooms($token);
 $mounts = $account->mounts($token);
 $pets = $account->pets($token);

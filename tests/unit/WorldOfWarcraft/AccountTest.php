@@ -38,6 +38,14 @@ class AccountTest extends TestCase
                 static fn (Account $a, AccessToken $t, Region ...$r): array => $a->protectedCharacter($t, 6, 12, ...$r),
                 '/profile/user/wow/protected-character/6-12',
             ],
+            'collections' => [
+                static fn (Account $a, AccessToken $t, Region ...$r): array => $a->collections($t, ...$r),
+                '/profile/user/wow/collections',
+            ],
+            'decor' => [
+                static fn (Account $a, AccessToken $t, Region ...$r): array => $a->decor($t, ...$r),
+                '/profile/user/wow/collections/decor',
+            ],
             'heirlooms' => [
                 static fn (Account $a, AccessToken $t, Region ...$r): array => $a->heirlooms($t, ...$r),
                 '/profile/user/wow/collections/heirlooms',

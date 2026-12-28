@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Fusani\Blizzard\WorldOfWarcraft;
+
+use Fusani\Blizzard\Exception\AuthenticationException;
+use Fusani\Blizzard\Exception\BlizzardException;
+use Fusani\Blizzard\Exception\NotFoundException;
+use Fusani\Blizzard\Region;
+use Generator;
+use InvalidArgumentException;
+
+/**
+ * Item appearance endpoints: how items look, for transmogrification.
+ */
+class ItemAppearance extends WorldOfWarcraft
+{
+    /**
+     * Get one item appearance, with its slot and the items that have it.
+     *
+     * @param int $id the appearance's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the appearance
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function get(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/item-appearance/$id", $params);
+    }
+
+    /**
+     * Search the item appearances, one page at a time. The api returns at most 1,000 results over all the pages.
+     *
+     * @param array<string, string|int|bool> $criteria the values to look for, by field, e.g. `['slot.type' => 'HEAD']`
+     * @param string|null $orderBy the fields to sort by, e.g. `id:desc`, or null for the api's own order
+     * @param int $page the page to get, from 1
+     * @param int $pageSize how many item appearances to put on a page, from 1 to 1,000
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the page, with the item appearances in `results` and the number of pages in `pageCount`
+     * @throws InvalidArgumentException if the criteria include a parameter the search sets itself, such as `_page`
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function search(
+        array $criteria = [],
+        ?string $orderBy = null,
+        int $page = 1,
+        int $pageSize = 100,
+        Region $region = Region::Us
+    ): array {
+        $namespace = $region->staticNamespace($this->gameVersion);
+
+        return $this->fetchSearchPage($region, 'item-appearance', $namespace, $criteria, $orderBy, $page, $pageSize);
+    }
+
+    /**
+     * Search the item appearances and get every result, in order of ID, even if there are more than 1,000.
+     *
+     * Requests are made as the results are read, so that's when a failed one throws its BlizzardException.
+     *
+     * @param array<string, string|int|bool> $criteria the values to look for, by field, except `id`
+     * @param int $pageSize how many item appearances to request at a time, from 1 to 1,000: more means fewer but slower requests
+     * @param Region $region the region to get the data from
+     * @return Generator<int, array<mixed>> the item appearances, each with its fields in `data`
+     * @throws InvalidArgumentException if the criteria include `id` or a parameter the search sets itself
+     */
+    public function searchAll(array $criteria = [], int $pageSize = 100, Region $region = Region::Us): Generator
+    {
+        $namespace = $region->staticNamespace($this->gameVersion);
+
+        return $this->fetchSearchResults($region, 'item-appearance', $namespace, $criteria, $pageSize);
+    }
+
+    /**
+     * List every set of item appearances.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the sets
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function setIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/item-appearance/set/index', $params);
+    }
+
+    /**
+     * Get one set of item appearances.
+     *
+     * @param int $id the set's id
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the set, with its appearances in `appearances`
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function set(int $id, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, "/data/wow/item-appearance/set/$id", $params);
+    }
+
+    /**
+     * List the slots an item appearance can go in. They have no names, only links with the type in them.
+     *
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the slots
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function slotIndex(Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        return $this->fetch($region, '/data/wow/item-appearance/slot/index', $params);
+    }
+
+    /**
+     * List every item appearance for one slot.
+     *
+     * @param string $type the slot's type, in any case, e.g. `HEAD` or `PROFESSION_TOOL`
+     * @param Region $region the region to get the data from
+     * @return array<mixed> the slot, with its appearances in `appearances`
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function slot(string $type, Region $region = Region::Us): array
+    {
+        $params = [
+            'namespace' => $region->staticNamespace($this->gameVersion),
+        ];
+
+        $path = '/data/wow/item-appearance/slot/' . strtoupper($this->pathSegment($type));
+
+        return $this->fetch($region, $path, $params);
+    }
+}
