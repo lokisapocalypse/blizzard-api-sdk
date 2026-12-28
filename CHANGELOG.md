@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-28
+
 ### Added
 
 - A Laravel service provider, which Laravel finds by itself. Set `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in `.env`, and type-hint `ServiceFactory` to get one that keeps its tokens in Laravel's cache. The locale, game version, timeouts, retries and response caching can be set in `.env` too, or in a config file you can publish. If your app already binds `ServiceFactory` with `bind()`, `singleton()` or `instance()` in one of its own service providers, that binding is still used. If it uses `bindIf()` or `singletonIf()`, or has Laravel build the factory from `when(ServiceFactory::class)` or from parameters passed to `make()`, the package's factory is used instead, so switch to `singleton()` or to the `BLIZZARD_*` settings. If your app already has a `config/blizzard.php`, the package's options are added to it, and yours are kept.
@@ -228,7 +230,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.6.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.7.0...development
+[2.7.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.3.0...2.4.0
