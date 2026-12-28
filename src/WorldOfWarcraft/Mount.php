@@ -8,6 +8,7 @@ use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
+use Fusani\Blizzard\WorldOfWarcraft\Response\MountCollection;
 use Generator;
 use InvalidArgumentException;
 
@@ -71,6 +72,27 @@ class Mount extends WorldOfWarcraft
         ];
 
         return $this->fetch($region, $this->characterPath($realm, $character, '/collections/mounts'), $params);
+    }
+
+    /**
+     * Get a character's mounts as an object with typed properties.
+     *
+     * Without a locale, names are in English. raw() on the result has every translation.
+     *
+     * @param string $character the character's name, in any case, or `{name}-{surname}` for WoW Forever
+     * @param string $realm the realm's slug, ignored for WoW Forever, which has no realms
+     * @param Region $region the region the realm is in
+     * @return MountCollection
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason, or a field isn't as expected
+     */
+    public function forCharacterTyped(
+        string $character,
+        string $realm,
+        Region $region = Region::Us
+    ): MountCollection {
+        return new MountCollection($this->forCharacter($character, $realm, $region));
     }
 
     /**

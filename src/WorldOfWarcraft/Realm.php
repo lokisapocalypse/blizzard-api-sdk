@@ -8,6 +8,7 @@ use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
+use Fusani\Blizzard\WorldOfWarcraft\Response\RealmDetails;
 use Generator;
 use InvalidArgumentException;
 
@@ -51,6 +52,23 @@ class Realm extends WorldOfWarcraft
         ];
 
         return $this->fetch($region, '/data/wow/realm/' . $this->pathSegment($realm), $params);
+    }
+
+    /**
+     * Get one realm as an object with typed properties, including the ID of its connected realm.
+     *
+     * Without a locale, names are in English. raw() on the result has every translation.
+     *
+     * @param string $realm the realm's slug, in any case, e.g. `area-52`
+     * @param Region $region the region to get the data from
+     * @return RealmDetails
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason, or a field isn't as expected
+     */
+    public function getTyped(string $realm, Region $region = Region::Us): RealmDetails
+    {
+        return new RealmDetails($this->get($realm, $region));
     }
 
     /**

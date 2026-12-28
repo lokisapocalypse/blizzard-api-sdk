@@ -228,4 +228,38 @@ class RealmTest extends ServiceTestCase
 
         $realm->get('..');
     }
+
+    /**
+     * Checks that a typed realm makes the same request as get(), and keeps the whole response.
+     *
+     * @return void
+     */
+    public function testGetTyped(): void
+    {
+        $response = [
+            'id' => 1566,
+            'name' => 'Area 52',
+            'slug' => 'area-52',
+            'type' => ['type' => 'NORMAL', 'name' => 'Normal'],
+            'region' => ['id' => 1, 'name' => 'North America'],
+            'connected_realm' => ['href' => 'https://us.api.blizzard.com/data/wow/connected-realm/3676'],
+            'category' => 'United States',
+            'locale' => 'enUS',
+            'timezone' => 'America/New_York',
+            'is_tournament' => false,
+        ];
+        $service = $this->serviceExpecting(
+            Realm::class,
+            '/data/wow/realm/area-52',
+            ['namespace' => 'dynamic-eu', 'locale' => 'en_US'],
+            Region::Eu,
+            $response,
+            Locale::EnUs
+        );
+
+        $realm = $service->getTyped('area-52', Region::Eu);
+
+        $this->assertSame(3676, $realm->connectedRealmId);
+        $this->assertSame($response, $realm->raw());
+    }
 }

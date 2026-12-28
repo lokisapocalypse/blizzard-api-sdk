@@ -1,0 +1,55 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/collections/mounts?namespace=profile-us"
+        }
+    },
+    "mounts": [
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/6?namespace=static-12.1.7_71067-us"
+                },
+                "name": {
+                    "en_US": "Brown Horse",
+                    "es_MX": "Caballo marrón",
+                    "pt_BR": "Cavalo Castanho",
+                    "de_DE": "Braunes Pferd",
+                    "en_GB": "Brown Horse",
+                    "es_ES": "Caballo marrón",
+                    "fr_FR": "Cheval bai",
+                    "it_IT": "Cavallo Bruno",
+                    "ru_RU": "Гнедой конь",
+                    "ko_KR": "갈색마",
+                    "zh_TW": "棕馬",
+                    "zh_CN": "棕马"
+                },
+                "id": 6
+            },
+            "is_useable": false
+        },
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/14?namespace=static-12.1.7_71067-us"
+                },
+                "name": {
+                    "en_US": "Timber Wolf",
+                    "es_MX": "Lobo gris",
+                    "pt_BR": "Lobo Silvestre",
+                    "de_DE": "Waldwolf",
+                    "en_GB": "Timber Wolf",
+                    "es_ES": "Lobo gris",
+                    "fr_FR": "Loup des bois",
+                    "it_IT": "Lupo della Foresta",
+                    "ru_RU": "Лесной волк",
+                    "ko_KR": "회갈색 늑대",
+                    "zh_TW": "森林狼",
+                    "zh_CN": "森林狼"
+                },
+                "id": 14
+            },
+            "is_useable": true
+        }
+    ]
+}

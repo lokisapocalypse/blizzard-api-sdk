@@ -7,6 +7,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ### Added
 
 - `Character::forCharacterTyped()`: a character's profile summary as a `CharacterProfile`, whose typed properties your IDE and PHPStan know about, such as `$profile->characterClass->name`. `raw()` on it returns the whole response, and `forCharacter()` still returns an array. If you extend `Character` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
+- `Realm::getTyped()`: a realm as a `RealmDetails`, with the ID of its connected realm in `connectedRealmId`, so you don't have to take it out of a link. If you extend `Realm` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
+- `Mount::forCharacterTyped()`: a character's mounts as a `MountCollection`, with the ID and name of each one, and whether the character can use it and has it as a favorite. If you extend `Mount` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
 
 ## [2.7.0] - 2026-12-28
 

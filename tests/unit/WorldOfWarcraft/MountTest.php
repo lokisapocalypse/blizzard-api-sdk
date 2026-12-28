@@ -104,6 +104,29 @@ class MountTest extends ServiceTestCase
     }
 
     /**
+     * Checks that a typed collection makes the same request as forCharacter(), and keeps the whole response.
+     *
+     * @return void
+     */
+    public function testForCharacterTyped(): void
+    {
+        $response = ['mounts' => [['mount' => ['id' => 6, 'name' => 'Brown Horse'], 'is_useable' => true]]];
+        $mount = $this->serviceExpecting(
+            Mount::class,
+            '/profile/wow/character/realm/character/collections/mounts',
+            ['namespace' => 'profile-eu', 'locale' => 'en_US'],
+            Region::Eu,
+            $response,
+            Locale::EnUs
+        );
+
+        $collection = $mount->forCharacterTyped('character', 'realm', Region::Eu);
+
+        $this->assertSame('Brown Horse', $collection->mounts[0]->name);
+        $this->assertSame($response, $collection->raw());
+    }
+
+    /**
      * Checks that the locale is sent with the request when one is set.
      *
      * @return void

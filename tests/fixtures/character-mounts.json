@@ -1,0 +1,51 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/collections/mounts?namespace=profile-us"
+        }
+    },
+    "mounts": [
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/6?namespace=static-12.1.7_71067-us"
+                },
+                "name": "Brown Horse",
+                "id": 6
+            },
+            "is_useable": false
+        },
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/14?namespace=static-12.1.7_71067-us"
+                },
+                "name": "Timber Wolf",
+                "id": 14
+            },
+            "is_useable": true
+        },
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/36?namespace=static-12.1.7_71067-us"
+                },
+                "name": "Turquoise Raptor",
+                "id": 36
+            },
+            "is_favorite": true,
+            "is_useable": true
+        },
+        {
+            "mount": {
+                "key": {
+                    "href": "https://us.api.blizzard.com/data/wow/mount/373?namespace=static-12.1.7_71067-us"
+                },
+                "name": "Vashj'ir Seahorse",
+                "id": 373
+            },
+            "is_character_specific": true,
+            "is_useable": true
+        }
+    ]
+}
