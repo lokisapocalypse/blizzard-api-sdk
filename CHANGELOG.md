@@ -4,6 +4,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-28
+
 ### Added
 
 - `Character::forCharacterTyped()`: a character's profile summary as a `CharacterProfile`, whose typed properties your IDE and PHPStan know about, such as `$profile->characterClass->name`. `raw()` on it returns the whole response, and `forCharacter()` still returns an array. If you extend `Character` and your class already has a method with that name, its signature must match, or PHP stops with a fatal error.
@@ -237,7 +239,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 
 Earlier versions have no changelog.
 
-[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.7.0...development
+[Unreleased]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.8.0...development
+[2.8.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/lokisapocalypse/blizzard-api-sdk/compare/2.4.0...2.5.0
