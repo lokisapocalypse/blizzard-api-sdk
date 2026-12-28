@@ -8,6 +8,7 @@ use Fusani\Blizzard\Exception\AuthenticationException;
 use Fusani\Blizzard\Exception\BlizzardException;
 use Fusani\Blizzard\Exception\NotFoundException;
 use Fusani\Blizzard\Region;
+use Fusani\Blizzard\WorldOfWarcraft\Response\ItemDetails;
 use Generator;
 use InvalidArgumentException;
 
@@ -33,6 +34,23 @@ class Item extends WorldOfWarcraft
         ];
 
         return $this->fetch($region, "/data/wow/item/$id", $params);
+    }
+
+    /**
+     * Get an item as a typed object, with its quality, level, class and prices.
+     *
+     * Many items in the Classic versions and WoW Forever have no Italian name, so this throws for them in that locale.
+     *
+     * @param int $id the item id
+     * @param Region $region the region
+     * @return ItemDetails the item
+     * @throws AuthenticationException if the request is still unauthorized with a new token
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason, or the response isn't as expected
+     */
+    public function getTyped(int $id, Region $region = Region::Us): ItemDetails
+    {
+        return new ItemDetails($this->get($id, $region));
     }
 
     /**

@@ -112,7 +112,7 @@ class LiveApiTest extends TestCase
     {
         $service = $this->factory->createItemService();
 
-        $this->assertSame(self::ITEM_ID, $service->get(self::ITEM_ID, $this->region)['id'] ?? null);
+        $this->assertSame(self::ITEM_ID, $service->getTyped(self::ITEM_ID, $this->region)->id);
         $this->assertArrayHasKey('assets', $service->media(self::ITEM_ID, $this->region));
     }
 
@@ -166,7 +166,7 @@ class LiveApiTest extends TestCase
         $this->firstId($factory->createRealmService()->index($this->region), 'realms');
         $this->assertSame(
             self::ITEM_ID,
-            $factory->createItemService()->get(self::ITEM_ID, $this->region)['id'] ?? null
+            $factory->createItemService()->getTyped(self::ITEM_ID, $this->region)->id
         );
     }
 
