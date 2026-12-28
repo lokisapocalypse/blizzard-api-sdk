@@ -58,6 +58,8 @@ Every service in `src/WorldOfWarcraft/` names its methods the same way:
 | Profile: a guild | `Guild::get(string $guild, string $realm)`. More of its data is named after the data, with the same parameters, e.g. `Guild::roster()` |
 | Profile: a signed-in player's data | Named after the data, with `AccessToken $token` first, e.g. `Account::mounts()` |
 
+- A method that returns a typed object is named after the one that returns the array, with `Typed` at the end, and takes
+  the same parameters, e.g. `forCharacterTyped()`.
 - `Region $region = Region::Us` is always the last parameter.
 - Don't repeat the service's name in the method: `Faction::get()`, not `Faction::getFaction()`.
 - To rename a public method, keep the old name until the next major version. It should only call the new one, with a
@@ -88,6 +90,16 @@ Releases follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
 The SDK returns the API's responses as arrays, so a change Blizzard makes to a response's shape isn't a change to the
 package's version.
+
+### Typed responses
+
+Only the most-used responses have a typed object, in `src/WorldOfWarcraft/Response/`: there are too many endpoints to
+type them all. The README lists them. For each one:
+
+- Make a property nullable unless the API sends the field for every character or entry, in every game version.
+- Keep the whole response available through `raw()`.
+- Test it with real responses, saved in `tests/fixtures/`. Replace the names, IDs and realms of real characters and
+  guilds first, including the ones in links.
 
 ### Tags
 

@@ -1,0 +1,283 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall?namespace=profile-us"
+        }
+    },
+    "id": 1000001,
+    "name": "Thrall",
+    "gender": {
+        "type": "FEMALE",
+        "name": {
+            "en_US": "Female",
+            "es_MX": "Femenino",
+            "pt_BR": "Feminino",
+            "de_DE": "Weiblich",
+            "en_GB": "Female",
+            "es_ES": "Femenino",
+            "fr_FR": "Femme",
+            "it_IT": "Femmina",
+            "ru_RU": "Женский",
+            "ko_KR": "여성",
+            "zh_TW": "女性",
+            "zh_CN": "女性"
+        }
+    },
+    "faction": {
+        "type": "HORDE",
+        "name": {
+            "en_US": "Horde",
+            "es_MX": "Horda",
+            "pt_BR": "Horda",
+            "de_DE": "Horde",
+            "en_GB": "Horde",
+            "es_ES": "Horda",
+            "fr_FR": "Horde",
+            "it_IT": "Orda",
+            "ru_RU": "Орда",
+            "ko_KR": "호드",
+            "zh_TW": "部落",
+            "zh_CN": "部落"
+        }
+    },
+    "race": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-race/31?namespace=static-12.1.7_71067-us"
+        },
+        "name": {
+            "en_US": "Zandalari Troll",
+            "es_MX": "Trol zandalari",
+            "pt_BR": "Troll Zandalari",
+            "de_DE": "Zandalaritroll",
+            "en_GB": "Zandalari Troll",
+            "es_ES": "Trol Zandalari",
+            "fr_FR": "Troll zandalari",
+            "it_IT": "Troll Zandalari",
+            "ru_RU": "Зандалар",
+            "ko_KR": "잔달라 트롤",
+            "zh_TW": "贊達拉食人妖",
+            "zh_CN": "赞达拉巨魔"
+        },
+        "id": 31
+    },
+    "character_class": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-class/11?namespace=static-12.1.7_71067-us"
+        },
+        "name": {
+            "en_US": "Druid",
+            "es_MX": "Druida",
+            "pt_BR": "Druida",
+            "de_DE": "Druide",
+            "en_GB": "Druid",
+            "es_ES": "Druida",
+            "fr_FR": "Druide",
+            "it_IT": "Druido",
+            "ru_RU": "Друид",
+            "ko_KR": "드루이드",
+            "zh_TW": "德魯伊",
+            "zh_CN": "德鲁伊"
+        },
+        "id": 11
+    },
+    "active_spec": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-specialization/102?namespace=static-12.1.7_71067-us"
+        },
+        "name": {
+            "en_US": "Balance",
+            "es_MX": "Equilibrio",
+            "pt_BR": "Equilíbrio",
+            "de_DE": "Gleichgewicht",
+            "en_GB": "Balance",
+            "es_ES": "Equilibrio",
+            "fr_FR": "Équilibre",
+            "it_IT": "Equilibrio",
+            "ru_RU": "Баланс",
+            "ko_KR": "조화",
+            "zh_TW": "平衡",
+            "zh_CN": "平衡"
+        },
+        "id": 102
+    },
+    "realm": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-us"
+        },
+        "name": {
+            "en_US": "Area 52",
+            "es_MX": "Area 52",
+            "pt_BR": "Area 52",
+            "de_DE": "Area 52",
+            "en_GB": "Area 52",
+            "es_ES": "Area 52",
+            "fr_FR": "Area 52",
+            "it_IT": "Area 52",
+            "ru_RU": "Area 52",
+            "ko_KR": "Area 52",
+            "zh_TW": "Area 52",
+            "zh_CN": "Area 52"
+        },
+        "id": 3676,
+        "slug": "area-52"
+    },
+    "guild": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/guild/area-52/test-guild?namespace=profile-us"
+        },
+        "name": "Test Guild",
+        "id": 2000002,
+        "realm": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-us"
+            },
+            "name": {
+                "en_US": "Area 52",
+                "es_MX": "Area 52",
+                "pt_BR": "Area 52",
+                "de_DE": "Area 52",
+                "en_GB": "Area 52",
+                "es_ES": "Area 52",
+                "fr_FR": "Area 52",
+                "it_IT": "Area 52",
+                "ru_RU": "Area 52",
+                "ko_KR": "Area 52",
+                "zh_TW": "Area 52",
+                "zh_CN": "Area 52"
+            },
+            "id": 3676,
+            "slug": "area-52"
+        },
+        "faction": {
+            "type": "HORDE",
+            "name": {
+                "en_US": "Horde",
+                "es_MX": "Horda",
+                "pt_BR": "Horda",
+                "de_DE": "Horde",
+                "en_GB": "Horde",
+                "es_ES": "Horda",
+                "fr_FR": "Horde",
+                "it_IT": "Orda",
+                "ru_RU": "Орда",
+                "ko_KR": "호드",
+                "zh_TW": "部落",
+                "zh_CN": "部落"
+            }
+        },
+        "slug": "test-guild"
+    },
+    "level": 90,
+    "experience": 12345,
+    "achievement_points": 25000,
+    "achievements": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/achievements?namespace=profile-us"
+    },
+    "titles": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/titles?namespace=profile-us"
+    },
+    "pvp_summary": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/pvp-summary?namespace=profile-us"
+    },
+    "encounters": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/encounters?namespace=profile-us"
+    },
+    "media": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/character-media?namespace=profile-us"
+    },
+    "last_login_timestamp": 1766923200000,
+    "average_item_level": 334,
+    "equipped_item_level": 334,
+    "specializations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/specializations?namespace=profile-us"
+    },
+    "statistics": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/statistics?namespace=profile-us"
+    },
+    "mythic_keystone_profile": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/mythic-keystone-profile?namespace=profile-us"
+    },
+    "equipment": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/equipment?namespace=profile-us"
+    },
+    "appearance": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/appearance?namespace=profile-us"
+    },
+    "collections": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/collections?namespace=profile-us"
+    },
+    "active_title": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/title/801?namespace=static-12.1.7_71067-us"
+        },
+        "name": {
+            "en_US": "Fabled Vanquisher of The First Hash'ey",
+            "es_MX": "Célebre vencedor del primer hash'ey",
+            "pt_BR": "Subjugador Lendário do Primeiro Hash'ey",
+            "de_DE": "sagenumwobener Bezwinger des ersten Hash'ey",
+            "en_GB": "Fabled Vanquisher of The First Hash'ey",
+            "es_ES": "Legendario Vencedor del primer hash'ey",
+            "fr_FR": "illustre pourfendeur du premier hash’ey",
+            "it_IT": "Leggendario Dominatore del Primo Hash'ey",
+            "ru_RU": "легендарный победитель первого хаш'эй",
+            "ko_KR": "전설적인 최초의 하셰이 제압자",
+            "zh_TW": "『初代哈謝傳奇鎮壓者』",
+            "zh_CN": "初代哈谢的载誉征服者"
+        },
+        "id": 801,
+        "display_string": {
+            "en_US": "{name}, Fabled Vanquisher of The First Hash'ey",
+            "es_MX": "{name}, Célebre vencedora del primer hash'ey",
+            "pt_BR": "{name}, Subjugadora Lendária do Primeiro Hash'ey",
+            "de_DE": "{name}, sagenumwobene Bezwingerin des ersten Hash'ey",
+            "en_GB": "{name}, Fabled Vanquisher of The First Hash'ey",
+            "es_ES": "{name}, Legendario Vencedor del primer hash'ey",
+            "fr_FR": "{name}, illustre pourfendeuse du premier hash’ey",
+            "it_IT": "{name}, Leggendaria Dominatrice del Primo Hash'ey",
+            "ru_RU": "{name}, легендарная победительница первого хаш'эй",
+            "ko_KR": "전설적인 최초의 하셰이 제압자 {name}",
+            "zh_TW": "『初代哈謝傳奇鎮壓者』{name}",
+            "zh_CN": "{name}, 初代哈谢的载誉征服者"
+        }
+    },
+    "reputations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/reputations?namespace=profile-us"
+    },
+    "quests": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/quests?namespace=profile-us"
+    },
+    "achievements_statistics": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/achievements/statistics?namespace=profile-us"
+    },
+    "professions": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/professions?namespace=profile-us"
+    },
+    "covenant_progress": {
+        "chosen_covenant": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/covenant/2?namespace=static-12.1.7_71067-us"
+            },
+            "name": {
+                "en_US": "Venthyr",
+                "es_MX": "Venthyr",
+                "pt_BR": "Venthyr",
+                "de_DE": "Venthyr",
+                "en_GB": "Venthyr",
+                "es_ES": "venthyr",
+                "fr_FR": "Venthyrs",
+                "it_IT": "Venthyr",
+                "ru_RU": "Вентиры",
+                "ko_KR": "벤티르",
+                "zh_TW": "汎希爾族",
+                "zh_CN": "温西尔"
+            },
+            "id": 2
+        },
+        "renown_level": 80,
+        "soulbinds": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/soulbinds?namespace=profile-us"
+        }
+    },
+    "is_remix": false,
+    "name_search": "thrall"
+}

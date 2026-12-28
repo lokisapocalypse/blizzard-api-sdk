@@ -1,0 +1,140 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall?namespace=profile-us"
+        }
+    },
+    "id": 1000001,
+    "name": "Thrall",
+    "gender": {
+        "type": "FEMALE",
+        "name": "Female"
+    },
+    "faction": {
+        "type": "HORDE",
+        "name": "Horde"
+    },
+    "race": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-race/31?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Zandalari Troll",
+        "id": 31
+    },
+    "character_class": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-class/11?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Druid",
+        "id": 11
+    },
+    "active_spec": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-specialization/102?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Balance",
+        "id": 102
+    },
+    "realm": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-us"
+        },
+        "name": "Area 52",
+        "id": 3676,
+        "slug": "area-52"
+    },
+    "guild": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/guild/area-52/test-guild?namespace=profile-us"
+        },
+        "name": "Test Guild",
+        "id": 2000002,
+        "realm": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-us"
+            },
+            "name": "Area 52",
+            "id": 3676,
+            "slug": "area-52"
+        },
+        "faction": {
+            "type": "HORDE",
+            "name": "Horde"
+        },
+        "slug": "test-guild"
+    },
+    "level": 90,
+    "experience": 12345,
+    "achievement_points": 25000,
+    "achievements": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/achievements?namespace=profile-us"
+    },
+    "titles": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/titles?namespace=profile-us"
+    },
+    "pvp_summary": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/pvp-summary?namespace=profile-us"
+    },
+    "encounters": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/encounters?namespace=profile-us"
+    },
+    "media": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/character-media?namespace=profile-us"
+    },
+    "last_login_timestamp": 1766923200000,
+    "average_item_level": 334,
+    "equipped_item_level": 334,
+    "specializations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/specializations?namespace=profile-us"
+    },
+    "statistics": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/statistics?namespace=profile-us"
+    },
+    "mythic_keystone_profile": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/mythic-keystone-profile?namespace=profile-us"
+    },
+    "equipment": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/equipment?namespace=profile-us"
+    },
+    "appearance": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/appearance?namespace=profile-us"
+    },
+    "collections": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/collections?namespace=profile-us"
+    },
+    "active_title": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/title/801?namespace=static-12.1.7_71067-us"
+        },
+        "name": "Fabled Vanquisher of The First Hash'ey",
+        "id": 801,
+        "display_string": "{name}, Fabled Vanquisher of The First Hash'ey"
+    },
+    "reputations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/reputations?namespace=profile-us"
+    },
+    "quests": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/quests?namespace=profile-us"
+    },
+    "achievements_statistics": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/achievements/statistics?namespace=profile-us"
+    },
+    "professions": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/professions?namespace=profile-us"
+    },
+    "covenant_progress": {
+        "chosen_covenant": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/covenant/2?namespace=static-12.1.7_71067-us"
+            },
+            "name": "Venthyr",
+            "id": 2
+        },
+        "renown_level": 80,
+        "soulbinds": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/soulbinds?namespace=profile-us"
+        }
+    },
+    "is_remix": false,
+    "name_search": "thrall"
+}
