@@ -1,0 +1,90 @@
+{
+    "_links": {
+        "self": {
+            "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall?namespace=profile-classicann-us"
+        }
+    },
+    "id": 1000001,
+    "name": "Thrall",
+    "gender": {
+        "type": "MALE",
+        "name": "Male"
+    },
+    "faction": {
+        "type": "HORDE",
+        "name": "Horde"
+    },
+    "race": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-race/10?namespace=static-2.5.6_68184-classicann-us"
+        },
+        "name": "Blood Elf",
+        "id": 10
+    },
+    "character_class": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/playable-class/2?namespace=static-2.5.6_68184-classicann-us"
+        },
+        "name": "Paladin",
+        "id": 2
+    },
+    "realm": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-classicann-us"
+        },
+        "name": "Area 52",
+        "id": 3676,
+        "slug": "area-52"
+    },
+    "guild": {
+        "key": {
+            "href": "https://us.api.blizzard.com/data/wow/guild/area-52/test-guild?namespace=profile-classicann-us"
+        },
+        "name": "Test Guild",
+        "id": 2000002,
+        "realm": {
+            "key": {
+                "href": "https://us.api.blizzard.com/data/wow/realm/3676?namespace=dynamic-classicann-us"
+            },
+            "name": "Area 52",
+            "id": 3676,
+            "slug": "area-52"
+        },
+        "faction": {
+            "type": "HORDE",
+            "name": "Horde"
+        }
+    },
+    "level": 70,
+    "experience": 12345,
+    "titles": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/titles?namespace=profile-classicann-us"
+    },
+    "pvp_summary": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/pvp-summary?namespace=profile-classicann-us"
+    },
+    "media": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/character-media?namespace=profile-classicann-us"
+    },
+    "last_login_timestamp": 1766923200000,
+    "average_item_level": 144,
+    "equipped_item_level": 142,
+    "specializations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/specializations?namespace=profile-classicann-us"
+    },
+    "statistics": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/statistics?namespace=profile-classicann-us"
+    },
+    "equipment": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/equipment?namespace=profile-classicann-us"
+    },
+    "appearance": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/appearance?namespace=profile-classicann-us"
+    },
+    "active_title": {
+        "name": "Infernal Gladiator %s"
+    },
+    "reputations": {
+        "href": "https://us.api.blizzard.com/profile/wow/character/area-52/thrall/reputations?namespace=profile-classicann-us"
+    }
+}

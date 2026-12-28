@@ -227,7 +227,11 @@ class LiveApiTest extends TestCase
             ->forCharacter($character, $realm, $this->region);
         $statistics = $this->factory->createStatisticsService()->forCharacter($character, $realm, $this->region);
 
+        $profile = $characters->forCharacterTyped($character, $realm, $this->region);
+
         $this->assertIsInt($summary['id'] ?? null);
+        $this->assertSame($summary['id'], $profile->id);
+        $this->assertSame($realm, $profile->realm?->slug);
         $this->assertSame($summary['id'], $status['id'] ?? null);
         $this->assertTrue($status['is_valid'] ?? null);
         $this->assertArrayHasKey('equipped_items', $equipment);

@@ -9,7 +9,8 @@ A PHP client for the [Blizzard Battle.net API](https://community.developer.battl
 World of Warcraft characters, items, auctions, mounts, pets, reputations, realms, Mythic+ and PvP.
 
 It gets and renews OAuth tokens for you, works in every region (including China), and throws typed exceptions
-when a request fails. Responses come back as the API's JSON, decoded into arrays.
+when a request fails. Responses come back as the API's JSON, decoded into arrays, and the most-used ones are also
+available as [typed objects](#typed-responses).
 
 ## Requirements
 
@@ -353,6 +354,31 @@ The criteria are the fields to match. A result has to match all of them:
 without one. Blizzard's
 [search guide](https://community.developer.battle.net/documentation/world-of-warcraft/guides/search) has more.
 
+### Typed responses
+
+Some responses are also available as read-only objects, so your IDE can complete the fields and PHPStan can check them.
+The method has the same name with `Typed` at the end, and takes the same parameters:
+
+```php
+$profile = $factory->createCharacterService()->forCharacterTyped('thrall', 'area-52');
+
+$profile->level;                // 90
+$profile->characterClass->name; // Shaman
+$profile->guild?->name;         // null if they aren't in a guild
+$profile->lastLoginAt;          // a DateTimeImmutable
+$profile->raw();                // the whole response, as forCharacter() returns it
+```
+
+| Method | Returns |
+|---|---|
+| `Character::forCharacterTyped()` | `CharacterProfile` |
+
+- The objects have the fields most apps need. Everything else is in `raw()`.
+- A property is null when the API leaves the field out, such as `activeSpec` on the Anniversary realms.
+- Without a [locale](#locales), names are in English. `raw()` has every translation.
+- If a field the object needs is missing or has another type, the method throws a `BlizzardException` that names the
+  field. The method that returns an array still works then.
+
 ### Services
 
 Most services name their methods the same way: `index()` lists everything, `get()` fetches one entry by its ID,
@@ -426,6 +452,8 @@ $characters = $factory->createCharacterService();
 $summary = $characters->forCharacter('thrall', 'area-52');
 $status = $characters->statusForCharacter('thrall', 'area-52'); // throws a NotFoundException if they're gone
 ```
+
+The profile summary is also available as a [typed object](#typed-responses).
 
 **Character media**: avatar, inset and render images.
 

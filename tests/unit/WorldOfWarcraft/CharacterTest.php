@@ -49,6 +49,37 @@ class CharacterTest extends ServiceTestCase
     }
 
     /**
+     * Checks that a typed profile makes the same request as forCharacter(), and keeps the whole response.
+     *
+     * @return void
+     */
+    public function testForCharacterTyped(): void
+    {
+        $response = [
+            'id' => 1,
+            'name' => 'Thrall',
+            'level' => 90,
+            'gender' => ['type' => 'MALE', 'name' => 'Male'],
+            'faction' => ['type' => 'HORDE', 'name' => 'Horde'],
+            'race' => ['id' => 2, 'name' => 'Orc'],
+            'character_class' => ['id' => 7, 'name' => 'Shaman'],
+        ];
+        $character = $this->serviceExpecting(
+            Character::class,
+            '/profile/wow/character/realm/character',
+            ['namespace' => 'profile-eu', 'locale' => 'en_US'],
+            Region::Eu,
+            $response,
+            Locale::EnUs
+        );
+
+        $profile = $character->forCharacterTyped('character', 'realm', Region::Eu);
+
+        $this->assertSame('Thrall', $profile->name);
+        $this->assertSame($response, $profile->raw());
+    }
+
+    /**
      * Checks that a character's status request goes to the profile namespace of their region.
      *
      * @return void
