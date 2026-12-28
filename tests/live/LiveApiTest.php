@@ -49,6 +49,15 @@ class LiveApiTest extends TestCase
     /** Sharptalon's Claw, a quest. */
     public const QUEST_ID = 2;
 
+    /** Razorwind Shores, a neighborhood map in the US. */
+    public const NEIGHBORHOOD_MAP_ID = 2;
+
+    /** A neighborhood on that map, the one in Blizzard's documentation. */
+    public const NEIGHBORHOOD_ID = 17902;
+
+    /** A PvP region with Classic Era seasons in the US. */
+    public const PVP_REGION_ID = 1;
+
     /** The hunter class, the only one with hunter pets. */
     public const HUNTER_CLASS_ID = 3;
 
@@ -984,6 +993,153 @@ class LiveApiTest extends TestCase
     }
 
     /**
+     * Checks that the housing decor is listed, and the first piece can be fetched by id.
+     *
+     * @return void
+     */
+    public function testDecor(): void
+    {
+        $service = $this->factory->createDecorService();
+
+        $id = $this->firstId($service->index($this->region), 'decor_items');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that housing fixtures are listed, and the first one can be fetched by id.
+     *
+     * @return void
+     */
+    public function testFixtures(): void
+    {
+        $service = $this->factory->createFixtureService();
+
+        $id = $this->firstId($service->index($this->region), 'fixtures');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that fixture hooks are listed, and the first one can be fetched by id.
+     *
+     * @return void
+     */
+    public function testFixtureHooks(): void
+    {
+        $service = $this->factory->createFixtureHookService();
+
+        $id = $this->firstId($service->index($this->region), 'fixture_hooks');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that housing rooms are listed, and the first one can be fetched by id.
+     *
+     * @return void
+     */
+    public function testRooms(): void
+    {
+        $service = $this->factory->createRoomService();
+
+        $id = $this->firstId($service->index($this->region), 'rooms');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that neighborhood maps are listed, the first one can be fetched by id, and so can a neighborhood.
+     *
+     * @return void
+     */
+    public function testNeighborhoods(): void
+    {
+        $service = $this->factory->createNeighborhoodService();
+
+        $id = $this->firstId($service->mapIndex($this->region), 'maps');
+        $neighborhood = $service->get(self::NEIGHBORHOOD_MAP_ID, self::NEIGHBORHOOD_ID);
+
+        $this->assertSame($id, $service->map($id, $this->region)['id'] ?? null);
+        $this->assertSame(self::NEIGHBORHOOD_ID, $neighborhood['id'] ?? null);
+    }
+
+    /**
+     * Checks that item appearance sets and slots are listed, and an appearance can be fetched by id.
+     *
+     * @return void
+     */
+    public function testItemAppearances(): void
+    {
+        $service = $this->factory->createItemAppearanceService();
+
+        $setId = $this->firstId($service->setIndex($this->region), 'appearance_sets');
+        $id = $this->firstId($service->set($setId, $this->region), 'appearances');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertNotEmpty($service->slotIndex($this->region)['slots'] ?? null);
+        $this->firstId($service->slot('head', $this->region), 'appearances');
+    }
+
+    /**
+     * Checks that tech talents and their trees are listed, and the first of each can be fetched by id.
+     *
+     * @return void
+     */
+    public function testTechTalents(): void
+    {
+        $service = $this->factory->createTechTalentService();
+
+        $id = $this->firstId($service->index($this->region), 'talents');
+        $treeId = $this->firstId($service->treeIndex($this->region), 'talent_trees');
+
+        $this->assertSame($id, $service->get($id, $this->region)['id'] ?? null);
+        $this->assertArrayHasKey('assets', $service->media($id, $this->region));
+        $this->assertSame($treeId, $service->tree($treeId, $this->region)['id'] ?? null);
+    }
+
+    /**
+     * Checks that a raid's hall of fame lists guilds.
+     *
+     * @return void
+     */
+    public function testHallOfFame(): void
+    {
+        $hallOfFame = $this->factory->createHallOfFameService()->get('castle-nathria', 'horde', $this->region);
+
+        $this->assertNotEmpty($hallOfFame['entries'] ?? null);
+    }
+
+    /**
+     * Checks that media can be searched by the kind of data they belong to.
+     *
+     * @return void
+     */
+    public function testMediaSearch(): void
+    {
+        $page = $this->factory->createMediaService()->search(['tags' => 'item'], 'id', 1, 5, $this->region);
+
+        $this->assertNotEmpty($page['results'] ?? null);
+    }
+
+    /**
+     * Checks that Classic Era's PvP seasons and leaderboards can be fetched by PvP region.
+     *
+     * @return void
+     */
+    public function testClassicEraPvpRegion(): void
+    {
+        $service = $this->factoryFor(GameVersion::ClassicEra)->createPvpService();
+
+        // The list of PvP regions is a 404, and these IDs are only known for the US.
+        $id = $this->currentId($service->regionSeasonIndex(self::PVP_REGION_ID), 'current_season');
+
+        $this->assertSame($id, $service->regionSeason(self::PVP_REGION_ID, $id)['id'] ?? null);
+        $this->assertArrayHasKey('leaderboards', $service->regionLeaderboardIndex(self::PVP_REGION_ID, $id));
+        $this->assertArrayHasKey('bracket', $service->regionLeaderboard(self::PVP_REGION_ID, $id, '3v3'));
+    }
+
+    /**
      * Lists a search for each kind of data that has one, five results to a page.
      *
      * @return array<string, array{Closure(ServiceFactory, Region): array<mixed>}>
@@ -997,6 +1153,11 @@ class LiveApiTest extends TestCase
             'spells' => [static fn (ServiceFactory $f, Region $r): array => $f->createSpellService()->search(['name.en_US' => 'Fireball'], 'id', 1, 5, $r)],
             'mounts' => [static fn (ServiceFactory $f, Region $r): array => $f->createMountService()->search(['name.en_US' => 'Turtle'], 'id', 1, 5, $r)],
             'connected realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createConnectedRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
+            'decor' => [static fn (ServiceFactory $f, Region $r): array => $f->createDecorService()->search(['name.en_US' => 'Fireplace'], 'id', 1, 5, $r)],
+            'fixtures' => [static fn (ServiceFactory $f, Region $r): array => $f->createFixtureService()->search(['name.en_US' => 'Stucco'], 'id', 1, 5, $r)],
+            'fixture hooks' => [static fn (ServiceFactory $f, Region $r): array => $f->createFixtureHookService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
+            'rooms' => [static fn (ServiceFactory $f, Region $r): array => $f->createRoomService()->search(['name.en_US' => 'Hallway'], 'id', 1, 5, $r)],
+            'item appearances' => [static fn (ServiceFactory $f, Region $r): array => $f->createItemAppearanceService()->search(['slot.type' => 'HEAD'], 'id', 1, 5, $r)],
             'realms' => [static fn (ServiceFactory $f, Region $r): array => $f->createRealmService()->search(['id' => '[1,]'], 'id', 1, 5, $r)],
         ];
     }

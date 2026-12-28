@@ -44,16 +44,23 @@ class ServiceFactoryTest extends TestCase
             'encounter' => ['createEncounterService', WorldOfWarcraft\Encounter::class],
             'equipment' => ['createEquipmentService', WorldOfWarcraft\Equipment::class],
             'faction' => ['createFactionService', WorldOfWarcraft\Faction::class],
+            'fixture' => ['createFixtureService', WorldOfWarcraft\Fixture::class],
+            'fixture hook' => ['createFixtureHookService', WorldOfWarcraft\FixtureHook::class],
             'game region' => ['createGameRegionService', WorldOfWarcraft\GameRegion::class],
             'guild' => ['createGuildService', WorldOfWarcraft\Guild::class],
             'guild crest' => ['createGuildCrestService', WorldOfWarcraft\GuildCrest::class],
+            'hall of fame' => ['createHallOfFameService', WorldOfWarcraft\HallOfFame::class],
             'heirloom' => ['createHeirloomService', WorldOfWarcraft\Heirloom::class],
+            'house' => ['createHouseService', WorldOfWarcraft\House::class],
             'hunter pet' => ['createHunterPetService', WorldOfWarcraft\HunterPet::class],
             'item' => ['createItemService', WorldOfWarcraft\Item::class],
+            'item appearance' => ['createItemAppearanceService', WorldOfWarcraft\ItemAppearance::class],
             'journal' => ['createJournalService', WorldOfWarcraft\Journal::class],
+            'media' => ['createMediaService', WorldOfWarcraft\Media::class],
             'modified crafting' => ['createModifiedCraftingService', WorldOfWarcraft\ModifiedCrafting::class],
             'mount' => ['createMountService', WorldOfWarcraft\Mount::class],
             'mythic plus' => ['createMythicPlusService', WorldOfWarcraft\MythicPlus::class],
+            'neighborhood' => ['createNeighborhoodService', WorldOfWarcraft\Neighborhood::class],
             'pet' => ['createPetService', WorldOfWarcraft\Pet::class],
             'playable class' => ['createPlayableClassService', WorldOfWarcraft\PlayableClass::class],
             'playable race' => ['createPlayableRaceService', WorldOfWarcraft\PlayableRace::class],
@@ -63,11 +70,13 @@ class ServiceFactoryTest extends TestCase
             'quest' => ['createQuestService', WorldOfWarcraft\Quest::class],
             'realm' => ['createRealmService', WorldOfWarcraft\Realm::class],
             'reputation' => ['createReputationService', WorldOfWarcraft\Reputation::class],
+            'room' => ['createRoomService', WorldOfWarcraft\Room::class],
             'soulbind' => ['createSoulbindService', WorldOfWarcraft\Soulbind::class],
             'specialization' => ['createSpecializationService', WorldOfWarcraft\Specialization::class],
             'spell' => ['createSpellService', WorldOfWarcraft\Spell::class],
             'statistics' => ['createStatisticsService', WorldOfWarcraft\Statistics::class],
             'talent' => ['createTalentService', WorldOfWarcraft\Talent::class],
+            'tech talent' => ['createTechTalentService', WorldOfWarcraft\TechTalent::class],
             'title' => ['createTitleService', WorldOfWarcraft\Title::class],
             'toy' => ['createToyService', WorldOfWarcraft\Toy::class],
             'transmog' => ['createTransmogService', WorldOfWarcraft\Transmog::class],
@@ -782,6 +791,146 @@ class ServiceFactoryTest extends TestCase
             ],
             'wow token' => [
                 static fn (ServiceFactory $f): array => $f->createWowTokenService()->index(),
+                'dynamic',
+            ],
+            'fixture index' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureService()->index(),
+                'static',
+            ],
+            'fixture get' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureService()->get(1),
+                'static',
+            ],
+            'fixture search' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureService()->search(),
+                'static',
+            ],
+            'fixture hook index' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureHookService()->index(),
+                'static',
+            ],
+            'fixture hook get' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureHookService()->get(1),
+                'static',
+            ],
+            'fixture hook search' => [
+                static fn (ServiceFactory $f): array => $f->createFixtureHookService()->search(),
+                'static',
+            ],
+            'room index' => [
+                static fn (ServiceFactory $f): array => $f->createRoomService()->index(),
+                'static',
+            ],
+            'room get' => [
+                static fn (ServiceFactory $f): array => $f->createRoomService()->get(1),
+                'static',
+            ],
+            'room search' => [
+                static fn (ServiceFactory $f): array => $f->createRoomService()->search(),
+                'static',
+            ],
+            'house for character' => [
+                static fn (ServiceFactory $f): array => $f->createHouseService()->forCharacter('a', 'a', 1),
+                'profile',
+            ],
+            'neighborhood map index' => [
+                static fn (ServiceFactory $f): array => $f->createNeighborhoodService()->mapIndex(),
+                'dynamic',
+            ],
+            'neighborhood map' => [
+                static fn (ServiceFactory $f): array => $f->createNeighborhoodService()->map(1),
+                'dynamic',
+            ],
+            'neighborhood get' => [
+                static fn (ServiceFactory $f): array => $f->createNeighborhoodService()->get(1, 1),
+                'dynamic',
+            ],
+            'item appearance get' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->get(1),
+                'static',
+            ],
+            'item appearance set index' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->setIndex(),
+                'static',
+            ],
+            'item appearance set' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->set(1),
+                'static',
+            ],
+            'item appearance slot index' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->slotIndex(),
+                'static',
+            ],
+            'item appearance slot' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->slot('a'),
+                'static',
+            ],
+            'item appearance search' => [
+                static fn (ServiceFactory $f): array => $f->createItemAppearanceService()->search(),
+                'static',
+            ],
+            'tech talent index' => [
+                static fn (ServiceFactory $f): array => $f->createTechTalentService()->index(),
+                'static',
+            ],
+            'tech talent get' => [
+                static fn (ServiceFactory $f): array => $f->createTechTalentService()->get(1),
+                'static',
+            ],
+            'tech talent media' => [
+                static fn (ServiceFactory $f): array => $f->createTechTalentService()->media(1),
+                'static',
+            ],
+            'tech talent tree index' => [
+                static fn (ServiceFactory $f): array => $f->createTechTalentService()->treeIndex(),
+                'static',
+            ],
+            'tech talent tree' => [
+                static fn (ServiceFactory $f): array => $f->createTechTalentService()->tree(1),
+                'static',
+            ],
+            'media search' => [
+                static fn (ServiceFactory $f): array => $f->createMediaService()->search(),
+                'static',
+            ],
+            'hall of fame get' => [
+                static fn (ServiceFactory $f): array => $f->createHallOfFameService()->get('a', 'a'),
+                'dynamic',
+            ],
+            'decor index' => [
+                static fn (ServiceFactory $f): array => $f->createDecorService()->index(),
+                'static',
+            ],
+            'decor get' => [
+                static fn (ServiceFactory $f): array => $f->createDecorService()->get(1),
+                'static',
+            ],
+            'decor search' => [
+                static fn (ServiceFactory $f): array => $f->createDecorService()->search(),
+                'static',
+            ],
+            'pvp region index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionIndex(),
+                'dynamic',
+            ],
+            'pvp region season index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionSeasonIndex(1),
+                'dynamic',
+            ],
+            'pvp region season' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionSeason(1, 1),
+                'dynamic',
+            ],
+            'pvp region leaderboard index' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionLeaderboardIndex(1, 1),
+                'dynamic',
+            ],
+            'pvp region leaderboard' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionLeaderboard(1, 1, 'a'),
+                'dynamic',
+            ],
+            'pvp region rewards' => [
+                static fn (ServiceFactory $f): array => $f->createPvpService()->regionRewards(1, 1),
                 'dynamic',
             ],
             'game region index' => [

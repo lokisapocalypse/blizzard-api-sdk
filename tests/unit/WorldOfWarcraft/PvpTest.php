@@ -451,4 +451,226 @@ class PvpTest extends ServiceTestCase
 
         $pvp->leaderboard(40, '..');
     }
+
+    /**
+     * Checks that the PvP region index request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionIndex(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/index',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['pvp_regions' => []]
+        );
+
+        $this->assertSame(['pvp_regions' => []], $pvp->regionIndex(Region::Eu));
+    }
+
+    /**
+     * Checks that the PvP region index request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionIndexDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/index',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['pvp_regions' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['pvp_regions' => []], $pvp->regionIndex());
+    }
+
+    /**
+     * Checks that a PvP region's season index request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionSeasonIndex(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/index',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['seasons' => []]
+        );
+
+        $this->assertSame(['seasons' => []], $pvp->regionSeasonIndex(1, Region::Eu));
+    }
+
+    /**
+     * Checks that a PvP region's season index request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionSeasonIndexDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/index',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['seasons' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['seasons' => []], $pvp->regionSeasonIndex(1));
+    }
+
+    /**
+     * Checks that a PvP region's season request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionSeason(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['id' => []]
+        );
+
+        $this->assertSame(['id' => []], $pvp->regionSeason(1, 4, Region::Eu));
+    }
+
+    /**
+     * Checks that a PvP region's season request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionSeasonDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['id' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['id' => []], $pvp->regionSeason(1, 4));
+    }
+
+    /**
+     * Checks that a PvP region's leaderboard index request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionLeaderboardIndex(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-leaderboard/index',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['leaderboards' => []]
+        );
+
+        $this->assertSame(['leaderboards' => []], $pvp->regionLeaderboardIndex(1, 4, Region::Eu));
+    }
+
+    /**
+     * Checks that a PvP region's leaderboard index request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionLeaderboardIndexDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-leaderboard/index',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['leaderboards' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['leaderboards' => []], $pvp->regionLeaderboardIndex(1, 4));
+    }
+
+    /**
+     * Checks that a PvP region's leaderboard request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionLeaderboard(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-leaderboard/3v3',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['entries' => []]
+        );
+
+        $this->assertSame(['entries' => []], $pvp->regionLeaderboard(1, 4, '3V3', Region::Eu));
+    }
+
+    /**
+     * Checks that a PvP region's leaderboard request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionLeaderboardDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-leaderboard/3v3',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['entries' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['entries' => []], $pvp->regionLeaderboard(1, 4, '3V3'));
+    }
+
+    /**
+     * Checks that a PvP region's rewards request goes to the dynamic namespace of the given region.
+     *
+     * @return void
+     */
+    public function testRegionRewards(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-reward/index',
+            ['namespace' => 'dynamic-eu'],
+            Region::Eu,
+            ['rewards' => []]
+        );
+
+        $this->assertSame(['rewards' => []], $pvp->regionRewards(1, 4, Region::Eu));
+    }
+
+    /**
+     * Checks that a PvP region's rewards request goes to the US when no region is given, with the locale.
+     *
+     * @return void
+     */
+    public function testRegionRewardsDefaultsToUs(): void
+    {
+        $pvp = $this->serviceExpecting(
+            Pvp::class,
+            '/data/wow/pvp-region/1/pvp-season/4/pvp-reward/index',
+            ['namespace' => 'dynamic-us', 'locale' => 'en_US'],
+            Region::Us,
+            ['rewards' => []],
+            Locale::EnUs
+        );
+
+        $this->assertSame(['rewards' => []], $pvp->regionRewards(1, 4));
+    }
 }

@@ -96,6 +96,36 @@ class Account extends WorldOfWarcraft
     }
 
     /**
+     * Get an index of the account's collections.
+     *
+     * @param AccessToken $token the player's token
+     * @param Region $region the region the account is in
+     * @return array<mixed> links to each collection
+     * @throws AuthenticationException if the token has expired or is rejected
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function collections(AccessToken $token, Region $region = Region::Us): array
+    {
+        return $this->fetchForUser($token, $region, '/collections');
+    }
+
+    /**
+     * Get the housing decor the account has collected.
+     *
+     * @param AccessToken $token the player's token
+     * @param Region $region the region the account is in
+     * @return array<mixed> the decor collection
+     * @throws AuthenticationException if the token has expired or is rejected
+     * @throws NotFoundException if the api responds with 404
+     * @throws BlizzardException if the request fails for any other reason
+     */
+    public function decor(AccessToken $token, Region $region = Region::Us): array
+    {
+        return $this->fetchForUser($token, $region, '/collections/decor');
+    }
+
+    /**
      * Get the heirlooms the account has collected.
      *
      * @param AccessToken $token the player's token

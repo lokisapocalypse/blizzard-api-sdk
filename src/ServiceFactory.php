@@ -225,6 +225,26 @@ class ServiceFactory
     }
 
     /**
+     * Build the fixture service.
+     *
+     * @return WorldOfWarcraft\Fixture
+     */
+    public function createFixtureService(): WorldOfWarcraft\Fixture
+    {
+        return $this->create(WorldOfWarcraft\Fixture::class);
+    }
+
+    /**
+     * Build the fixture hook service.
+     *
+     * @return WorldOfWarcraft\FixtureHook
+     */
+    public function createFixtureHookService(): WorldOfWarcraft\FixtureHook
+    {
+        return $this->create(WorldOfWarcraft\FixtureHook::class);
+    }
+
+    /**
      * Build the game region service.
      *
      * @return WorldOfWarcraft\GameRegion
@@ -255,6 +275,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the hall of fame service.
+     *
+     * @return WorldOfWarcraft\HallOfFame
+     */
+    public function createHallOfFameService(): WorldOfWarcraft\HallOfFame
+    {
+        return $this->create(WorldOfWarcraft\HallOfFame::class);
+    }
+
+    /**
      * Build the heirloom service.
      *
      * @return WorldOfWarcraft\Heirloom
@@ -262,6 +292,16 @@ class ServiceFactory
     public function createHeirloomService(): WorldOfWarcraft\Heirloom
     {
         return $this->create(WorldOfWarcraft\Heirloom::class);
+    }
+
+    /**
+     * Build the house service.
+     *
+     * @return WorldOfWarcraft\House
+     */
+    public function createHouseService(): WorldOfWarcraft\House
+    {
+        return $this->create(WorldOfWarcraft\House::class);
     }
 
     /**
@@ -285,6 +325,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the item appearance service.
+     *
+     * @return WorldOfWarcraft\ItemAppearance
+     */
+    public function createItemAppearanceService(): WorldOfWarcraft\ItemAppearance
+    {
+        return $this->create(WorldOfWarcraft\ItemAppearance::class);
+    }
+
+    /**
      * Build the dungeon journal service.
      *
      * @return WorldOfWarcraft\Journal
@@ -292,6 +342,16 @@ class ServiceFactory
     public function createJournalService(): WorldOfWarcraft\Journal
     {
         return $this->create(WorldOfWarcraft\Journal::class);
+    }
+
+    /**
+     * Build the media service.
+     *
+     * @return WorldOfWarcraft\Media
+     */
+    public function createMediaService(): WorldOfWarcraft\Media
+    {
+        return $this->create(WorldOfWarcraft\Media::class);
     }
 
     /**
@@ -322,6 +382,16 @@ class ServiceFactory
     public function createMythicPlusService(): WorldOfWarcraft\MythicPlus
     {
         return $this->create(WorldOfWarcraft\MythicPlus::class);
+    }
+
+    /**
+     * Build the neighborhood service.
+     *
+     * @return WorldOfWarcraft\Neighborhood
+     */
+    public function createNeighborhoodService(): WorldOfWarcraft\Neighborhood
+    {
+        return $this->create(WorldOfWarcraft\Neighborhood::class);
     }
 
     /**
@@ -415,6 +485,16 @@ class ServiceFactory
     }
 
     /**
+     * Build the room service.
+     *
+     * @return WorldOfWarcraft\Room
+     */
+    public function createRoomService(): WorldOfWarcraft\Room
+    {
+        return $this->create(WorldOfWarcraft\Room::class);
+    }
+
+    /**
      * Build the soulbind service.
      *
      * @return WorldOfWarcraft\Soulbind
@@ -462,6 +542,16 @@ class ServiceFactory
     public function createTalentService(): WorldOfWarcraft\Talent
     {
         return $this->create(WorldOfWarcraft\Talent::class);
+    }
+
+    /**
+     * Build the tech talent service.
+     *
+     * @return WorldOfWarcraft\TechTalent
+     */
+    public function createTechTalentService(): WorldOfWarcraft\TechTalent
+    {
+        return $this->create(WorldOfWarcraft\TechTalent::class);
     }
 
     /**
