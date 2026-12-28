@@ -201,24 +201,6 @@ class Account extends WorldOfWarcraft
     }
 
     /**
-     * Get all the characters on the account, using up the authorization code and discarding the player's token.
-     *
-     * @deprecated since 2.5.0, removed in 3.0: use token() once, then characters() with the token it returns
-     *
-     * @param string $token the authorization code from the OAuth redirect, not a token
-     * @param string $redirectUri the redirect uri used to get the authorization code
-     * @param Region $region the region the account is in
-     * @return array<mixed> the account profile
-     * @throws AuthenticationException if the authorization code or token is rejected
-     * @throws NotFoundException if the api responds with 404
-     * @throws BlizzardException if the request fails for any other reason
-     */
-    public function getCharacters(string $token, string $redirectUri, Region $region = Region::Us): array
-    {
-        return self::characters(self::token($token, $redirectUri, self::DEFAULT_SCOPE, $region), $region);
-    }
-
-    /**
      * Make a get request with a player's token. A rejected one isn't retried, since only the player can replace it.
      *
      * @param AccessToken $token the player's token

@@ -283,17 +283,17 @@ class TokenProviderTest extends TestCase
     }
 
     /**
-     * Checks that the deprecated exchange still returns the token's value, from the region's OAuth host.
+     * Checks that a user's code is exchanged at the region's OAuth host, with the app's credentials.
      *
      * @return void
      */
-    public function testExchangeAuthorizationCode(): void
+    public function testUserTokenRequest(): void
     {
         $provider = $this->providerReturning([['access_token' => 'user', 'expires_in' => 86399]]);
 
-        $token = $provider->exchangeAuthorizationCode(Region::Cn, 'code', 'https://example.com/callback', 'wow.profile');
+        $token = $provider->userToken(Region::Cn, 'code', 'https://example.com/callback', 'wow.profile');
 
-        $this->assertSame('user', $token);
+        $this->assertSame('user', $token->value());
         $this->assertSame([[
             'url' => 'https://oauth.battlenet.com.cn',
             'path' => '/token',

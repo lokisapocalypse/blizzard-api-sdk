@@ -163,24 +163,6 @@ class TokenProvider
     }
 
     /**
-     * Exchange a user's authorization code for a user token, without its expiry.
-     *
-     * @deprecated since 2.5.0, removed in 3.0: use userToken() instead
-     *
-     * @param Region $region the region the user signed in to
-     * @param string $code the authorization code from the OAuth redirect
-     * @param string $redirectUri the redirect uri used to get the authorization code
-     * @param string $scope the scope that was requested, e.g. `wow.profile`
-     * @return string the bearer token
-     * @throws AuthenticationException if the OAuth server rejects the code or credentials
-     * @throws BlizzardException if the request fails for any other reason
-     */
-    public function exchangeAuthorizationCode(Region $region, string $code, string $redirectUri, string $scope): string
-    {
-        return self::userToken($region, $code, $redirectUri, $scope)->value();
-    }
-
-    /**
      * Get the adapter for an OAuth server, building it the first time.
      *
      * @param string $host the OAuth server's url

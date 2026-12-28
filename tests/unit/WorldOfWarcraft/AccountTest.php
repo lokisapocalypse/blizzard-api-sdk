@@ -194,48 +194,6 @@ class AccountTest extends TestCase
     }
 
     /**
-     * Checks that the deprecated getCharacters() still exchanges the code and fetches the account profile.
-     *
-     * @return void
-     */
-    public function testGetCharactersStillWorks(): void
-    {
-        $tokens = $this->createMock(TokenProvider::class);
-        $tokens->expects($this->once())
-            ->method('userToken')
-            ->with(Region::Eu, 'code', self::REDIRECT_URI, 'wow.profile')
-            ->willReturn($this->userToken());
-
-        $api = $this->createMock(Adapter::class);
-        $api->expects($this->once())
-            ->method('get')
-            ->with('/profile/user/wow', ['namespace' => 'profile-eu'], 'user-token', Region::Eu)
-            ->willReturn(['wow_accounts' => []]);
-
-        $account = new Account($api, $tokens);
-
-        $this->assertSame(['wow_accounts' => []], $account->getCharacters('code', self::REDIRECT_URI, Region::Eu));
-    }
-
-    /**
-     * Checks that the deprecated getCharacters() throws for a rejected code without calling the api.
-     *
-     * @return void
-     */
-    public function testGetCharactersThrowsWhenCodeIsRejected(): void
-    {
-        $tokens = $this->createStub(TokenProvider::class);
-        $tokens->method('userToken')->willThrowException(new AuthenticationException('Unauthorized', 401));
-
-        $api = $this->createMock(Adapter::class);
-        $api->expects($this->never())->method('get');
-
-        $this->expectException(AuthenticationException::class);
-
-        (new Account($api, $tokens))->getCharacters('expired-code', self::REDIRECT_URI);
-    }
-
-    /**
      * Builds a token provider that fails the test if it's asked for an app token.
      *
      * @return TokenProvider
